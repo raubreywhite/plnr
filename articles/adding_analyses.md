@@ -56,18 +56,18 @@ p$get_argsets_as_dt()
 
     ##                            name_analysis index_analysis location_code
     ##                                   <char>          <int>        <list>
-    ##  1: 42f0e747-02f4-4eda-8ade-ba07fd366d58              1  county_nor03
-    ##  2: 7e681add-de9d-4576-95d8-50d3a4737f9a              2  county_nor11
-    ##  3: 0e431069-631c-4383-a192-191f81c77184              3  county_nor15
-    ##  4: 097bb216-1198-4adb-9936-67f0116ede83              4  county_nor18
-    ##  5: ff22e646-6bb2-4ac2-8c9c-48d3d0b973ec              5  county_nor30
-    ##  6: 432022e1-de00-4273-95d4-f197395605d7              6  county_nor34
-    ##  7: 5c8e19c6-c5cc-4efa-8049-092fb2d6750e              7  county_nor38
-    ##  8: 48dde145-2f85-4d30-bcb0-983d1919f8f9              8  county_nor42
-    ##  9: de00111b-9be5-438c-ab90-895dcd8dd7a9              9  county_nor46
-    ## 10: 1c28fbe0-ab48-49f7-b90f-be30d3e6eb6a             10  county_nor50
-    ## 11: c3f1ccff-0822-4198-a717-ee6160c3b95c             11  county_nor54
-    ## 12: 47800056-5b99-49ec-8847-de2e0cf16455             12    nation_nor
+    ##  1: 01acf637-ab7d-4f3a-baa6-4dc0fe2efee5              1  county_nor03
+    ##  2: da0bf12d-78a9-4449-9627-eb00d62ca293              2  county_nor11
+    ##  3: 281ddbee-8b93-4e82-83b3-1617229b4404              3  county_nor15
+    ##  4: 65339661-8217-41dc-94fc-1803eb94ce41              4  county_nor18
+    ##  5: 9a0cb0f4-b1dd-4c88-a453-d435fb1c2b48              5  county_nor30
+    ##  6: b884fcd9-d355-422e-bb5a-0e51cead86bd              6  county_nor34
+    ##  7: c9a4ef95-14b5-428f-be17-edff7c34c033              7  county_nor38
+    ##  8: 5c1a251c-25ba-4680-8c86-fcc654f4da5a              8  county_nor42
+    ##  9: 5c53ba2c-cfd4-4f8a-812d-83d5054d3d27              9  county_nor46
+    ## 10: 1143c13d-57f5-4e74-a33b-09ee81f7c7ef             10  county_nor50
+    ## 11: c6a61f6b-909d-4044-9fa3-1bde3c5e37bd             11  county_nor54
+    ## 12: 4dca5286-2080-410a-a772-74567085a815             12    nation_nor
     ##     granularity_time
     ##               <list>
     ##  1:          isoweek
@@ -139,10 +139,10 @@ p$get_argsets_as_dt()
 
     ##                           name_analysis index_analysis
     ##                                  <char>          <int>
-    ## 1: 7a4d8e27-fbb0-41b4-844e-a40a03ce2186              1
-    ## 2: 3513d3df-2720-42bb-907d-4f2ea3dd5300              2
-    ## 3: 8bbc1452-8a8c-4e3f-ae6e-997abf267a81              3
-    ## 4: ba22c8b1-7b03-4a28-8b13-e19aaa321e5c              4
+    ## 1: f112c63e-724b-4894-873f-2536a28323db              1
+    ## 2: c875c799-29cf-47d7-b9db-cd3fd0f8591c              2
+    ## 3: c9c1a834-86da-4828-9c50-70dc03de7e96              3
+    ## 4: 2097f529-b876-4d0c-bddf-a92a7a9e3624              4
     ##                           variable granularity_time
     ##                             <list>           <list>
     ## 1:        covid19_cases_testdate_n          isoweek
