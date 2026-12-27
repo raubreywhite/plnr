@@ -1,117 +1,39 @@
 # Case study: weekly surveillance over many registries
 
-A ministry of health holds many registries, with different formats,
-owners and delivery schedules. Surveillance runs the same analysis on
-all of them every week. This case study shows a structure in three
-layers for this work. The Norwegian Institute of Public
-Health/Folkehelseinstituttet (NIPH/FHI) uses a version of it for its
-weekly respiratory surveillance.
+NIPH/FHI combines registries for its [weekly respiratory surveillance
+reports](https://www.fhi.no/publ/statusrapporter/luftveisinfeksjoner/).
+At the Norwegian Institute of Public Health, a function in the
+production pipeline reads each registry. This case study puts each
+reader in a separate package so the registry team can maintain it.
 
-In this case study, “registry” means any source of surveillance data.
-That includes a sentinel system and a notification system.
+[Run the surveillance
+pipeline](https://www.rwhite.no/plnr/articles/case-study-pipeline.md) on
+synthetic consultations, admissions and laboratory tests. The plan
+estimates recent growth for each series and combines the estimates in
+one figure.
 
-6
-
-types of surveillance data
-
-listed in the table at the end
-
-7
-
-registries
-
-in three file formats
-
-Weekly
-
-national status reports
-
-from code that started in November 2023
-
-## The structure
+## Who maintains each layer?
 
 ![](data:image/svg+xml;base64,PHN2ZyB2aWV3Ym94PSIwIDAgNjgwIDMyMCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsbGVkYnk9ImZsb3ctdGl0bGUiIHN0eWxlPSJ3aWR0aDogMTAwJTsgbWF4LXdpZHRoOiA2ODBweDsgaGVpZ2h0OiBhdXRvOyBkaXNwbGF5OiBibG9jazsgbWFyZ2luOiAwIGF1dG87IGZvbnQtZmFtaWx5OiBpbmhlcml0OyI+PHRpdGxlIGlkPSJmbG93LXRpdGxlIj4KRWFjaCByZWdpc3RyeSBoYXMgYSByZWdpc3RyeSBwYWNrYWdlLiBFdmVyeSByZWdpc3RyeSBwYWNrYWdlIHJldHVybnMgYQp0YWJsZSB0aGF0IGZvbGxvd3Mgb25lIGRhdGEgY29udHJhY3QuIFRoZSBwaXBlbGluZSByZWFkcyB0aGVzZSB0YWJsZXMKYW5kIHJ1bnMgdGhlIG1ldGhvZHMgcGFja2FnZXMgb24gZXZlcnkgaW5kaWNhdG9yLiBJdCBtYWtlcyB0aGUgdGFibGVzLAp0aGUgZmlndXJlcyBhbmQgdGhlIHdlZWtseSByZXBvcnQuCjwvdGl0bGU+CjxkZWZzPjxtYXJrZXIgaWQ9ImZhIiB2aWV3Ym94PSIwIDAgMTAgMTAiIHJlZng9IjkiIHJlZnk9IjUiIG1hcmtlcndpZHRoPSI2IiBtYXJrZXJoZWlnaHQ9IjYiIG9yaWVudD0iYXV0by1zdGFydC1yZXZlcnNlIj48cGF0aCBkPSJNMCwwIEwxMCw1IEwwLDEwIHoiIGZpbGw9ImN1cnJlbnRDb2xvciIgLz48L21hcmtlcj48L2RlZnM+PGcgc3Ryb2tlPSJjdXJyZW50Q29sb3IiIHN0cm9rZS13aWR0aD0iMSI+PGcgZmlsbD0iIzk5OTk5OSIgZmlsbC1vcGFjaXR5PSIwLjEyIj48cmVjdCB4PSIxMCIgeT0iMjAiIHdpZHRoPSIxMjUiIGhlaWdodD0iNDQiIHJ4PSI1IiAvPjxyZWN0IHg9IjEwIiB5PSI3NiIgd2lkdGg9IjEyNSIgaGVpZ2h0PSI0NCIgcng9IjUiIC8+PHJlY3QgeD0iMTAiIHk9IjEzMiIgd2lkdGg9IjEyNSIgaGVpZ2h0PSI0NCIgcng9IjUiIC8+PHJlY3QgeD0iMTAiIHk9IjE4OCIgd2lkdGg9IjEyNSIgaGVpZ2h0PSI0NCIgcng9IjUiIC8+PHJlY3QgeD0iNTc1IiB5PSIxMjUiIHdpZHRoPSI5NSIgaGVpZ2h0PSIxMDciIHJ4PSI1IiAvPjwvZz48ZyBmaWxsPSIjMjE2NmFjIiBmaWxsLW9wYWNpdHk9IjAuMiI+PHJlY3QgeD0iMTYwIiB5PSIyMCIgd2lkdGg9IjExMCIgaGVpZ2h0PSI0NCIgcng9IjUiIC8+PHJlY3QgeD0iMTYwIiB5PSI3NiIgd2lkdGg9IjExMCIgaGVpZ2h0PSI0NCIgcng9IjUiIC8+PHJlY3QgeD0iMTYwIiB5PSIxMzIiIHdpZHRoPSIxMTAiIGhlaWdodD0iNDQiIHJ4PSI1IiAvPjxyZWN0IHg9IjE2MCIgeT0iMTg4IiB3aWR0aD0iMTEwIiBoZWlnaHQ9IjQ0IiByeD0iNSIgLz48L2c+PHJlY3QgeD0iMjk1IiB5PSIyMCIgd2lkdGg9IjEwMCIgaGVpZ2h0PSIyMTIiIHJ4PSI1IiBmaWxsPSIjMjE2NmFjIiBmaWxsLW9wYWNpdHk9IjAuMDgiIHN0cm9rZS1kYXNoYXJyYXk9IjUgMyIgLz48cmVjdCB4PSI0MjAiIHk9IjIwIiB3aWR0aD0iMTMwIiBoZWlnaHQ9IjcwIiByeD0iNSIgZmlsbD0iI2UwODIxNCIgZmlsbC1vcGFjaXR5PSIwLjIiIC8+PHJlY3QgeD0iNDIwIiB5PSIxMjUiIHdpZHRoPSIxMzAiIGhlaWdodD0iMTA3IiByeD0iNSIgZmlsbD0iIzRkOTIyMSIgZmlsbC1vcGFjaXR5PSIwLjIiIC8+PC9nPjxnIHN0cm9rZT0iY3VycmVudENvbG9yIiBzdHJva2Utd2lkdGg9IjEuNCIgZmlsbD0ibm9uZSIgbWFya2VyLWVuZD0idXJsKCNmYSkiPjxsaW5lIHgxPSIxMzUiIHkxPSI0MiIgeDI9IjE1OCIgeTI9IjQyIj48L2xpbmU+PGxpbmUgeDE9IjEzNSIgeTE9Ijk4IiB4Mj0iMTU4IiB5Mj0iOTgiPjwvbGluZT48bGluZSB4MT0iMTM1IiB5MT0iMTU0IiB4Mj0iMTU4IiB5Mj0iMTU0Ij48L2xpbmU+PGxpbmUgeDE9IjEzNSIgeTE9IjIxMCIgeDI9IjE1OCIgeTI9IjIxMCI+PC9saW5lPjxsaW5lIHgxPSIyNzAiIHkxPSI0MiIgeDI9IjI5MyIgeTI9IjQyIj48L2xpbmU+PGxpbmUgeDE9IjI3MCIgeTE9Ijk4IiB4Mj0iMjkzIiB5Mj0iOTgiPjwvbGluZT48bGluZSB4MT0iMjcwIiB5MT0iMTU0IiB4Mj0iMjkzIiB5Mj0iMTU0Ij48L2xpbmU+PGxpbmUgeDE9IjI3MCIgeTE9IjIxMCIgeDI9IjI5MyIgeTI9IjIxMCI+PC9saW5lPjxsaW5lIHgxPSIzOTUiIHkxPSIxNzgiIHgyPSI0MTgiIHkyPSIxNzgiPjwvbGluZT48bGluZSB4MT0iNDg1IiB5MT0iOTAiIHgyPSI0ODUiIHkyPSIxMjMiPjwvbGluZT48bGluZSB4MT0iNTUwIiB5MT0iMTc4IiB4Mj0iNTczIiB5Mj0iMTc4Ij48L2xpbmU+PC9nPjxnIGZpbGw9ImN1cnJlbnRDb2xvciIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zaXplPSIxMiI+PHRleHQgeD0iNzIiIHk9IjQ2Ij5HUMKgY29uc3VsdGF0aW9uczwvdGV4dD48dGV4dCB4PSI3MiIgeT0iMTAyIj5Ib3NwaXRhbMKgYWRtaXNzaW9uczwvdGV4dD48dGV4dCB4PSI3MiIgeT0iMTU4Ij5MYWJvcmF0b3J5wqB0ZXN0czwvdGV4dD48dGV4dCB4PSI3MiIgeT0iMjE0Ij5EZWF0aHM8L3RleHQ+PHRleHQgeD0iNzIiIHk9IjI1NiIgZm9udC1zaXplPSIxNCI+4oCmPC90ZXh0Pjx0ZXh0IHg9IjIxNSIgeT0iNDYiPnJlZ2lzdHJ5wqBwYWNrYWdlPC90ZXh0Pjx0ZXh0IHg9IjIxNSIgeT0iMTAyIj5yZWdpc3RyecKgcGFja2FnZTwvdGV4dD48dGV4dCB4PSIyMTUiIHk9IjE1OCI+cmVnaXN0cnnCoHBhY2thZ2U8L3RleHQ+PHRleHQgeD0iMjE1IiB5PSIyMTQiPnJlZ2lzdHJ5wqBwYWNrYWdlPC90ZXh0Pjx0ZXh0IHg9IjM0NSIgeT0iMTEyIiBmb250LXdlaWdodD0iYm9sZCIgZm9udC1zaXplPSIxMyI+T25lwqBkYXRhPC90ZXh0Pjx0ZXh0IHg9IjM0NSIgeT0iMTI4IiBmb250LXdlaWdodD0iYm9sZCIgZm9udC1zaXplPSIxMyI+Y29udHJhY3Q8L3RleHQ+PHRleHQgeD0iMzQ1IiB5PSIxNTAiIGZvbnQtc2l6ZT0iMTEiPmNoZWNrZWTCoG9uPC90ZXh0Pjx0ZXh0IHg9IjM0NSIgeT0iMTY0IiBmb250LXNpemU9IjExIj5ldmVyecKgbG9hZDwvdGV4dD48dGV4dCB4PSI0ODUiIHk9IjQ1IiBmb250LXdlaWdodD0iYm9sZCIgZm9udC1zaXplPSIxMyI+TWV0aG9kc8KgcGFja2FnZXM8L3RleHQ+PHRleHQgeD0iNDg1IiB5PSI2MyIgZm9udC1zaXplPSIxMSI+bm93Y2FzdGluZyzCoHRyZW5kcyw8L3RleHQ+PHRleHQgeD0iNDg1IiB5PSI3NyIgZm9udC1zaXplPSIxMSI+aW50ZW5zaXR5wqBsZXZlbHM8L3RleHQ+PHRleHQgeD0iNDg1IiB5PSIxNjUiIGZvbnQtd2VpZ2h0PSJib2xkIiBmb250LXNpemU9IjEzIj5UaGXCoHBpcGVsaW5lPC90ZXh0Pjx0ZXh0IHg9IjQ4NSIgeT0iMTgzIiBmb250LXNpemU9IjExIj5ldmVyecKgaW5kaWNhdG9yLDwvdGV4dD48dGV4dCB4PSI0ODUiIHk9IjE5NyIgZm9udC1zaXplPSIxMSI+ZXZlcnnCoGxvY2F0aW9uPC90ZXh0Pjx0ZXh0IHg9IjYyMiIgeT0iMTY1Ij5UYWJsZXMsPC90ZXh0Pjx0ZXh0IHg9IjYyMiIgeT0iMTgxIj5maWd1cmVzLDwvdGV4dD48dGV4dCB4PSI2MjIiIHk9IjE5NyI+d2Vla2x5wqByZXBvcnQ8L3RleHQ+PC9nPjxnIGZvbnQtc2l6ZT0iMTIiIGZpbGw9ImN1cnJlbnRDb2xvciI+PHJlY3QgeD0iMTAiIHk9IjI3MiIgd2lkdGg9IjEyIiBoZWlnaHQ9IjEyIiBmaWxsPSIjMjE2NmFjIiBmaWxsLW9wYWNpdHk9IjAuMzUiIHN0cm9rZT0iY3VycmVudENvbG9yIiBzdHJva2Utd2lkdGg9IjAuNSIgLz48dGV4dCB4PSIyOCIgeT0iMjgyIj5MYXllcsKgMTrCoHJlZ2lzdHJ5wqBwYWNrYWdlcyzCoG93bmVkwqBiecKgZWFjaMKgcmVnaXN0cnnCoHRlYW08L3RleHQ+PHJlY3QgeD0iMTAiIHk9IjI5NCIgd2lkdGg9IjEyIiBoZWlnaHQ9IjEyIiBmaWxsPSIjZTA4MjE0IiBmaWxsLW9wYWNpdHk9IjAuMzUiIHN0cm9rZT0iY3VycmVudENvbG9yIiBzdHJva2Utd2lkdGg9IjAuNSIgLz48dGV4dCB4PSIyOCIgeT0iMzA0Ij5MYXllcsKgMjrCoG1ldGhvZHPCoHBhY2thZ2VzLMKgb3duZWTCoGJ5wqB0aGXCoG1ldGhvZHPCoHRlYW08L3RleHQ+PHJlY3QgeD0iMzgwIiB5PSIyNzIiIHdpZHRoPSIxMiIgaGVpZ2h0PSIxMiIgZmlsbD0iIzRkOTIyMSIgZmlsbC1vcGFjaXR5PSIwLjM1IiBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLXdpZHRoPSIwLjUiIC8+PHRleHQgeD0iMzk4IiB5PSIyODIiPkxheWVywqAzOsKgdGhlwqBwaXBlbGluZSzCoG93bmVkwqBieTwvdGV4dD48dGV4dCB4PSIzOTgiIHk9IjI5OCI+dGhlwqBzdXJ2ZWlsbGFuY2XCoHRlYW08L3RleHQ+PC9nPjwvc3ZnPg==)
 
 The three layers. The pipeline reads only tables that follow the data
 contract.
 
-| Layer | Holds | Owner | Part |
-|----|----|----|----|
-| Registry packages | One package for each registry. It reads the raw data and returns a table that follows the data contract. | The registry team | [1. A contract for each registry](https://www.rwhite.no/plnr/articles/case-study-contract.md) |
-| Methods packages | The surveillance methods: nowcasting, trends and intensity levels. They read tables that follow the data contract. | The methods team | [2. The methods are in packages](https://www.rwhite.no/plnr/articles/case-study-methods.md) |
-| The pipeline | One plnr plan. It runs the methods on every indicator of every registry. Later plans make the tables, figures and report. | The surveillance team | [3. One pipeline over every registry](https://www.rwhite.no/plnr/articles/case-study-pipeline.md) |
-
-## What the structure does
-
-- **A new registry needs one package and one `add_data()` call.** The
-  package returns a table that follows the contract. The pipeline reads
-  the indicators and locations from the data.
-- **A method change applies to every indicator.** The next run uses the
-  changed method for every indicator of every registry, with no change
-  to the pipeline.
-- **Data that breaks the contract stops the run before the report.** The
-  pipeline checks the contract each time it loads a registry. The error
-  names the registry and every rule it breaks.
-- **Each team works on its own layer.** The registry team works on its
-  raw format only. The methods team works on tables that follow the
-  contract only.
-- **One results format.** The analysis of every indicator returns the
-  same columns, so one table and one figure show every registry.
-
-## Why one contract
-
-Without a shared format, each method needs code for the format of each
-registry. With a contract, the code needs one function for each registry
-and one for each method.
-
-![](data:image/svg+xml;base64,PHN2ZyB2aWV3Ym94PSIwIDAgNjgwIDIzMCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsbGVkYnk9Im5tLXRpdGxlIiBzdHlsZT0id2lkdGg6IDEwMCU7IG1heC13aWR0aDogNjgwcHg7IGhlaWdodDogYXV0bzsgZGlzcGxheTogYmxvY2s7IG1hcmdpbjogMCBhdXRvOyBmb250LWZhbWlseTogaW5oZXJpdDsiPjx0aXRsZSBpZD0ibm0tdGl0bGUiPgpMZWZ0OiAzIHJlZ2lzdHJpZXMgYW5kIDMgbWV0aG9kcyB3aXRob3V0IGEgY29udHJhY3QgbmVlZCA5IGxpbmtzLCBvbmUKZm9yIGVhY2ggcGFpci4gUmlnaHQ6IHdpdGggYSBjb250cmFjdCB0aGV5IG5lZWQgNiBsaW5rcywgb25lIGZvciBlYWNoCnJlZ2lzdHJ5IGFuZCBvbmUgZm9yIGVhY2ggbWV0aG9kLgo8L3RpdGxlPgo8ZyBmaWxsPSJjdXJyZW50Q29sb3IiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTMiIGZvbnQtd2VpZ2h0PSJib2xkIj48dGV4dCB4PSIxNjUiIHk9IjE4Ij5XaXRob3V0wqBhwqBjb250cmFjdDrCoDPCoMOXwqAzwqA9wqA5wqBsaW5rczwvdGV4dD48dGV4dCB4PSI1MTUiIHk9IjE4Ij5XaXRowqBhwqBjb250cmFjdDrCoDPCoCvCoDPCoD3CoDbCoGxpbmtzPC90ZXh0PjwvZz48ZyBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLXdpZHRoPSIxIj48ZyBmaWxsPSIjMjE2NmFjIiBmaWxsLW9wYWNpdHk9IjAuMiI+PHJlY3QgeD0iMjAiIHk9IjQwIiB3aWR0aD0iOTAiIGhlaWdodD0iMzYiIHJ4PSI1IiAvPjxyZWN0IHg9IjIwIiB5PSIxMDAiIHdpZHRoPSI5MCIgaGVpZ2h0PSIzNiIgcng9IjUiIC8+PHJlY3QgeD0iMjAiIHk9IjE2MCIgd2lkdGg9IjkwIiBoZWlnaHQ9IjM2IiByeD0iNSIgLz48cmVjdCB4PSIzNzAiIHk9IjQwIiB3aWR0aD0iOTAiIGhlaWdodD0iMzYiIHJ4PSI1IiAvPjxyZWN0IHg9IjM3MCIgeT0iMTAwIiB3aWR0aD0iOTAiIGhlaWdodD0iMzYiIHJ4PSI1IiAvPjxyZWN0IHg9IjM3MCIgeT0iMTYwIiB3aWR0aD0iOTAiIGhlaWdodD0iMzYiIHJ4PSI1IiAvPjwvZz48ZyBmaWxsPSIjZTA4MjE0IiBmaWxsLW9wYWNpdHk9IjAuMiI+PHJlY3QgeD0iMjIwIiB5PSI0MCIgd2lkdGg9IjkwIiBoZWlnaHQ9IjM2IiByeD0iNSIgLz48cmVjdCB4PSIyMjAiIHk9IjEwMCIgd2lkdGg9IjkwIiBoZWlnaHQ9IjM2IiByeD0iNSIgLz48cmVjdCB4PSIyMjAiIHk9IjE2MCIgd2lkdGg9IjkwIiBoZWlnaHQ9IjM2IiByeD0iNSIgLz48cmVjdCB4PSI1ODAiIHk9IjQwIiB3aWR0aD0iOTAiIGhlaWdodD0iMzYiIHJ4PSI1IiAvPjxyZWN0IHg9IjU4MCIgeT0iMTAwIiB3aWR0aD0iOTAiIGhlaWdodD0iMzYiIHJ4PSI1IiAvPjxyZWN0IHg9IjU4MCIgeT0iMTYwIiB3aWR0aD0iOTAiIGhlaWdodD0iMzYiIHJ4PSI1IiAvPjwvZz48cmVjdCB4PSI0OTAiIHk9IjQwIiB3aWR0aD0iNjAiIGhlaWdodD0iMTU2IiByeD0iNSIgZmlsbD0iIzIxNjZhYyIgZmlsbC1vcGFjaXR5PSIwLjA4IiBzdHJva2UtZGFzaGFycmF5PSI1IDMiIC8+PC9nPjxnIHN0cm9rZT0iI2IyMTgyYiIgc3Ryb2tlLXdpZHRoPSIxLjMiPjxsaW5lIHgxPSIxMTAiIHkxPSI1OCIgeDI9IjIyMCIgeTI9IjU4Ij48L2xpbmU+PGxpbmUgeDE9IjExMCIgeTE9IjU4IiB4Mj0iMjIwIiB5Mj0iMTE4Ij48L2xpbmU+PGxpbmUgeDE9IjExMCIgeTE9IjU4IiB4Mj0iMjIwIiB5Mj0iMTc4Ij48L2xpbmU+PGxpbmUgeDE9IjExMCIgeTE9IjExOCIgeDI9IjIyMCIgeTI9IjU4Ij48L2xpbmU+PGxpbmUgeDE9IjExMCIgeTE9IjExOCIgeDI9IjIyMCIgeTI9IjExOCI+PC9saW5lPjxsaW5lIHgxPSIxMTAiIHkxPSIxMTgiIHgyPSIyMjAiIHkyPSIxNzgiPjwvbGluZT48bGluZSB4MT0iMTEwIiB5MT0iMTc4IiB4Mj0iMjIwIiB5Mj0iNTgiPjwvbGluZT48bGluZSB4MT0iMTEwIiB5MT0iMTc4IiB4Mj0iMjIwIiB5Mj0iMTE4Ij48L2xpbmU+PGxpbmUgeDE9IjExMCIgeTE9IjE3OCIgeDI9IjIyMCIgeTI9IjE3OCI+PC9saW5lPjwvZz48ZyBzdHJva2U9IiM0ZDkyMjEiIHN0cm9rZS13aWR0aD0iMS4zIj48bGluZSB4MT0iNDYwIiB5MT0iNTgiIHgyPSI0OTAiIHkyPSI1OCI+PC9saW5lPjxsaW5lIHgxPSI0NjAiIHkxPSIxMTgiIHgyPSI0OTAiIHkyPSIxMTgiPjwvbGluZT48bGluZSB4MT0iNDYwIiB5MT0iMTc4IiB4Mj0iNDkwIiB5Mj0iMTc4Ij48L2xpbmU+PGxpbmUgeDE9IjU1MCIgeTE9IjU4IiB4Mj0iNTgwIiB5Mj0iNTgiPjwvbGluZT48bGluZSB4MT0iNTUwIiB5MT0iMTE4IiB4Mj0iNTgwIiB5Mj0iMTE4Ij48L2xpbmU+PGxpbmUgeDE9IjU1MCIgeTE9IjE3OCIgeDI9IjU4MCIgeTI9IjE3OCI+PC9saW5lPjwvZz48ZyBmaWxsPSJjdXJyZW50Q29sb3IiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTIiPjx0ZXh0IHg9IjY1IiB5PSI2MiI+cmVnaXN0cnk8L3RleHQ+PHRleHQgeD0iNjUiIHk9IjEyMiI+cmVnaXN0cnk8L3RleHQ+PHRleHQgeD0iNjUiIHk9IjE4MiI+cmVnaXN0cnk8L3RleHQ+PHRleHQgeD0iMjY1IiB5PSI2MiI+bWV0aG9kPC90ZXh0Pjx0ZXh0IHg9IjI2NSIgeT0iMTIyIj5tZXRob2Q8L3RleHQ+PHRleHQgeD0iMjY1IiB5PSIxODIiPm1ldGhvZDwvdGV4dD48dGV4dCB4PSI0MTUiIHk9IjYyIj5yZWdpc3RyeTwvdGV4dD48dGV4dCB4PSI0MTUiIHk9IjEyMiI+cmVnaXN0cnk8L3RleHQ+PHRleHQgeD0iNDE1IiB5PSIxODIiPnJlZ2lzdHJ5PC90ZXh0Pjx0ZXh0IHg9IjYyNSIgeT0iNjIiPm1ldGhvZDwvdGV4dD48dGV4dCB4PSI2MjUiIHk9IjEyMiI+bWV0aG9kPC90ZXh0Pjx0ZXh0IHg9IjYyNSIgeT0iMTgyIj5tZXRob2Q8L3RleHQ+PHRleHQgeD0iNTIwIiB5PSIxMjIiIGZvbnQtd2VpZ2h0PSJib2xkIiBmb250LXNpemU9IjExIj5jb250cmFjdDwvdGV4dD48L2c+PGcgZmlsbD0iY3VycmVudENvbG9yIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjEyIj48dGV4dCB4PSIxNjUiIHk9IjIyMiI+RWFjaMKgbGlua8KgaXPCoGNvZGXCoHRoYXTCoHJlYWRzwqBvbmXCoGZvcm1hdMKgZm9ywqBvbmXCoG1ldGhvZC48L3RleHQ+PHRleHQgeD0iNTE1IiB5PSIyMjIiPkVhY2jCoGxpbmvCoGlzwqBvbmXCoGZ1bmN0aW9uwqBpbsKgYcKgcGFja2FnZS48L3RleHQ+PC9nPjwvc3ZnPg==)
-
-20 registries and 5 methods need 100 links without a contract, and 25
-with one.
+- Registry teams convert their data to a [common
+  format](https://www.rwhite.no/plnr/articles/case-study-contract.md).
+  When a file format changes, the registry team updates its reader.
+- The methods team maintains
+  [csalert](https://niphr.github.io/csalert/). A change to a method
+  applies to the series that use it.
+- The surveillance team maintains the plnr plan. It derives the analyses
+  from the series in the current extract.
 
 ## In production at NIPH/FHI
 
-NIPH/FHI runs its weekly respiratory surveillance analysis on a version
-of this structure. The results go into the [weekly status reports on
-covid-19, influenza and other respiratory
-infections](https://www.fhi.no/publ/statusrapporter/luftveisinfeksjoner/).
-The code started in November 2023.
+The production system also uses outbreak notifications, sentinel
+testing, laboratory-confirmed cases and deaths. Its inputs include
+delimited text files, Excel workbooks and R data files.
 
-The pipeline uses 6 types of surveillance data from 7 registries. It
-uses an eighth registry when the newest hospital extract has it.
-
-| Type of data | Registries |
-|----|----|
-| Consultations in general practice and emergency primary care | NorSySS |
-| Outbreak notifications from health institutions | VESUV |
-| Sentinel laboratory testing, tests and positive tests by pathogen | Fyrtårn |
-| Laboratory-confirmed cases | Two registries: cases outside hospital, cases in hospital |
-| Hospital admissions with severe acute respiratory infection (SARI) | Two registries: all SARI admissions, and laboratory-positive SARI admissions when the extract has them |
-| Deaths | The Norwegian Cause of Death Registry |
-
-The registries arrive as delimited text files, Excel workbooks and R
-data files. Some give counts, and some give tests and positive tests.
-Some give the date each count was reported, and some do not. Each type
-of data gives one or more indicators, for example influenza and RSV from
-the laboratory.
-
-At NIPH/FHI, the code that reads each registry is one function in the
-pipeline code. This case study puts each function in its own registry
-package. The team that owns a registry then also owns the code that
-reads it.
-
-NIPH/FHI’s methods are in the methods package
-[csalert](https://niphr.github.io/csalert/), which part 2 runs.
-
-The three parts run on synthetic data. The code on each page runs as
-written, and the page shows its output.
-
-## The case study
-
-- **Overview: weekly surveillance over many registries**
-- [Part 1: a contract for each
-  registry](https://www.rwhite.no/plnr/articles/case-study-contract.md)
-- [Part 2: the methods are in
-  packages](https://www.rwhite.no/plnr/articles/case-study-methods.md)
-- [Part 3: one pipeline over every
-  registry](https://www.rwhite.no/plnr/articles/case-study-pipeline.md)
+Separate plans check data quality, estimate trends, produce tables and
+save figures. A Quarto document renders the weekly report from the saved
+tables.

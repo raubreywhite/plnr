@@ -17,8 +17,9 @@ a data.table.
 
 ## See also
 
-[`vignette("adding_analyses")`](https://www.rwhite.no/plnr/articles/adding_analyses.md),
-which writes its own data functions.
+[`vignette("plnr")`](https://www.rwhite.no/plnr/articles/plnr.md) and
+the [worked
+example](https://www.rwhite.no/plnr/articles/adding_analyses.html).
 
 Other example and test functions:
 [`example_action_fn()`](https://www.rwhite.no/plnr/reference/example_action_fn.md),

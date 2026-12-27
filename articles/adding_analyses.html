@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>Adding analyses to a plan • plnr</title>
+<title>Building plans from combinations of arguments • plnr</title>
 <!-- favicons --><link rel="icon" type="image/png" sizes="96x96" href="../favicon-96x96.png">
 <link rel="icon" type="”image/svg+xml”" href="../favicon.svg">
 <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
@@ -17,7 +17,7 @@
 <link href="../deps/Newsreader-0.5.0/font.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
-<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Adding analyses to a plan">
+<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Building plans from combinations of arguments">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -27,7 +27,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">plnr</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2026.11.19</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2026.12.27</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -41,11 +41,11 @@
 <li class="active nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="../articles/adding_analyses.html">Adding analyses to a plan</a></li>
+<li><a class="dropdown-item" href="../articles/adding_analyses.html">Building plans from combinations of arguments</a></li>
+    <li><a class="dropdown-item" href="../articles/parallel.html">Running analyses in parallel</a></li>
     <li><a class="dropdown-item" href="../articles/case-study.html">Case study: weekly surveillance over many registries</a></li>
     <li><a class="dropdown-item" href="../articles/case-study-contract.html">Case study, part 1: a contract for each registry</a></li>
-    <li><a class="dropdown-item" href="../articles/case-study-methods.html">Case study, part 2: the methods are in packages</a></li>
-    <li><a class="dropdown-item" href="../articles/case-study-pipeline.html">Case study, part 3: one pipeline over every registry</a></li>
+    <li><a class="dropdown-item" href="../articles/case-study-pipeline.html">Case study, part 2: one pipeline over every registry</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -80,238 +80,120 @@
 
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
-      <img src="../logo.png" class="logo" alt=""><h1>Adding analyses to a plan</h1>
+      <img src="../logo.png" class="logo" alt=""><h1>Building plans from combinations of arguments</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/raubreywhite/plnr/blob/main/vignettes/adding_analyses.Rmd" class="external-link"><code>vignettes/adding_analyses.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/raubreywhite/plnr/blob/main/vignettes/articles/adding_analyses.Rmd" class="external-link"><code>vignettes/articles/adding_analyses.Rmd</code></a></small>
       <div class="d-none name"><code>adding_analyses.Rmd</code></div>
     </div>
 
     
     
-<p>This vignette builds three plans on
-<code>nor_covid19_cases_by_time_location</code>, a dataset of Covid-19
-cases in Norway. <code><a href="../articles/plnr.html">vignette("plnr")</a></code> defines the terms:
-argset, action function, analysis and plan.</p>
+<p>When did reported Covid-19 cases peak in Norway and Oslo? The answer
+depends on whether you count cases by day or by ISO week. We use the PCR
+data in plnr and restrict the comparison to 2021. Daily counts use the
+calendar year. Weekly counts use the ISO year.</p>
 <div class="section level2">
-<h2 id="single-function-plan">Single-function plan<a class="anchor" aria-label="anchor" href="#single-function-plan"></a>
+<h2 id="every-combination">Every combination<a class="anchor" aria-label="anchor" href="#every-combination"></a>
 </h2>
-<p>A single-function plan applies one action function to many argsets.
-Add the argsets first. Then give every argset the same action function
-with <code>apply_action_fn_to_all_argsets()</code>.</p>
-<div class="section level3">
-<h3 id="many-strata">Many strata<a class="anchor" aria-label="anchor" href="#many-strata"></a>
-</h3>
-<p>This plan draws one graph for each location.</p>
+<p>Use <code><a href="../reference/expand_list.html">expand_list()</a></code> when every combination makes sense.
+Give each argset a name so you can rerun a specific comparison.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ggplot2.tidyverse.org" class="external-link">ggplot2</a></span><span class="op">)</span></span>
-<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://r-datatable.com" class="external-link">data.table</a></span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">## </span></span>
-<span><span class="co">## Attaching package: 'data.table'</span></span></code></pre>
-<pre><code><span><span class="co">## The following object is masked from 'package:base':</span></span>
-<span><span class="co">## </span></span>
-<span><span class="co">##     %notin%</span></span></code></pre>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">p</span> <span class="op">&lt;-</span> <span class="fu">plnr</span><span class="fu">::</span><span class="va"><a href="../reference/Plan.html">Plan</a></span><span class="op">$</span><span class="fu">new</span><span class="op">(</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://www.rwhite.no/plnr/">plnr</a></span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://r-datatable.com" class="external-link">data.table</a></span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">data_fn</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="kw"><a href="https://rdrr.io/r/base/function.html" class="external-link">return</a></span><span class="op">(</span><span class="fu">plnr</span><span class="fu">::</span><span class="va"><a href="../reference/nor_covid19_cases_by_time_location.html">nor_covid19_cases_by_time_location</a></span><span class="op">)</span></span>
-<span><span class="op">}</span></span>
-<span><span class="va">p</span><span class="op">$</span><span class="fu">add_data</span><span class="op">(</span>name <span class="op">=</span> <span class="st">"covid19_cases"</span>, fn_name <span class="op">=</span> <span class="st">"data_fn"</span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">location_codes</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="va">p</span><span class="op">$</span><span class="fu">get_data</span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="va">covid19_cases</span><span class="op">$</span><span class="va">location_code</span><span class="op">)</span></span>
-<span><span class="va">location_codes</span></span></code></pre></div>
-<pre><code><span><span class="co">##  [1] "county_nor03" "county_nor11" "county_nor15" "county_nor18" "county_nor30"</span></span>
-<span><span class="co">##  [6] "county_nor34" "county_nor38" "county_nor42" "county_nor46" "county_nor50"</span></span>
-<span><span class="co">## [11] "county_nor54" "nation_nor"</span></span></code></pre>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">p</span><span class="op">$</span><span class="fu">add_argset_from_list</span><span class="op">(</span></span>
-<span>  <span class="fu">plnr</span><span class="fu">::</span><span class="fu"><a href="../reference/expand_list.html">expand_list</a></span><span class="op">(</span></span>
-<span>    location_code <span class="op">=</span> <span class="va">location_codes</span>,</span>
-<span>    granularity_time <span class="op">=</span> <span class="st">"isoweek"</span></span>
-<span>  <span class="op">)</span></span>
-<span><span class="op">)</span></span>
-<span><span class="va">p</span><span class="op">$</span><span class="fu">get_argsets_as_dt</span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">##                            name_analysis index_analysis location_code</span></span>
-<span><span class="co">##                                   &lt;char&gt;          &lt;int&gt;        &lt;list&gt;</span></span>
-<span><span class="co">##  1: 01acf637-ab7d-4f3a-baa6-4dc0fe2efee5              1  county_nor03</span></span>
-<span><span class="co">##  2: da0bf12d-78a9-4449-9627-eb00d62ca293              2  county_nor11</span></span>
-<span><span class="co">##  3: 281ddbee-8b93-4e82-83b3-1617229b4404              3  county_nor15</span></span>
-<span><span class="co">##  4: 65339661-8217-41dc-94fc-1803eb94ce41              4  county_nor18</span></span>
-<span><span class="co">##  5: 9a0cb0f4-b1dd-4c88-a453-d435fb1c2b48              5  county_nor30</span></span>
-<span><span class="co">##  6: b884fcd9-d355-422e-bb5a-0e51cead86bd              6  county_nor34</span></span>
-<span><span class="co">##  7: c9a4ef95-14b5-428f-be17-edff7c34c033              7  county_nor38</span></span>
-<span><span class="co">##  8: 5c1a251c-25ba-4680-8c86-fcc654f4da5a              8  county_nor42</span></span>
-<span><span class="co">##  9: 5c53ba2c-cfd4-4f8a-812d-83d5054d3d27              9  county_nor46</span></span>
-<span><span class="co">## 10: 1143c13d-57f5-4e74-a33b-09ee81f7c7ef             10  county_nor50</span></span>
-<span><span class="co">## 11: c6a61f6b-909d-4044-9fa3-1bde3c5e37bd             11  county_nor54</span></span>
-<span><span class="co">## 12: 4dca5286-2080-410a-a772-74567085a815             12    nation_nor</span></span>
-<span><span class="co">##     granularity_time</span></span>
-<span><span class="co">##               &lt;list&gt;</span></span>
-<span><span class="co">##  1:          isoweek</span></span>
-<span><span class="co">##  2:          isoweek</span></span>
-<span><span class="co">##  3:          isoweek</span></span>
-<span><span class="co">##  4:          isoweek</span></span>
-<span><span class="co">##  5:          isoweek</span></span>
-<span><span class="co">##  6:          isoweek</span></span>
-<span><span class="co">##  7:          isoweek</span></span>
-<span><span class="co">##  8:          isoweek</span></span>
-<span><span class="co">##  9:          isoweek</span></span>
-<span><span class="co">## 10:          isoweek</span></span>
-<span><span class="co">## 11:          isoweek</span></span>
-<span><span class="co">## 12:          isoweek</span></span></code></pre>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">action_fn</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">data</span>, <span class="va">argset</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="kw">if</span> <span class="op">(</span><span class="fu">plnr</span><span class="fu">::</span><span class="fu"><a href="../reference/is_run_directly.html">is_run_directly</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
-<span>    <span class="va">data</span> <span class="op">&lt;-</span> <span class="va">p</span><span class="op">$</span><span class="fu">get_data</span><span class="op">(</span><span class="op">)</span></span>
-<span>    <span class="va">argset</span> <span class="op">&lt;-</span> <span class="va">p</span><span class="op">$</span><span class="fu">get_argset</span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
-<span>  <span class="op">}</span></span>
-<span>  <span class="va">pd</span> <span class="op">&lt;-</span> <span class="va">data</span><span class="op">$</span><span class="va">covid19_cases</span><span class="op">[</span></span>
-<span>    <span class="va">location_code</span> <span class="op">==</span> <span class="va">argset</span><span class="op">$</span><span class="va">location_code</span> <span class="op">&amp;</span></span>
-<span>      <span class="va">granularity_time</span> <span class="op">==</span> <span class="va">argset</span><span class="op">$</span><span class="va">granularity_time</span></span>
-<span>  <span class="op">]</span></span>
-<span></span>
-<span>  <span class="va">q</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">pd</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">date</span>, y <span class="op">=</span> <span class="va">covid19_cases_testdate_n</span><span class="op">)</span><span class="op">)</span></span>
-<span>  <span class="va">q</span> <span class="op">&lt;-</span> <span class="va">q</span> <span class="op">+</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_path.html" class="external-link">geom_line</a></span><span class="op">(</span><span class="op">)</span></span>
-<span>  <span class="va">q</span> <span class="op">&lt;-</span> <span class="va">q</span> <span class="op">+</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>title <span class="op">=</span> <span class="va">argset</span><span class="op">$</span><span class="va">location_code</span><span class="op">)</span></span>
-<span>  <span class="va">q</span></span>
+<span><span class="va">cases</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">d</span> <span class="op">&lt;-</span> <span class="fu">plnr</span><span class="fu">::</span><span class="va"><a href="../reference/nor_covid19_cases_by_time_location.html">nor_covid19_cases_by_time_location</a></span></span>
+<span>  <span class="kw"><a href="https://rdrr.io/r/base/function.html" class="external-link">return</a></span><span class="op">(</span><span class="va">d</span><span class="op">[</span><span class="va">isoyear</span> <span class="op">==</span> <span class="fl">2021</span> <span class="op">&amp;</span> <span class="va">granularity_time</span> <span class="op">==</span> <span class="st">"isoweek"</span> <span class="op">|</span></span>
+<span>    <span class="va">calyear</span> <span class="op">==</span> <span class="fl">2021</span> <span class="op">&amp;</span> <span class="va">granularity_time</span> <span class="op">==</span> <span class="st">"day"</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
 <span></span>
-<span><span class="va">p</span><span class="op">$</span><span class="fu">apply_action_fn_to_all_argsets</span><span class="op">(</span>fn_name <span class="op">=</span> <span class="st">"action_fn"</span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">q</span> <span class="op">&lt;-</span> <span class="va">p</span><span class="op">$</span><span class="fu">run_all</span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="va">q</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span></span></code></pre></div>
-<p><img src="adding_analyses_files/figure-html/unnamed-chunk-1-1.png" class="r-plt" alt="" width="700"></p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">q</span><span class="op">[[</span><span class="fl">2</span><span class="op">]</span><span class="op">]</span></span></code></pre></div>
-<p><img src="adding_analyses_files/figure-html/unnamed-chunk-1-2.png" class="r-plt" alt="" width="700"></p>
-</div>
-<div class="section level3">
-<h3 id="many-variables">Many variables<a class="anchor" aria-label="anchor" href="#many-variables"></a>
-</h3>
-<p>This plan crosses two choices: cases or cases per 100 000 population,
-and weekly or daily data. It draws one graph for each of the four
-combinations.</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">p</span> <span class="op">&lt;-</span> <span class="fu">plnr</span><span class="fu">::</span><span class="va"><a href="../reference/Plan.html">Plan</a></span><span class="op">$</span><span class="fu">new</span><span class="op">(</span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">data_fn</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="kw"><a href="https://rdrr.io/r/base/function.html" class="external-link">return</a></span><span class="op">(</span><span class="fu">plnr</span><span class="fu">::</span><span class="va"><a href="../reference/nor_covid19_cases_by_time_location.html">nor_covid19_cases_by_time_location</a></span><span class="op">[</span><span class="va">location_code</span> <span class="op">==</span> <span class="st">"nation_nor"</span><span class="op">]</span><span class="op">)</span></span>
-<span><span class="op">}</span></span>
-<span><span class="va">p</span><span class="op">$</span><span class="fu">add_data</span><span class="op">(</span>name <span class="op">=</span> <span class="st">"covid19_cases"</span>, fn_name <span class="op">=</span> <span class="st">"data_fn"</span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">p</span><span class="op">$</span><span class="fu">add_argset_from_list</span><span class="op">(</span></span>
-<span>  <span class="fu">plnr</span><span class="fu">::</span><span class="fu"><a href="../reference/expand_list.html">expand_list</a></span><span class="op">(</span></span>
-<span>    variable <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"covid19_cases_testdate_n"</span>, <span class="st">"covid19_cases_testdate_pr100000"</span><span class="op">)</span>,</span>
-<span>    granularity_time <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"isoweek"</span>, <span class="st">"day"</span><span class="op">)</span></span>
-<span>  <span class="op">)</span></span>
-<span><span class="op">)</span></span>
-<span><span class="va">p</span><span class="op">$</span><span class="fu">get_argsets_as_dt</span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">##                           name_analysis index_analysis</span></span>
-<span><span class="co">##                                  &lt;char&gt;          &lt;int&gt;</span></span>
-<span><span class="co">## 1: f112c63e-724b-4894-873f-2536a28323db              1</span></span>
-<span><span class="co">## 2: c875c799-29cf-47d7-b9db-cd3fd0f8591c              2</span></span>
-<span><span class="co">## 3: c9c1a834-86da-4828-9c50-70dc03de7e96              3</span></span>
-<span><span class="co">## 4: 2097f529-b876-4d0c-bddf-a92a7a9e3624              4</span></span>
-<span><span class="co">##                           variable granularity_time</span></span>
-<span><span class="co">##                             &lt;list&gt;           &lt;list&gt;</span></span>
-<span><span class="co">## 1:        covid19_cases_testdate_n          isoweek</span></span>
-<span><span class="co">## 2:        covid19_cases_testdate_n              day</span></span>
-<span><span class="co">## 3: covid19_cases_testdate_pr100000          isoweek</span></span>
-<span><span class="co">## 4: covid19_cases_testdate_pr100000              day</span></span></code></pre>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">action_fn</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">data</span>, <span class="va">argset</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="kw">if</span> <span class="op">(</span><span class="fu">plnr</span><span class="fu">::</span><span class="fu"><a href="../reference/is_run_directly.html">is_run_directly</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
-<span>    <span class="va">data</span> <span class="op">&lt;-</span> <span class="va">p</span><span class="op">$</span><span class="fu">get_data</span><span class="op">(</span><span class="op">)</span></span>
-<span>    <span class="va">argset</span> <span class="op">&lt;-</span> <span class="va">p</span><span class="op">$</span><span class="fu">get_argset</span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
-<span>  <span class="op">}</span></span>
-<span>  <span class="va">pd</span> <span class="op">&lt;-</span> <span class="va">data</span><span class="op">$</span><span class="va">covid19_cases</span><span class="op">[</span><span class="va">granularity_time</span> <span class="op">==</span> <span class="va">argset</span><span class="op">$</span><span class="va">granularity_time</span><span class="op">]</span></span>
-<span></span>
-<span>  <span class="va">q</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">pd</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">date</span>, y <span class="op">=</span> <span class="va">.data</span><span class="op">[[</span><span class="va">argset</span><span class="op">$</span><span class="va">variable</span><span class="op">]</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
-<span>  <span class="va">q</span> <span class="op">&lt;-</span> <span class="va">q</span> <span class="op">+</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_path.html" class="external-link">geom_line</a></span><span class="op">(</span><span class="op">)</span></span>
-<span>  <span class="va">q</span> <span class="op">&lt;-</span> <span class="va">q</span> <span class="op">+</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>title <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="va">argset</span><span class="op">$</span><span class="va">variable</span>, <span class="va">argset</span><span class="op">$</span><span class="va">granularity_time</span><span class="op">)</span><span class="op">)</span></span>
-<span>  <span class="va">q</span></span>
+<span><span class="va">locations</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>Norway <span class="op">=</span> <span class="st">"nation_nor"</span>, Oslo <span class="op">=</span> <span class="st">"county_nor03"</span><span class="op">)</span></span>
+<span><span class="va">grid</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/expand_list.html">expand_list</a></span><span class="op">(</span>place <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">locations</span><span class="op">)</span>, period <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"day"</span>, <span class="st">"isoweek"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="kw">for</span> <span class="op">(</span><span class="va">i</span> <span class="kw">in</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_along</a></span><span class="op">(</span><span class="va">grid</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">a</span> <span class="op">&lt;-</span> <span class="va">grid</span><span class="op">[[</span><span class="va">i</span><span class="op">]</span><span class="op">]</span></span>
+<span>  <span class="va">grid</span><span class="op">[[</span><span class="va">i</span><span class="op">]</span><span class="op">]</span><span class="op">$</span><span class="va">name</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="va">a</span><span class="op">$</span><span class="va">place</span>, <span class="va">a</span><span class="op">$</span><span class="va">period</span>, sep <span class="op">=</span> <span class="st">"/"</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
 <span></span>
-<span><span class="va">p</span><span class="op">$</span><span class="fu">apply_action_fn_to_all_argsets</span><span class="op">(</span>fn_name <span class="op">=</span> <span class="st">"action_fn"</span><span class="op">)</span></span>
+<span><span class="va">peak</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">data</span>, <span class="va">argset</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">d</span> <span class="op">&lt;-</span> <span class="va">data</span><span class="op">$</span><span class="va">cases</span><span class="op">[</span><span class="va">location_code</span> <span class="op">==</span> <span class="va">locations</span><span class="op">[[</span><span class="va">argset</span><span class="op">$</span><span class="va">place</span><span class="op">]</span><span class="op">]</span> <span class="op">&amp;</span></span>
+<span>    <span class="va">granularity_time</span> <span class="op">==</span> <span class="va">argset</span><span class="op">$</span><span class="va">period</span><span class="op">]</span></span>
+<span>  <span class="kw"><a href="https://rdrr.io/r/base/function.html" class="external-link">return</a></span><span class="op">(</span><span class="va">d</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/order.html" class="external-link">order</a></span><span class="op">(</span><span class="va">date</span><span class="op">)</span><span class="op">]</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/which.min.html" class="external-link">which.max</a></span><span class="op">(</span><span class="va">covid19_cases_testdate_n</span><span class="op">)</span>,</span>
+<span>    <span class="fu">.</span><span class="op">(</span><span class="va">date</span>, cases_n <span class="op">=</span> <span class="va">covid19_cases_testdate_n</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
 <span></span>
-<span><span class="va">p</span><span class="op">$</span><span class="fu">run_one</span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span></code></pre></div>
-<p><img src="adding_analyses_files/figure-html/unnamed-chunk-2-1.png" class="r-plt" alt="" width="700"></p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">p</span><span class="op">$</span><span class="fu">run_one</span><span class="op">(</span><span class="fl">2</span><span class="op">)</span></span></code></pre></div>
-<p><img src="adding_analyses_files/figure-html/unnamed-chunk-2-2.png" class="r-plt" alt="" width="700"></p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">p</span><span class="op">$</span><span class="fu">run_one</span><span class="op">(</span><span class="fl">3</span><span class="op">)</span></span></code></pre></div>
-<p><img src="adding_analyses_files/figure-html/unnamed-chunk-2-3.png" class="r-plt" alt="" width="700"></p>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">p</span><span class="op">$</span><span class="fu">run_one</span><span class="op">(</span><span class="fl">4</span><span class="op">)</span></span></code></pre></div>
-<p><img src="adding_analyses_files/figure-html/unnamed-chunk-2-4.png" class="r-plt" alt="" width="700"></p>
-</div>
+<span><span class="va">p</span> <span class="op">&lt;-</span> <span class="va"><a href="../reference/Plan.html">Plan</a></span><span class="op">$</span><span class="fu">new</span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="va">p</span><span class="op">$</span><span class="fu">add_data</span><span class="op">(</span><span class="st">"cases"</span>, fn <span class="op">=</span> <span class="va">cases</span><span class="op">)</span></span>
+<span><span class="va">p</span><span class="op">$</span><span class="fu">add_argset_from_list</span><span class="op">(</span><span class="va">grid</span><span class="op">)</span></span>
+<span><span class="va">p</span><span class="op">$</span><span class="fu">apply_action_fn_to_all_argsets</span><span class="op">(</span>fn <span class="op">=</span> <span class="va">peak</span><span class="op">)</span></span>
+<span><span class="va">p</span><span class="op">$</span><span class="fu">run_one</span><span class="op">(</span><span class="st">"Oslo/day"</span><span class="op">)</span></span></code></pre></div>
+<pre><code><span><span class="co">##          date cases_n</span></span>
+<span><span class="co">##        &lt;Date&gt;   &lt;int&gt;</span></span>
+<span><span class="co">## 1: 2021-12-06    1265</span></span></code></pre>
+<p>The date of a weekly peak is the Sunday that ends the week. If counts
+tie, the function returns the earliest date.</p>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">results</span> <span class="op">&lt;-</span> <span class="va">p</span><span class="op">$</span><span class="fu">run_all</span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span><span class="va">p</span><span class="op">$</span><span class="fu">get_argsets_as_dt</span><span class="op">(</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/pkg/data.table/man/rbindlist.html" class="external-link">rbindlist</a></span><span class="op">(</span><span class="va">results</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<pre><code><span><span class="co">##     name_analysis index_analysis  place  period       date cases_n</span></span>
+<span><span class="co">##            &lt;char&gt;          &lt;int&gt; &lt;list&gt;  &lt;list&gt;     &lt;Date&gt;   &lt;int&gt;</span></span>
+<span><span class="co">## 1:     Norway/day              1 Norway     day 2021-12-13    6646</span></span>
+<span><span class="co">## 2: Norway/isoweek              2 Norway isoweek 2021-12-12   34160</span></span>
+<span><span class="co">## 3:       Oslo/day              3   Oslo     day 2021-12-06    1265</span></span>
+<span><span class="co">## 4:   Oslo/isoweek              4   Oslo isoweek 2021-12-12    7662</span></span></code></pre>
 </div>
 <div class="section level2">
-<h2 id="multi-function-plan">Multi-function plan<a class="anchor" aria-label="anchor" href="#multi-function-plan"></a>
+<h2 id="selected-combinations">Selected combinations<a class="anchor" aria-label="anchor" href="#selected-combinations"></a>
 </h2>
-<p>A multi-function plan gives each analysis its own action function.
-This plan makes the figures of a short report. Figure 1 has its own
-action function, and figures 2 and 3 share one.</p>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">p</span> <span class="op">&lt;-</span> <span class="fu">plnr</span><span class="fu">::</span><span class="va"><a href="../reference/Plan.html">Plan</a></span><span class="op">$</span><span class="fu">new</span><span class="op">(</span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">data_fn</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="kw"><a href="https://rdrr.io/r/base/function.html" class="external-link">return</a></span><span class="op">(</span><span class="fu">plnr</span><span class="fu">::</span><span class="va"><a href="../reference/nor_covid19_cases_by_time_location.html">nor_covid19_cases_by_time_location</a></span><span class="op">)</span></span>
-<span><span class="op">}</span></span>
-<span><span class="va">p</span><span class="op">$</span><span class="fu">add_data</span><span class="op">(</span>name <span class="op">=</span> <span class="st">"covid19_cases"</span>, fn_name <span class="op">=</span> <span class="st">"data_fn"</span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">figure_1</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">data</span>, <span class="va">argset</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="kw">if</span> <span class="op">(</span><span class="fu">plnr</span><span class="fu">::</span><span class="fu"><a href="../reference/is_run_directly.html">is_run_directly</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
-<span>    <span class="va">data</span> <span class="op">&lt;-</span> <span class="va">p</span><span class="op">$</span><span class="fu">get_data</span><span class="op">(</span><span class="op">)</span></span>
-<span>    <span class="va">argset</span> <span class="op">&lt;-</span> <span class="va">p</span><span class="op">$</span><span class="fu">get_argset</span><span class="op">(</span><span class="st">"figure_1"</span><span class="op">)</span></span>
-<span>  <span class="op">}</span></span>
-<span>  <span class="va">pd</span> <span class="op">&lt;-</span> <span class="va">data</span><span class="op">$</span><span class="va">covid19_cases</span><span class="op">[</span><span class="va">granularity_time</span> <span class="op">==</span> <span class="st">"isoweek"</span><span class="op">]</span></span>
-<span></span>
-<span>  <span class="va">q</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">pd</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">date</span>, y <span class="op">=</span> <span class="va">covid19_cases_testdate_pr100000</span><span class="op">)</span><span class="op">)</span></span>
-<span>  <span class="va">q</span> <span class="op">&lt;-</span> <span class="va">q</span> <span class="op">+</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_path.html" class="external-link">geom_line</a></span><span class="op">(</span><span class="op">)</span></span>
-<span>  <span class="va">q</span> <span class="op">&lt;-</span> <span class="va">q</span> <span class="op">+</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/facet_wrap.html" class="external-link">facet_wrap</a></span><span class="op">(</span><span class="op">~</span><span class="va">location_code</span><span class="op">)</span></span>
-<span>  <span class="va">q</span> <span class="op">&lt;-</span> <span class="va">q</span> <span class="op">+</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Weekly Covid-19 cases per 100 000 population"</span><span class="op">)</span></span>
-<span>  <span class="va">q</span></span>
-<span><span class="op">}</span></span>
-<span></span>
-<span><span class="va">plot_epicurve_by_location</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">data</span>, <span class="va">argset</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="kw">if</span> <span class="op">(</span><span class="fu">plnr</span><span class="fu">::</span><span class="fu"><a href="../reference/is_run_directly.html">is_run_directly</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
-<span>    <span class="va">data</span> <span class="op">&lt;-</span> <span class="va">p</span><span class="op">$</span><span class="fu">get_data</span><span class="op">(</span><span class="op">)</span></span>
-<span>    <span class="va">argset</span> <span class="op">&lt;-</span> <span class="va">p</span><span class="op">$</span><span class="fu">get_argset</span><span class="op">(</span><span class="st">"figure_2"</span><span class="op">)</span></span>
-<span>  <span class="op">}</span></span>
-<span>  <span class="va">pd</span> <span class="op">&lt;-</span> <span class="va">data</span><span class="op">$</span><span class="va">covid19_cases</span><span class="op">[</span></span>
-<span>    <span class="va">granularity_time</span> <span class="op">==</span> <span class="st">"isoweek"</span> <span class="op">&amp;</span></span>
-<span>      <span class="va">location_code</span> <span class="op">==</span> <span class="va">argset</span><span class="op">$</span><span class="va">location_code</span></span>
-<span>  <span class="op">]</span></span>
-<span></span>
-<span>  <span class="va">q</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">pd</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">date</span>, y <span class="op">=</span> <span class="va">covid19_cases_testdate_n</span><span class="op">)</span><span class="op">)</span></span>
-<span>  <span class="va">q</span> <span class="op">&lt;-</span> <span class="va">q</span> <span class="op">+</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_path.html" class="external-link">geom_line</a></span><span class="op">(</span><span class="op">)</span></span>
-<span>  <span class="va">q</span> <span class="op">&lt;-</span> <span class="va">q</span> <span class="op">+</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>title <span class="op">=</span> <span class="va">argset</span><span class="op">$</span><span class="va">location_code</span><span class="op">)</span></span>
-<span>  <span class="va">q</span></span>
-<span><span class="op">}</span></span>
-<span></span>
-<span><span class="va">p</span><span class="op">$</span><span class="fu">add_analysis</span><span class="op">(</span>name <span class="op">=</span> <span class="st">"figure_1"</span>, fn_name <span class="op">=</span> <span class="st">"figure_1"</span><span class="op">)</span></span>
-<span><span class="va">p</span><span class="op">$</span><span class="fu">add_analysis</span><span class="op">(</span></span>
-<span>  name <span class="op">=</span> <span class="st">"figure_2"</span>,</span>
-<span>  fn_name <span class="op">=</span> <span class="st">"plot_epicurve_by_location"</span>,</span>
-<span>  location_code <span class="op">=</span> <span class="st">"nation_nor"</span></span>
+<p>Suppose the report specifies a national weekly peak and a daily peak
+for Oslo. Pass that specification to <code>add_argset_from_df()</code>.
+The <code>name</code> column identifies each analysis. The other columns
+supply its arguments.</p>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">spec</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>  name <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"national_peak"</span>, <span class="st">"oslo_peak"</span><span class="op">)</span>,</span>
+<span>  place <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Norway"</span>, <span class="st">"Oslo"</span><span class="op">)</span>,</span>
+<span>  period <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"isoweek"</span>, <span class="st">"day"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
-<span><span class="va">p</span><span class="op">$</span><span class="fu">add_analysis</span><span class="op">(</span></span>
-<span>  name <span class="op">=</span> <span class="st">"figure_3"</span>,</span>
-<span>  fn_name <span class="op">=</span> <span class="st">"plot_epicurve_by_location"</span>,</span>
-<span>  location_code <span class="op">=</span> <span class="st">"county_nor03"</span></span>
-<span><span class="op">)</span></span>
+<span><span class="va">selected</span> <span class="op">&lt;-</span> <span class="va"><a href="../reference/Plan.html">Plan</a></span><span class="op">$</span><span class="fu">new</span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="va">selected</span><span class="op">$</span><span class="fu">add_data</span><span class="op">(</span><span class="st">"cases"</span>, fn <span class="op">=</span> <span class="va">cases</span><span class="op">)</span></span>
+<span><span class="va">selected</span><span class="op">$</span><span class="fu">add_argset_from_df</span><span class="op">(</span><span class="va">spec</span><span class="op">)</span></span>
+<span><span class="va">selected</span><span class="op">$</span><span class="fu">apply_action_fn_to_all_argsets</span><span class="op">(</span>fn <span class="op">=</span> <span class="va">peak</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span><span class="va">spec</span>, <span class="fu"><a href="https://rdrr.io/pkg/data.table/man/rbindlist.html" class="external-link">rbindlist</a></span><span class="op">(</span><span class="va">selected</span><span class="op">$</span><span class="fu">run_all</span><span class="op">(</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<pre><code><span><span class="co">##            name  place  period       date cases_n</span></span>
+<span><span class="co">## 1 national_peak Norway isoweek 2021-12-12   34160</span></span>
+<span><span class="co">## 2     oslo_peak   Oslo     day 2021-12-06    1265</span></span></code></pre>
+</div>
+<div class="section level2">
+<h2 id="a-table-and-a-figure">A table and a figure<a class="anchor" aria-label="anchor" href="#a-table-and-a-figure"></a>
+</h2>
+<p>The report also needs a weekly curve for Oslo. Add that analysis
+after you assign <code>peak</code> to the existing argsets. The new
+analysis has its own function.</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ggplot2.tidyverse.org" class="external-link">ggplot2</a></span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">p</span><span class="op">$</span><span class="fu">run_one</span><span class="op">(</span><span class="st">"figure_1"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="adding_analyses_files/figure-html/unnamed-chunk-3-1.png" class="r-plt" alt="" width="700"></p>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">p</span><span class="op">$</span><span class="fu">run_one</span><span class="op">(</span><span class="st">"figure_2"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="adding_analyses_files/figure-html/unnamed-chunk-3-2.png" class="r-plt" alt="" width="700"></p>
-<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">p</span><span class="op">$</span><span class="fu">run_one</span><span class="op">(</span><span class="st">"figure_3"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="adding_analyses_files/figure-html/unnamed-chunk-3-3.png" class="r-plt" alt="" width="700"></p>
+<span><span class="va">weekly_curve</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">data</span>, <span class="va">argset</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">d</span> <span class="op">&lt;-</span> <span class="va">data</span><span class="op">$</span><span class="va">cases</span><span class="op">[</span><span class="va">location_code</span> <span class="op">==</span> <span class="va">locations</span><span class="op">[[</span><span class="va">argset</span><span class="op">$</span><span class="va">place</span><span class="op">]</span><span class="op">]</span> <span class="op">&amp;</span></span>
+<span>    <span class="va">granularity_time</span> <span class="op">==</span> <span class="st">"isoweek"</span><span class="op">]</span></span>
+<span>  <span class="va">q</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">d</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">date</span>, <span class="va">covid19_cases_testdate_n</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="va">q</span> <span class="op">&lt;-</span> <span class="va">q</span> <span class="op">+</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_path.html" class="external-link">geom_line</a></span><span class="op">(</span>colour <span class="op">=</span> <span class="st">"steelblue4"</span><span class="op">)</span></span>
+<span>  <span class="va">q</span> <span class="op">&lt;-</span> <span class="va">q</span> <span class="op">+</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/expand_limits.html" class="external-link">expand_limits</a></span><span class="op">(</span>y <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span>
+<span>  <span class="va">q</span> <span class="op">&lt;-</span> <span class="va">q</span> <span class="op">+</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>x <span class="op">=</span> <span class="st">"Week ending"</span>, y <span class="op">=</span> <span class="st">"Confirmed cases"</span>, title <span class="op">=</span> <span class="va">argset</span><span class="op">$</span><span class="va">place</span><span class="op">)</span></span>
+<span>  <span class="kw"><a href="https://rdrr.io/r/base/function.html" class="external-link">return</a></span><span class="op">(</span><span class="va">q</span> <span class="op">+</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_classic</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span><span class="va">selected</span><span class="op">$</span><span class="fu">add_analysis</span><span class="op">(</span><span class="st">"oslo_curve"</span>, fn <span class="op">=</span> <span class="va">weekly_curve</span>, place <span class="op">=</span> <span class="st">"Oslo"</span><span class="op">)</span></span>
+<span><span class="va">report</span> <span class="op">&lt;-</span> <span class="va">selected</span><span class="op">$</span><span class="fu">run_all</span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">report</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="va">selected</span><span class="op">$</span><span class="fu">get_argsets_as_dt</span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="va">name_analysis</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span><span class="va">spec</span>, <span class="fu"><a href="https://rdrr.io/pkg/data.table/man/rbindlist.html" class="external-link">rbindlist</a></span><span class="op">(</span><span class="va">report</span><span class="op">[</span><span class="va">spec</span><span class="op">$</span><span class="va">name</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<pre><code><span><span class="co">##            name  place  period       date cases_n</span></span>
+<span><span class="co">## 1 national_peak Norway isoweek 2021-12-12   34160</span></span>
+<span><span class="co">## 2     oslo_peak   Oslo     day 2021-12-06    1265</span></span></code></pre>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">report</span><span class="op">$</span><span class="va">oslo_curve</span></span></code></pre></div>
+<p><img src="adding_analyses_files/figure-html/unnamed-chunk-4-1.png" class="r-plt" alt="" width="700"></p>
+<p>See <a href="parallel.html">parallel runs</a> for worker setup. For a
+specification that depends on the available data, see the <a href="case-study-pipeline.html">surveillance pipeline</a>.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

@@ -30,10 +30,11 @@ stores that environment and looks there first.
 
 ## See also
 
-[`vignette("plnr")`](https://www.rwhite.no/plnr/articles/plnr.md) for
-the concepts.
-[`vignette("adding_analyses")`](https://www.rwhite.no/plnr/articles/adding_analyses.md)
-for worked single-function and multi-function plans.
+[`vignette("plnr")`](https://www.rwhite.no/plnr/articles/plnr.md),
+[combinations of
+arguments](https://www.rwhite.no/plnr/articles/adding_analyses.html) and
+the [article index](https://www.rwhite.no/plnr/articles/index.html) for
+parallel runs.
 
 Other plan helpers:
 [`expand_list()`](https://www.rwhite.no/plnr/reference/expand_list.md),
@@ -1075,10 +1076,10 @@ p$add_argset_from_list(plnr::expand_list(var_1 = 1:2, var_2 = c("i", "j")))
 p$get_argsets_as_dt()
 #>                           name_analysis index_analysis  var_1  var_2
 #>                                  <char>          <int> <list> <list>
-#> 1: fd7c75dc-d47b-4d77-8033-17b885ae107e              1      1      i
-#> 2: 94ab3685-217a-44ae-b9d2-9e990b82c1fa              2      1      j
-#> 3: a4f7c0d4-b839-40e2-b0bb-f6b18c42b591              3      2      i
-#> 4: b344ec7d-5e7b-4559-b7bf-fae385493fe2              4      2      j
+#> 1: 8135c5de-5c5f-410a-a3ce-e8a9f94807eb              1      1      i
+#> 2: fc4a8dc9-76d2-4920-9272-510376906f7f              2      1      j
+#> 3: 56c422fa-b955-41fc-bb5c-a1097251bc2e              3      2      i
+#> 4: 07c1fda7-b378-4fef-a4ba-e518ee1bb145              4      2      j
 
 ## ------------------------------------------------
 ## Method `Plan$add_analysis()`

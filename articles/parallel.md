@@ -1,0 +1,118 @@
+# Running analyses in parallel
+
+Use `run_all()` in sequence first. The result gives you a comparison
+when you move the same plan to workers.
+
+| Method | Where the work runs |
+|----|----|
+| `run_all()` with the default settings | In the current R process |
+| `run_all_parallel(mc.cores = 2)` | In forked processes on systems that support forking |
+| `run_all()` with `use_foreach = TRUE` | On the registered foreach backend, including socket workers on Windows |
+
+## Reproduce a simulation
+
+Give each replicate its own seed. Set the seed inside the data function
+so that worker assignment cannot change the sample. The mean and median
+for a replicate use the same observations.
+
+``` r
+library(plnr)
+
+draw <- function(sim) {
+  set.seed(sim)
+  return(rnorm(100))
+}
+estimate <- function(data, argset) {
+  x <- data$sample
+  return(switch(argset$measure, mean = mean(x), median = stats::median(x)))
+}
+
+p <- Plan$new(verbose = FALSE)
+p$add_data("sample", fn = draw)
+p$add_argset_from_list(expand_list(sim = 1:4, measure = c("mean", "median")))
+p$apply_action_fn_to_all_argsets(fn = estimate)
+reference <- p$run_all()
+unlist(reference)
+```
+
+    ## [1]  0.10888737  0.11390916 -0.03069816 -0.14022391  0.01103557  0.03418798
+    ## [7]  0.09652497 -0.01424227
+
+## Forked processes
+
+Use this method in a standalone R script on Linux or macOS. Avoid
+forking from a graphical interface. On Windows, pbmcapply reduces the
+worker count to one and runs in sequence.
+
+``` r
+if (.Platform$OS.type != "windows") {
+  forked <- p$run_all_parallel(mc.cores = 2L)
+  stopifnot(identical(forked, reference))
+}
+```
+
+Inspect returned values for `try-error` if a forked run fails. See
+[Plan](https://www.rwhite.no/plnr/reference/Plan.md) for how errors
+affect other analyses in the same process.
+
+## Socket workers with foreach
+
+Start a fresh session with doParallel installed. Run the simulation
+setup before this example. Socket workers start separate R sessions. Use
+package-qualified calls and pass inputs through the plan. Workers cannot
+assume access to your global workspace.
+
+``` r
+run_on_sockets <- function(plan) {
+  cl <- parallel::makePSOCKcluster(2L)
+  on.exit({
+    foreach::registerDoSEQ()
+    parallel::stopCluster(cl)
+  })
+  doParallel::registerDoParallel(cl)
+  plan$set_use_foreach(TRUE)
+  return(plan$run_all())
+}
+
+sockets <- run_on_sockets(p$clone())
+stopifnot(identical(sockets, reference))
+identical(sockets, reference)
+```
+
+    ## [1] TRUE
+
+The clone keeps the original plan sequential. The cleanup resets the
+session’s foreach backend to sequential execution. It does not restore
+an earlier backend.
+
+Registration alone leaves a default plan sequential. With
+`use_foreach = NULL`, plnr selects foreach when progressr is installed
+and the backend has multiple workers.
+
+## How keys limit parallelism
+
+The key of `draw()` is `sim`. Each replicate forms one task with both
+measures. Adding measures increases the work per task. Adding replicates
+creates more tasks.
+
+Analyses that share a key in any source stay together, even through
+other analyses. Suppose one source depends on replicate and another on
+measure. In the full grid, means for different replicates share a
+measure. Each mean also shares a replicate with a median. All analyses
+then form one task.
+
+## Progress
+
+Use `verbose = TRUE` for a sequential progress bar. Forked runs use the
+pbmcapply bar, which counts groups for keyed data. For a foreach backend
+that forwards progress conditions, install progressr and use
+`run_all_progress()`. The socket example above makes no assumption about
+live progress from workers.
+
+``` r
+p$set_verbose(TRUE)
+with_progress <- p$run_all_progress()
+identical(with_progress, reference)
+```
+
+    ## [1] TRUE

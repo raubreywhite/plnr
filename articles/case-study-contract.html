@@ -27,7 +27,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">plnr</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2026.11.19</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2026.12.27</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -41,11 +41,11 @@
 <li class="active nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="../articles/adding_analyses.html">Adding analyses to a plan</a></li>
+<li><a class="dropdown-item" href="../articles/adding_analyses.html">Building plans from combinations of arguments</a></li>
+    <li><a class="dropdown-item" href="../articles/parallel.html">Running analyses in parallel</a></li>
     <li><a class="dropdown-item" href="../articles/case-study.html">Case study: weekly surveillance over many registries</a></li>
     <li><a class="dropdown-item" href="../articles/case-study-contract.html">Case study, part 1: a contract for each registry</a></li>
-    <li><a class="dropdown-item" href="../articles/case-study-methods.html">Case study, part 2: the methods are in packages</a></li>
-    <li><a class="dropdown-item" href="../articles/case-study-pipeline.html">Case study, part 3: one pipeline over every registry</a></li>
+    <li><a class="dropdown-item" href="../articles/case-study-pipeline.html">Case study, part 2: one pipeline over every registry</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -90,33 +90,22 @@
 
     
     
-<p>Each registry delivers its data in its own format. This article
-defines one data contract. It then gives each registry an R package that
-converts the raw data to a table that follows the contract. The methods
-and the pipeline read only such tables.</p>
-<p><a href="case-study.html">The overview</a> explains the three layers.
-This article covers the first layer.</p>
+<p>The <a href="case-study-pipeline.html">pipeline</a> reads
+consultations, admissions and tests in one format. A series is one
+combination of indicator, location, age and sex.</p>
 <div class="section level2">
-<h2 id="three-registries-with-three-raw-formats">Three registries with three raw formats<a class="anchor" aria-label="anchor" href="#three-registries-with-three-raw-formats"></a>
+<h2 id="synthetic-inputs">Synthetic inputs<a class="anchor" aria-label="anchor" href="#synthetic-inputs"></a>
 </h2>
-<p>The case study uses three synthetic registries. They cover the ISO
-weeks from 2018-35 to 2024-03. That is five complete winter seasons and
-the start of a sixth.</p>
-<ul>
-<li>
-<strong>General practice</strong> sends one file a week, with one
-row for each district and week. It has no reporting date: a week is
-complete when it arrives.</li>
-<li>
-<strong>Hospitals</strong> send one row for each admission, with its
-reporting date. Some admissions of the most recent weeks are not
-reported yet.</li>
-<li>
-<strong>The laboratory</strong> sends one row for each test, with
-the results for influenza and RSV and the reporting date of the result.
-It is national only.</li>
-</ul>
-<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<p>General practice supplies weekly totals by district. Hospitals report
+individual admissions. The laboratory reports influenza and RSV results
+for individual tests at national level. Admissions and tests can reach
+the registry late.</p>
+<p>Download <a href="https://github.com/raubreywhite/plnr/blob/main/vignettes/articles/case-study-registries.R" class="external-link">case-study-registries.R</a>
+for the complete example. Run it with data.table and cstime
+installed.</p>
+<details><summary>
+Generate the synthetic registries
+</summary><div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://r-datatable.com" class="external-link">data.table</a></span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">calendar</span> <span class="op">&lt;-</span> <span class="fu">cstime</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/pkg/cstime/man/dates_by_isoyearweek.html" class="external-link">dates_by_isoyearweek</a></span><span class="op">[</span>, <span class="fu">.</span><span class="op">(</span></span>
@@ -175,7 +164,7 @@ It is national only.</li>
 <span>  <span class="va">reported_date</span> <span class="op">&lt;=</span> <span class="va">today</span>,</span>
 <span>  <span class="fu">.</span><span class="op">(</span><span class="va">sample_date</span>, <span class="va">reported_date</span>, <span class="va">influenza</span>, <span class="va">rsv</span><span class="op">)</span></span>
 <span><span class="op">]</span></span></code></pre></div>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+</details><div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">raw_gp</span>, <span class="fl">3</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Key: &lt;district, isoyearweek&gt;</span></span>
 <span><span class="co">#&gt;      district isoyearweek all_n ili_n</span></span>
@@ -199,9 +188,9 @@ It is national only.</li>
 <div class="section level2">
 <h2 id="the-contract">The contract<a class="anchor" aria-label="anchor" href="#the-contract"></a>
 </h2>
-<p>A registry package MUST return a <code>data.table</code> that follows
-these 9 rules. The table below lists the columns. Rule 1 requires them,
-and rules 2 to 9 constrain their values.</p>
+<p>Each row gives the counts for one series and reference week that
+arrived on one reporting date. Sum over reporting dates to obtain the
+counts known so far.</p>
 <table class="table">
 <colgroup>
 <col width="50%">
@@ -265,33 +254,21 @@ methods ignore them.</li>
 <code>location_code</code>, <code>age</code>, <code>sex</code>,
 <code>isoyearweek_reference</code> and <code>reporting_date</code>.</li>
 <li>
-<code>reporting_date</code> MUST NOT be before the Monday of the
-reference week. A registry without reporting dates MUST use that Monday,
-so each count has a reporting delay of 0 days.</li>
-<li>
-<code>numerator</code> and <code>denominator</code> MUST be finite
-and non-negative, and <code>numerator</code> MUST be a whole
-number.</li>
-<li>Where <code>denominator</code> exists, <code>numerator</code> MUST
-NOT be above it.</li>
-<li>The table MUST have rows with <code>location_code</code> equal to
-<code>national</code>.</li>
+<code>reporting_date</code> MUST be on or after the Monday of the
+reference week. Use that Monday for complete weekly counts without
+reporting dates.</li>
+<li>Counts MUST be numeric, finite and non-negative. The numerator MUST
+be a whole number. Within a series, denominators MUST be present
+throughout or all <code>NA</code>.</li>
+<li>A numerator MUST NOT exceed its denominator where one exists.</li>
+<li>Each registry MUST include national data.</li>
 </ol>
-<p>Each row is one cell of a reporting triangle: the count of one
-reference week that arrived on one reporting date. The sum over the
-reporting dates is the count of the reference week as known today. The
-methods need the reporting dates to nowcast the most recent weeks, as <a href="case-study-methods.html">part 2</a> shows. A nowcast estimates the
-final count of a week from the counts reported so far.</p>
-<p>Under rule 6, the counts of a registry without reporting dates are
-complete on arrival. The methods do not nowcast them.</p>
 </div>
 <div class="section level2">
-<h2 id="one-function-for-each-registry-package">One function for each registry package<a class="anchor" aria-label="anchor" href="#one-function-for-each-registry-package"></a>
+<h2 id="convert-weekly-consultations">Convert weekly consultations<a class="anchor" aria-label="anchor" href="#convert-weekly-consultations"></a>
 </h2>
-<p>Each function below is the exported <code>get_data()</code> of one
-registry package. In production it reads the raw data from the registry.
-Here it takes the raw data as an argument, so the article runs without a
-database.</p>
+<p>The general practice reader assigns each complete week to its Monday.
+It sums the district counts to obtain the national series.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">monday_of</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">isoyearweek</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">weeks</span> <span class="op">&lt;-</span> <span class="fu">cstime</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/pkg/cstime/man/dates_by_isoyearweek.html" class="external-link">dates_by_isoyearweek</a></span></span>
@@ -308,9 +285,9 @@ database.</p>
 <span>    keyby <span class="op">=</span> <span class="fu">.</span><span class="op">(</span><span class="va">indicator_tag</span>, <span class="va">age</span>, <span class="va">sex</span>, <span class="va">isoyearweek_reference</span>, <span class="va">reporting_date</span><span class="op">)</span></span>
 <span>  <span class="op">]</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/pkg/data.table/man/rbindlist.html" class="external-link">rbindlist</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">d</span>, <span class="va">national</span><span class="op">)</span>, use.names <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
-<span><span class="op">}</span></span>
-<span></span>
-<span><span class="va">get_data_gp</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">raw</span> <span class="op">=</span> <span class="va">raw_gp</span><span class="op">)</span> <span class="op">{</span></span>
+<span><span class="op">}</span></span></code></pre></div>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">get_data_gp</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">raw</span> <span class="op">=</span> <span class="va">raw_gp</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="co"># no reporting date: each week is complete when it arrives, so it counts as</span></span>
 <span>  <span class="co"># reported on the Monday of its reference week (rule 6)</span></span>
 <span>  <span class="va">d</span> <span class="op">&lt;-</span> <span class="va">raw</span><span class="op">[</span>, <span class="fu">.</span><span class="op">(</span></span>
@@ -324,56 +301,29 @@ database.</p>
 <span>    denominator <span class="op">=</span> <span class="va">all_n</span></span>
 <span>  <span class="op">)</span><span class="op">]</span></span>
 <span>  <span class="fu">add_national</span><span class="op">(</span><span class="va">d</span><span class="op">)</span></span>
-<span><span class="op">}</span></span>
-<span></span>
-<span><span class="va">get_data_hosp</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">raw</span> <span class="op">=</span> <span class="va">raw_hosp</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="va">d</span> <span class="op">&lt;-</span> <span class="va">raw</span><span class="op">[</span></span>
-<span>    <span class="va">diagnosis</span> <span class="op">==</span> <span class="st">"SARI"</span>,</span>
-<span>    <span class="fu">.</span><span class="op">(</span>numerator <span class="op">=</span> <span class="va">.N</span><span class="op">)</span>,</span>
-<span>    keyby <span class="op">=</span> <span class="fu">.</span><span class="op">(</span></span>
-<span>      location_code <span class="op">=</span> <span class="va">district</span>,</span>
-<span>      isoyearweek_reference <span class="op">=</span> <span class="fu">week_of</span><span class="op">(</span><span class="va">admission_date</span><span class="op">)</span>,</span>
-<span>      reporting_date <span class="op">=</span> <span class="va">registered_date</span></span>
-<span>    <span class="op">)</span></span>
-<span>  <span class="op">]</span></span>
-<span>  <span class="va">d</span><span class="op">[</span>, <span class="fu">`:=`</span><span class="op">(</span></span>
-<span>    indicator_tag <span class="op">=</span> <span class="st">"hosp_sari"</span>,</span>
-<span>    age <span class="op">=</span> <span class="st">"total"</span>,</span>
-<span>    sex <span class="op">=</span> <span class="st">"total"</span>,</span>
-<span>    denominator <span class="op">=</span> <span class="cn">NA_integer_</span></span>
-<span>  <span class="op">)</span><span class="op">]</span></span>
-<span>  <span class="fu">add_national</span><span class="op">(</span><span class="va">d</span><span class="op">)</span></span>
-<span><span class="op">}</span></span>
-<span></span>
-<span><span class="va">get_data_lab</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">raw</span> <span class="op">=</span> <span class="va">raw_lab</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/data.table/man/melt.data.table.html" class="external-link">melt</a></span><span class="op">(</span></span>
-<span>    <span class="va">raw</span>,</span>
-<span>    id.vars <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"sample_date"</span>, <span class="st">"reported_date"</span><span class="op">)</span>,</span>
-<span>    variable.name <span class="op">=</span> <span class="st">"pathogen"</span>,</span>
-<span>    value.name <span class="op">=</span> <span class="st">"positive"</span></span>
-<span>  <span class="op">)</span></span>
-<span>  <span class="va">d</span> <span class="op">&lt;-</span> <span class="va">d</span><span class="op">[</span>,</span>
-<span>    <span class="fu">.</span><span class="op">(</span>numerator <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">positive</span><span class="op">)</span>, denominator <span class="op">=</span> <span class="va">.N</span><span class="op">)</span>,</span>
-<span>    keyby <span class="op">=</span> <span class="fu">.</span><span class="op">(</span></span>
-<span>      indicator_tag <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"lab_"</span>, <span class="va">pathogen</span><span class="op">)</span>,</span>
-<span>      isoyearweek_reference <span class="op">=</span> <span class="fu">week_of</span><span class="op">(</span><span class="va">sample_date</span><span class="op">)</span>,</span>
-<span>      reporting_date <span class="op">=</span> <span class="va">reported_date</span></span>
-<span>    <span class="op">)</span></span>
-<span>  <span class="op">]</span></span>
-<span>  <span class="va">d</span><span class="op">[</span>, <span class="fu">`:=`</span><span class="op">(</span>location_code <span class="op">=</span> <span class="st">"national"</span>, age <span class="op">=</span> <span class="st">"total"</span>, sex <span class="op">=</span> <span class="st">"total"</span><span class="op">)</span><span class="op">]</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/pkg/data.table/man/setcolorder.html" class="external-link">setcolorder</a></span><span class="op">(</span><span class="va">d</span>, <span class="va">contract_cols</span><span class="op">)</span></span>
 <span><span class="op">}</span></span></code></pre></div>
-<p>The three functions differ because the raw formats differ. All three
-return a table that follows the contract.</p>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu">get_data_gp</span><span class="op">(</span><span class="op">)</span>, <span class="fl">3</span><span class="op">)</span></span>
+<span><span class="co">#&gt;    indicator_tag location_code    age    sex isoyearweek_reference</span></span>
+<span><span class="co">#&gt;           &lt;char&gt;        &lt;char&gt; &lt;char&gt; &lt;char&gt;                &lt;char&gt;</span></span>
+<span><span class="co">#&gt; 1:        gp_ili    district_a  total  total               2018-35</span></span>
+<span><span class="co">#&gt; 2:        gp_ili    district_a  total  total               2018-36</span></span>
+<span><span class="co">#&gt; 3:        gp_ili    district_a  total  total               2018-37</span></span>
+<span><span class="co">#&gt;    reporting_date numerator denominator</span></span>
+<span><span class="co">#&gt;            &lt;Date&gt;     &lt;int&gt;       &lt;int&gt;</span></span>
+<span><span class="co">#&gt; 1:     2018-08-27        15        2009</span></span>
+<span><span class="co">#&gt; 2:     2018-09-03        14        1975</span></span>
+<span><span class="co">#&gt; 3:     2018-09-10         7        1971</span></span></code></pre></div>
 </div>
 <div class="section level2">
-<h2 id="the-pipeline-checks-the-contract-on-every-load">The pipeline checks the contract on every load<a class="anchor" aria-label="anchor" href="#the-pipeline-checks-the-contract-on-every-load"></a>
+<h2 id="check-the-registry-before-analysis">Check the registry before analysis<a class="anchor" aria-label="anchor" href="#check-the-registry-before-analysis"></a>
 </h2>
-<p>A registry package can have a bug, and a raw format can change
-without notice. The pipeline therefore checks the output of each
-registry package when it loads it. The check is in one shared package.
-Every registry package also calls it in its own tests.</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<p>The pipeline checks each table on load. The validator stops early for
+missing columns or incompatible date and count types. It reports the
+remaining violations together.</p>
+<details><summary>
+Show the validator
+</summary><div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">contract_cols</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>  <span class="st">"indicator_tag"</span>,</span>
 <span>  <span class="st">"location_code"</span>,</span>
@@ -400,12 +350,19 @@ Every registry package also calls it in its own tests.</p>
 <span>      call. <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span>    <span class="op">)</span></span>
 <span>  <span class="op">}</span></span>
+<span>  <span class="kw">if</span> <span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/class.html" class="external-link">inherits</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">reporting_date</span>, <span class="st">"Date"</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="kw"><a href="https://rdrr.io/r/base/stop.html" class="external-link">stop</a></span><span class="op">(</span><span class="st">"registry "</span>, <span class="va">registry</span>, <span class="st">" breaks rule 2: reporting_date is not a Date"</span>, call. <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span>  <span class="op">}</span></span>
+<span>  <span class="kw">if</span> <span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">is.numeric</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">numerator</span><span class="op">)</span> <span class="op">||</span> <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">is.numeric</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">denominator</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="kw"><a href="https://rdrr.io/r/base/stop.html" class="external-link">stop</a></span><span class="op">(</span><span class="st">"registry "</span>, <span class="va">registry</span>, <span class="st">" breaks rule 7: counts must be numeric"</span>, call. <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span>  <span class="op">}</span></span>
+<span>  <span class="va">mixed</span> <span class="op">&lt;-</span> <span class="va">d</span><span class="op">[</span>, <span class="fu">.</span><span class="op">(</span>mixed <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA</a></span><span class="op">(</span><span class="va">denominator</span><span class="op">)</span> <span class="op">&amp;&amp;</span> <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">denominator</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>    by <span class="op">=</span> <span class="fu">.</span><span class="op">(</span><span class="va">indicator_tag</span>, <span class="va">location_code</span>, <span class="va">age</span>, <span class="va">sex</span><span class="op">)</span><span class="op">]</span></span>
 <span>  <span class="va">broken</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
-<span>    <span class="st">"2: a key column is not character"</span> <span class="op">=</span> <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">sapply</a></span><span class="op">(</span></span>
+<span>    <span class="st">"2: a key column is not character"</span> <span class="op">=</span> <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span></span>
 <span>      <span class="va">d</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/sets.html" class="external-link">setdiff</a></span><span class="op">(</span><span class="va">contract_key</span>, <span class="st">"reporting_date"</span><span class="op">)</span>, with <span class="op">=</span> <span class="cn">FALSE</span><span class="op">]</span>,</span>
-<span>      <span class="va">is.character</span></span>
+<span>      <span class="va">is.character</span>, <span class="fu"><a href="https://rdrr.io/r/base/logical.html" class="external-link">logical</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
 <span>    <span class="op">)</span><span class="op">)</span>,</span>
-<span>    <span class="st">"2: reporting_date is not a Date"</span> <span class="op">=</span> <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/class.html" class="external-link">inherits</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">reporting_date</span>, <span class="st">"Date"</span><span class="op">)</span>,</span>
 <span>    <span class="st">"3: a key value or a numerator is missing"</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA</a></span><span class="op">(</span><span class="va">d</span><span class="op">[</span>,</span>
 <span>      <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">contract_key</span>, <span class="st">"numerator"</span><span class="op">)</span>,</span>
 <span>      with <span class="op">=</span> <span class="cn">FALSE</span></span>
@@ -420,9 +377,10 @@ Every registry package also calls it in its own tests.</p>
 <span>    <span class="op">)</span>,</span>
 <span>    <span class="st">"7: a count is negative, infinite or not whole"</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/any.html" class="external-link">any</a></span><span class="op">(</span></span>
 <span>      <span class="va">d</span><span class="op">$</span><span class="va">numerator</span> <span class="op">&lt;</span> <span class="fl">0</span> <span class="op">|</span> <span class="fu"><a href="https://rdrr.io/r/base/is.finite.html" class="external-link">is.infinite</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">numerator</span><span class="op">)</span> <span class="op">|</span> <span class="va">d</span><span class="op">$</span><span class="va">numerator</span> <span class="op"><a href="https://rdrr.io/r/base/Arithmetic.html" class="external-link">%%</a></span> <span class="fl">1</span> <span class="op">!=</span> <span class="fl">0</span>,</span>
-<span>      <span class="va">d</span><span class="op">$</span><span class="va">denominator</span> <span class="op">&lt;</span> <span class="fl">0</span> <span class="op">|</span> <span class="fu"><a href="https://rdrr.io/r/base/is.finite.html" class="external-link">is.infinite</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">denominator</span><span class="op">)</span>,</span>
+<span>      <span class="va">d</span><span class="op">$</span><span class="va">denominator</span> <span class="op">&lt;</span> <span class="fl">0</span> <span class="op">|</span> <span class="fu"><a href="https://rdrr.io/r/base/is.finite.html" class="external-link">is.infinite</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">denominator</span><span class="op">)</span> <span class="op">|</span> <span class="fu"><a href="https://rdrr.io/r/base/is.finite.html" class="external-link">is.nan</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">denominator</span><span class="op">)</span>,</span>
 <span>      na.rm <span class="op">=</span> <span class="cn">TRUE</span></span>
 <span>    <span class="op">)</span>,</span>
+<span>    <span class="st">"7: incomplete denominator within a series"</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/any.html" class="external-link">any</a></span><span class="op">(</span><span class="va">mixed</span><span class="op">$</span><span class="va">mixed</span><span class="op">)</span>,</span>
 <span>    <span class="st">"8: a numerator is above its denominator"</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/any.html" class="external-link">any</a></span><span class="op">(</span></span>
 <span>      <span class="va">d</span><span class="op">$</span><span class="va">numerator</span> <span class="op">&gt;</span> <span class="va">d</span><span class="op">$</span><span class="va">denominator</span>,</span>
 <span>      na.rm <span class="op">=</span> <span class="cn">TRUE</span></span>
@@ -440,9 +398,9 @@ Every registry package also calls it in its own tests.</p>
 <span>  <span class="op">}</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/invisible.html" class="external-link">invisible</a></span><span class="op">(</span><span class="va">d</span><span class="op">)</span></span>
 <span><span class="op">}</span></span></code></pre></div>
-<p><code>check_contract()</code> returns the data unchanged when the
-data meets the contract:</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+</details><p><code>check_contract()</code> returns the data unchanged when the
+data meets the contract.</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">d_gp</span> <span class="op">&lt;-</span> <span class="fu">check_contract</span><span class="op">(</span><span class="fu">get_data_gp</span><span class="op">(</span><span class="op">)</span>, <span class="st">"gp"</span><span class="op">)</span></span>
 <span><span class="va">d_hosp</span> <span class="op">&lt;-</span> <span class="fu">check_contract</span><span class="op">(</span><span class="fu">get_data_hosp</span><span class="op">(</span><span class="op">)</span>, <span class="st">"hosp"</span><span class="op">)</span></span>
 <span><span class="va">d_lab</span> <span class="op">&lt;-</span> <span class="fu">check_contract</span><span class="op">(</span><span class="fu">get_data_lab</span><span class="op">(</span><span class="op">)</span>, <span class="st">"lab"</span><span class="op">)</span></span>
@@ -454,50 +412,17 @@ data meets the contract:</p>
 <span><span class="co">#&gt; 1:       gp  1128          1         4</span></span>
 <span><span class="co">#&gt; 2:     hosp  6780          1         4</span></span>
 <span><span class="co">#&gt; 3:      lab 13140          2         1</span></span></code></pre></div>
-<p>It stops when the data breaks a rule, and the error names the
-registry and every rule that it breaks. Here the hospital registry
-starts to send its location as a factor. One admission also has a
-reporting date before the Monday of its reference week:</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<p>Here a hospital sends a factor for location and reports an admission
+before its reference week.</p>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">broken</span> <span class="op">&lt;-</span> <span class="fu">get_data_hosp</span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="va">broken</span><span class="op">[</span>, <span class="va">location_code</span> <span class="op">:=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">location_code</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="va">broken</span><span class="op">[</span><span class="fl">1</span>, <span class="va">reporting_date</span> <span class="op">:=</span> <span class="va">reporting_date</span> <span class="op">-</span> <span class="fl">30L</span><span class="op">]</span></span>
 <span><span class="fu">check_contract</span><span class="op">(</span><span class="va">broken</span>, <span class="st">"hosp"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #BBBB00; font-weight: bold;">Error</span><span style="font-weight: bold;">:</span></span></span>
 <span><span class="co">#&gt; <span style="color: #BBBB00;">!</span> registry hosp breaks rule 2: a key column is not character; rule 6: a count is reported before its reference week</span></span></code></pre></div>
-</div>
-<div class="section level2">
-<h2 id="what-a-registry-package-holds">What a registry package holds<a class="anchor" aria-label="anchor" href="#what-a-registry-package-holds"></a>
-</h2>
-<p>A registry package holds three things:</p>
-<ul>
-<li>
-<code>get_data()</code>, which reads the raw data and returns a
-table that follows the contract.</li>
-<li>A function that makes fake raw data in the format of the registry,
-such as the code that makes <code>raw_hosp</code> in this article.</li>
-<li>A test that runs <code>get_data()</code> on the fake data and passes
-the result to <code>check_contract()</code>.</li>
-</ul>
-<p>The fake data lets the registry team and the methods team test their
-code without access to the real data. The registry team owns the package
-and changes it when the raw format changes.</p>
-<p><a href="case-study-methods.html">Part 2</a> runs the surveillance
-methods on one indicator. <a href="case-study-pipeline.html">Part 3</a>
-runs them on every indicator of every registry.</p>
-</div>
-<div class="section level2">
-<h2 id="the-case-study">The case study<a class="anchor" aria-label="anchor" href="#the-case-study"></a>
-</h2>
-<ul>
-<li><a href="case-study.html">Overview: weekly surveillance over many
-registries</a></li>
-<li><strong>Part 1: a contract for each registry</strong></li>
-<li><a href="case-study-methods.html">Part 2: the methods are in
-packages</a></li>
-<li><a href="case-study-pipeline.html">Part 3: one pipeline over every
-registry</a></li>
-</ul>
+<p>Use the same validator in the registry package tests. The <a href="case-study-pipeline.html">pipeline</a> uses the checked tables to
+choose between counts and rates.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

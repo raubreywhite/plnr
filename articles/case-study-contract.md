@@ -1,27 +1,22 @@
 # Case study, part 1: a contract for each registry
 
-Each registry delivers its data in its own format. This article defines
-one data contract. It then gives each registry an R package that
-converts the raw data to a table that follows the contract. The methods
-and the pipeline read only such tables.
+The
+[pipeline](https://www.rwhite.no/plnr/articles/case-study-pipeline.md)
+reads consultations, admissions and tests in one format. A series is one
+combination of indicator, location, age and sex.
 
-[The overview](https://www.rwhite.no/plnr/articles/case-study.md)
-explains the three layers. This article covers the first layer.
+## Synthetic inputs
 
-## Three registries with three raw formats
+General practice supplies weekly totals by district. Hospitals report
+individual admissions. The laboratory reports influenza and RSV results
+for individual tests at national level. Admissions and tests can reach
+the registry late.
 
-The case study uses three synthetic registries. They cover the ISO weeks
-from 2018-35 to 2024-03. That is five complete winter seasons and the
-start of a sixth.
+Download
+[case-study-registries.R](https://github.com/raubreywhite/plnr/blob/main/vignettes/articles/case-study-registries.R)
+for the complete example. Run it with data.table and cstime installed.
 
-- **General practice** sends one file a week, with one row for each
-  district and week. It has no reporting date: a week is complete when
-  it arrives.
-- **Hospitals** send one row for each admission, with its reporting
-  date. Some admissions of the most recent weeks are not reported yet.
-- **The laboratory** sends one row for each test, with the results for
-  influenza and RSV and the reporting date of the result. It is national
-  only.
+Generate the synthetic registries
 
 ``` r
 library(data.table)
@@ -108,9 +103,9 @@ head(raw_lab, 3)
 
 ## The contract
 
-A registry package MUST return a `data.table` that follows these 9
-rules. The table below lists the columns. Rule 1 requires them, and
-rules 2 to 9 constrain their values.
+Each row gives the counts for one series and reference week that arrived
+on one reporting date. Sum over reporting dates to obtain the counts
+known so far.
 
 | Column | Meaning |
 |----|----|
@@ -133,31 +128,19 @@ rules 2 to 9 constrain their values.
     for example `2024-03`.
 5.  Two rows MUST NOT share all of `indicator_tag`, `location_code`,
     `age`, `sex`, `isoyearweek_reference` and `reporting_date`.
-6.  `reporting_date` MUST NOT be before the Monday of the reference
-    week. A registry without reporting dates MUST use that Monday, so
-    each count has a reporting delay of 0 days.
-7.  `numerator` and `denominator` MUST be finite and non-negative, and
-    `numerator` MUST be a whole number.
-8.  Where `denominator` exists, `numerator` MUST NOT be above it.
-9.  The table MUST have rows with `location_code` equal to `national`.
+6.  `reporting_date` MUST be on or after the Monday of the reference
+    week. Use that Monday for complete weekly counts without reporting
+    dates.
+7.  Counts MUST be numeric, finite and non-negative. The numerator MUST
+    be a whole number. Within a series, denominators MUST be present
+    throughout or all `NA`.
+8.  A numerator MUST NOT exceed its denominator where one exists.
+9.  Each registry MUST include national data.
 
-Each row is one cell of a reporting triangle: the count of one reference
-week that arrived on one reporting date. The sum over the reporting
-dates is the count of the reference week as known today. The methods
-need the reporting dates to nowcast the most recent weeks, as [part
-2](https://www.rwhite.no/plnr/articles/case-study-methods.md) shows. A
-nowcast estimates the final count of a week from the counts reported so
-far.
+## Convert weekly consultations
 
-Under rule 6, the counts of a registry without reporting dates are
-complete on arrival. The methods do not nowcast them.
-
-## One function for each registry package
-
-Each function below is the exported `get_data()` of one registry
-package. In production it reads the raw data from the registry. Here it
-takes the raw data as an argument, so the article runs without a
-database.
+The general practice reader assigns each complete week to its Monday. It
+sums the district counts to obtain the national series.
 
 ``` r
 monday_of <- function(isoyearweek) {
@@ -176,7 +159,9 @@ add_national <- function(d) {
   ]
   rbindlist(list(d, national), use.names = TRUE)
 }
+```
 
+``` r
 get_data_gp <- function(raw = raw_gp) {
   # no reporting date: each week is complete when it arrives, so it counts as
   # reported on the Monday of its reference week (rule 6)
@@ -192,55 +177,29 @@ get_data_gp <- function(raw = raw_gp) {
   )]
   add_national(d)
 }
-
-get_data_hosp <- function(raw = raw_hosp) {
-  d <- raw[
-    diagnosis == "SARI",
-    .(numerator = .N),
-    keyby = .(
-      location_code = district,
-      isoyearweek_reference = week_of(admission_date),
-      reporting_date = registered_date
-    )
-  ]
-  d[, `:=`(
-    indicator_tag = "hosp_sari",
-    age = "total",
-    sex = "total",
-    denominator = NA_integer_
-  )]
-  add_national(d)
-}
-
-get_data_lab <- function(raw = raw_lab) {
-  d <- melt(
-    raw,
-    id.vars = c("sample_date", "reported_date"),
-    variable.name = "pathogen",
-    value.name = "positive"
-  )
-  d <- d[,
-    .(numerator = sum(positive), denominator = .N),
-    keyby = .(
-      indicator_tag = paste0("lab_", pathogen),
-      isoyearweek_reference = week_of(sample_date),
-      reporting_date = reported_date
-    )
-  ]
-  d[, `:=`(location_code = "national", age = "total", sex = "total")]
-  setcolorder(d, contract_cols)
-}
 ```
 
-The three functions differ because the raw formats differ. All three
-return a table that follows the contract.
+``` r
+head(get_data_gp(), 3)
+#>    indicator_tag location_code    age    sex isoyearweek_reference
+#>           <char>        <char> <char> <char>                <char>
+#> 1:        gp_ili    district_a  total  total               2018-35
+#> 2:        gp_ili    district_a  total  total               2018-36
+#> 3:        gp_ili    district_a  total  total               2018-37
+#>    reporting_date numerator denominator
+#>            <Date>     <int>       <int>
+#> 1:     2018-08-27        15        2009
+#> 2:     2018-09-03        14        1975
+#> 3:     2018-09-10         7        1971
+```
 
-## The pipeline checks the contract on every load
+## Check the registry before analysis
 
-A registry package can have a bug, and a raw format can change without
-notice. The pipeline therefore checks the output of each registry
-package when it loads it. The check is in one shared package. Every
-registry package also calls it in its own tests.
+The pipeline checks each table on load. The validator stops early for
+missing columns or incompatible date and count types. It reports the
+remaining violations together.
+
+Show the validator
 
 ``` r
 contract_cols <- c(
@@ -269,12 +228,19 @@ check_contract <- function(d, registry) {
       call. = FALSE
     )
   }
+  if (!inherits(d$reporting_date, "Date")) {
+    stop("registry ", registry, " breaks rule 2: reporting_date is not a Date", call. = FALSE)
+  }
+  if (!is.numeric(d$numerator) || !is.numeric(d$denominator)) {
+    stop("registry ", registry, " breaks rule 7: counts must be numeric", call. = FALSE)
+  }
+  mixed <- d[, .(mixed = anyNA(denominator) && !all(is.na(denominator))),
+    by = .(indicator_tag, location_code, age, sex)]
   broken <- c(
-    "2: a key column is not character" = !all(sapply(
+    "2: a key column is not character" = !all(vapply(
       d[, setdiff(contract_key, "reporting_date"), with = FALSE],
-      is.character
+      is.character, logical(1)
     )),
-    "2: reporting_date is not a Date" = !inherits(d$reporting_date, "Date"),
     "3: a key value or a numerator is missing" = anyNA(d[,
       c(contract_key, "numerator"),
       with = FALSE
@@ -289,9 +255,10 @@ check_contract <- function(d, registry) {
     ),
     "7: a count is negative, infinite or not whole" = any(
       d$numerator < 0 | is.infinite(d$numerator) | d$numerator %% 1 != 0,
-      d$denominator < 0 | is.infinite(d$denominator),
+      d$denominator < 0 | is.infinite(d$denominator) | is.nan(d$denominator),
       na.rm = TRUE
     ),
+    "7: incomplete denominator within a series" = any(mixed$mixed),
     "8: a numerator is above its denominator" = any(
       d$numerator > d$denominator,
       na.rm = TRUE
@@ -312,7 +279,7 @@ check_contract <- function(d, registry) {
 ```
 
 `check_contract()` returns the data unchanged when the data meets the
-contract:
+contract.
 
 ``` r
 d_gp <- check_contract(get_data_gp(), "gp")
@@ -328,10 +295,8 @@ rbindlist(lapply(list(gp = d_gp, hosp = d_hosp, lab = d_lab), function(d) {
 #> 3:      lab 13140          2         1
 ```
 
-It stops when the data breaks a rule, and the error names the registry
-and every rule that it breaks. Here the hospital registry starts to send
-its location as a factor. One admission also has a reporting date before
-the Monday of its reference week:
+Here a hospital sends a factor for location and reports an admission
+before its reference week.
 
 ``` r
 broken <- get_data_hosp()
@@ -342,32 +307,6 @@ check_contract(broken, "hosp")
 #> ! registry hosp breaks rule 2: a key column is not character; rule 6: a count is reported before its reference week
 ```
 
-## What a registry package holds
-
-A registry package holds three things:
-
-- `get_data()`, which reads the raw data and returns a table that
-  follows the contract.
-- A function that makes fake raw data in the format of the registry,
-  such as the code that makes `raw_hosp` in this article.
-- A test that runs `get_data()` on the fake data and passes the result
-  to `check_contract()`.
-
-The fake data lets the registry team and the methods team test their
-code without access to the real data. The registry team owns the package
-and changes it when the raw format changes.
-
-[Part 2](https://www.rwhite.no/plnr/articles/case-study-methods.md) runs
-the surveillance methods on one indicator. [Part
-3](https://www.rwhite.no/plnr/articles/case-study-pipeline.md) runs them
-on every indicator of every registry.
-
-## The case study
-
-- [Overview: weekly surveillance over many
-  registries](https://www.rwhite.no/plnr/articles/case-study.md)
-- **Part 1: a contract for each registry**
-- [Part 2: the methods are in
-  packages](https://www.rwhite.no/plnr/articles/case-study-methods.md)
-- [Part 3: one pipeline over every
-  registry](https://www.rwhite.no/plnr/articles/case-study-pipeline.md)
+Use the same validator in the registry package tests. The
+[pipeline](https://www.rwhite.no/plnr/articles/case-study-pipeline.md)
+uses the checked tables to choose between counts and rates.

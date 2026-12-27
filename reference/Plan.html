@@ -9,7 +9,7 @@ An analysis is one argset plus one action function."><meta property="og:image" c
 
     <a class="navbar-brand me-2" href="../index.html">plnr</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2026.11.19</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2026.12.27</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -21,11 +21,11 @@ An analysis is one argset plus one action function."><meta property="og:image" c
 <li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/adding_analyses.html">Adding analyses to a plan</a></li>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/adding_analyses.html">Building plans from combinations of arguments</a></li>
+    <li><a class="dropdown-item" href="../articles/parallel.html">Running analyses in parallel</a></li>
     <li><a class="dropdown-item" href="../articles/case-study.html">Case study: weekly surveillance over many registries</a></li>
     <li><a class="dropdown-item" href="../articles/case-study-contract.html">Case study, part 1: a contract for each registry</a></li>
-    <li><a class="dropdown-item" href="../articles/case-study-methods.html">Case study, part 2: the methods are in packages</a></li>
-    <li><a class="dropdown-item" href="../articles/case-study-pipeline.html">Case study, part 3: one pipeline over every registry</a></li>
+    <li><a class="dropdown-item" href="../articles/case-study-pipeline.html">Case study, part 2: one pipeline over every registry</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item dropdown">
@@ -81,8 +81,8 @@ the plan stores that environment and looks there first.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
-    <div class="dont-index"><p><code><a href="../articles/plnr.html">vignette("plnr")</a></code> for the concepts. <code><a href="../articles/adding_analyses.html">vignette("adding_analyses")</a></code>
-for worked single-function and multi-function plans.</p>
+    <div class="dont-index"><p><code><a href="../articles/plnr.html">vignette("plnr")</a></code>, <a href="https://www.rwhite.no/plnr/articles/adding_analyses.html">combinations of arguments</a>
+and the <a href="https://www.rwhite.no/plnr/articles/index.html">article index</a> for parallel runs.</p>
 <p>Other plan helpers:
 <code><a href="expand_list.html">expand_list()</a></code>,
 <code><a href="get_anything.html">get_anything()</a></code>,
@@ -1023,10 +1023,10 @@ of analysis <code>i</code> returns.</p>
 <span class="r-in"><span><span class="va">p</span><span class="op">$</span><span class="fu">get_argsets_as_dt</span><span class="op">(</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                           name_analysis index_analysis  var_1  var_2</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                                  &lt;char&gt;          &lt;int&gt; &lt;list&gt; &lt;list&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1: fd7c75dc-d47b-4d77-8033-17b885ae107e              1      1      i</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2: 94ab3685-217a-44ae-b9d2-9e990b82c1fa              2      1      j</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3: a4f7c0d4-b839-40e2-b0bb-f6b18c42b591              3      2      i</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4: b344ec7d-5e7b-4559-b7bf-fae385493fe2              4      2      j</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1: 8135c5de-5c5f-410a-a3ce-e8a9f94807eb              1      1      i</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2: fc4a8dc9-76d2-4920-9272-510376906f7f              2      1      j</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3: 56c422fa-b955-41fc-bb5c-a1097251bc2e              3      2      i</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4: 07c1fda7-b378-4fef-a4ba-e518ee1bb145              4      2      j</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co">## ------------------------------------------------</span></span></span>
 <span class="r-in"><span><span class="co">## Method `Plan$add_analysis()`</span></span></span>

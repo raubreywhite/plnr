@@ -25,8 +25,9 @@ varies slowest.
 
 ## See also
 
-[`vignette("adding_analyses")`](https://www.rwhite.no/plnr/articles/adding_analyses.md),
-which builds argsets with `expand_list()`.
+[`vignette("plnr")`](https://www.rwhite.no/plnr/articles/plnr.md) and
+[combinations of
+arguments](https://www.rwhite.no/plnr/articles/adding_analyses.html).
 
 Other plan helpers:
 [`Plan`](https://www.rwhite.no/plnr/reference/Plan.md),
