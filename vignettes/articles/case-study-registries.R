@@ -79,6 +79,7 @@ add_national <- function(d) {
   rbindlist(list(d, national), use.names = TRUE)
 }
 
+## ---- gp ----
 get_data_gp <- function(raw = raw_gp) {
   # no reporting date: each week is complete when it arrives, so it counts as
   # reported on the Monday of its reference week (rule 6)
@@ -95,6 +96,7 @@ get_data_gp <- function(raw = raw_gp) {
   add_national(d)
 }
 
+## ---- other_registries ----
 get_data_hosp <- function(raw = raw_hosp) {
   d <- raw[
     diagnosis == "SARI",
@@ -160,12 +162,19 @@ check_contract <- function(d, registry) {
       call. = FALSE
     )
   }
+  if (!inherits(d$reporting_date, "Date")) {
+    stop("registry ", registry, " breaks rule 2: reporting_date is not a Date", call. = FALSE)
+  }
+  if (!is.numeric(d$numerator) || !is.numeric(d$denominator)) {
+    stop("registry ", registry, " breaks rule 7: counts must be numeric", call. = FALSE)
+  }
+  mixed <- d[, .(mixed = anyNA(denominator) && !all(is.na(denominator))),
+    by = .(indicator_tag, location_code, age, sex)]
   broken <- c(
-    "2: a key column is not character" = !all(sapply(
+    "2: a key column is not character" = !all(vapply(
       d[, setdiff(contract_key, "reporting_date"), with = FALSE],
-      is.character
+      is.character, logical(1)
     )),
-    "2: reporting_date is not a Date" = !inherits(d$reporting_date, "Date"),
     "3: a key value or a numerator is missing" = anyNA(d[,
       c(contract_key, "numerator"),
       with = FALSE
@@ -180,9 +189,10 @@ check_contract <- function(d, registry) {
     ),
     "7: a count is negative, infinite or not whole" = any(
       d$numerator < 0 | is.infinite(d$numerator) | d$numerator %% 1 != 0,
-      d$denominator < 0 | is.infinite(d$denominator),
+      d$denominator < 0 | is.infinite(d$denominator) | is.nan(d$denominator),
       na.rm = TRUE
     ),
+    "7: incomplete denominator within a series" = any(mixed$mixed),
     "8: a numerator is above its denominator" = any(
       d$numerator > d$denominator,
       na.rm = TRUE

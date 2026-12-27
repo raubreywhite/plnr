@@ -146,14 +146,13 @@ source, so each key is computed in exactly one task.
 - `knitr`, `rmarkdown` - Vignette compilation
 - `doParallel`, `parallel` - The PSOCK test
 - `progressr` - Progress reporting in `run_all()`
-- `ggplot2`, `glue` - Vignette dependencies
-- `readxl` - No code, test or vignette uses it
+- The website uses ggplot2 and csalert. See `Config/Needs/website`.
 
 ## Code Organization
 
 - **roxygen2 documentation:** All .Rd files auto-generated from R code comments
-- **Markdown support:** Uses roxygen2 8.0.0 (`Config/roxygen2/version`) with markdown = TRUE
-- **Vignettes:** 2 comprehensive guides (plnr.Rmd, adding_analyses.Rmd)
+- **Markdown support:** Uses roxygen2 8.1.1 (`Config/roxygen2/version`) with markdown = TRUE
+- **Vignettes:** The package installs `plnr.Rmd`. The website also builds `vignettes/articles/`.
 - **Tests:** Ten test files in `tests/testthat/`
 
 ### Documentation Standards
@@ -255,7 +254,8 @@ After local changes, test with `pkgdown::build_site()` before pushing.
 
 See `README.md` for the quick example, or check vignettes:
 - `vignettes/plnr.Rmd` - Introduction
-- `vignettes/adding_analyses.Rmd` - How to add analyses to a plan
+- `vignettes/articles/adding_analyses.Rmd` - Combinations of arguments
+- `vignettes/articles/parallel.Rmd` - Parallel runs
 
 ### Parallel execution considerations
 

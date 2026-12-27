@@ -12,8 +12,7 @@
 #' argsets <- plnr::expand_list(location = c("oslo", "bergen"), age = c("0-14", "15+"))
 #' str(argsets)
 #' @family plan helpers
-#' @seealso `vignette("adding_analyses")`, which builds argsets with
-#' `expand_list()`.
+#' @seealso `vignette("plnr")` and [combinations of arguments](https://www.rwhite.no/plnr/articles/adding_analyses.html).
 #' @export
 expand_list <- function(...) {
   dots <- list(...)

@@ -46,7 +46,7 @@
 #' )
 #' names(p$get_data())
 #' @family example and test functions
-#' @seealso `vignette("adding_analyses")`, which writes its own data functions.
+#' @seealso `vignette("plnr")` and the [worked example](https://www.rwhite.no/plnr/articles/adding_analyses.html).
 #' @export
 example_data_fn_nor_covid19_cases_by_time_location <- function() {
   return(plnr::nor_covid19_cases_by_time_location)

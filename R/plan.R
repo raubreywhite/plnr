@@ -147,8 +147,8 @@ find_fn <- function(fn_name, fn_env) {
 #'
 #' @return `Plan$new()` returns a new `Plan` object.
 #' @family plan helpers
-#' @seealso `vignette("plnr")` for the concepts. `vignette("adding_analyses")`
-#' for worked single-function and multi-function plans.
+#' @seealso `vignette("plnr")`, [combinations of arguments](https://www.rwhite.no/plnr/articles/adding_analyses.html)
+#' and the [article index](https://www.rwhite.no/plnr/articles/index.html) for parallel runs.
 #'
 #' @import data.table
 #' @import R6

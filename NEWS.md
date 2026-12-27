@@ -1,3 +1,11 @@
+# Version 2026.12.27
+
+## Documentation
+
+- Revised the installed introduction and moved the worked examples to the website.
+- Added a guide to parallel runs with forked processes and socket workers.
+- Combined the surveillance methods and pipeline articles. The example reused one extract, preserved strata, checked denominators and labelled each estimate with its week.
+
 # Version 2026.11.19
 
 ## Behaviour changes

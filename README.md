@@ -54,6 +54,8 @@ unlist(results)
 
 ## Learn more
 
-- [Introduction](https://www.rwhite.no/plnr/articles/plnr.html): the concepts, and how plnr finds a function by name.
-- [Adding analyses](https://www.rwhite.no/plnr/articles/adding_analyses.html): single-function and multi-function plans on real data.
+- [Introduction](https://www.rwhite.no/plnr/articles/plnr.html): build a plan and combine its results.
+- [Adding analyses](https://www.rwhite.no/plnr/articles/adding_analyses.html): combinations of arguments and a report.
+- [Article index](https://www.rwhite.no/plnr/articles/index.html), including parallel runs with forked processes or socket workers.
+- [Surveillance pipeline](https://www.rwhite.no/plnr/articles/case-study-pipeline.html) with synthetic registry data.
 - [Reference](https://www.rwhite.no/plnr/reference/index.html): every function.

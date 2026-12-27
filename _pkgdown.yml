@@ -23,13 +23,13 @@ articles:
   navbar: ~
   contents:
   - plnr
-  - adding_analyses
+  - articles/adding_analyses
+  - articles/parallel
 - title: "Case study: many registries"
   navbar: ~
   contents:
   - articles/case-study
   - articles/case-study-contract
-  - articles/case-study-methods
   - articles/case-study-pipeline
 
 reference:

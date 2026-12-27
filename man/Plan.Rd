@@ -269,8 +269,8 @@ if (requireNamespace("progressr", quietly = TRUE)) {
 }
 }
 \seealso{
-\code{vignette("plnr")} for the concepts. \code{vignette("adding_analyses")}
-for worked single-function and multi-function plans.
+\code{vignette("plnr")}, \href{https://www.rwhite.no/plnr/articles/adding_analyses.html}{combinations of arguments}
+and the \href{https://www.rwhite.no/plnr/articles/index.html}{article index} for parallel runs.
 
 Other plan helpers:
 \code{\link[=expand_list]{expand_list()}},
