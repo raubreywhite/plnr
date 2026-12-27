@@ -3,6 +3,7 @@
 ### Get started
 
 - [Introduction to plnr](https://www.rwhite.no/plnr/articles/plnr.md):
+- [Tutorials](https://www.rwhite.no/plnr/articles/tutorials.md):
 - [Building plans from combinations of
   arguments](https://www.rwhite.no/plnr/articles/adding_analyses.md):
 - [Running analyses in

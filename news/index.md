@@ -1,5 +1,12 @@
 # Changelog
 
+## Version 2026.12.28
+
+### Documentation
+
+- Added a tutorial and a downloadable R script for counting clinic
+  visits by age group.
+
 ## Version 2026.12.27
 
 ### Documentation
