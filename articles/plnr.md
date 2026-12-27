@@ -14,7 +14,7 @@ group.
 library(plnr)
 ```
 
-    ## plnr 2026.12.28
+    ## plnr 2026.12.29
     ## https://www.rwhite.no/plnr/
 
 ``` r
