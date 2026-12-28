@@ -324,11 +324,11 @@ acute respiratory infection. Each column below includes reports received
 by the end of that Sunday. A blank means that the admission week had yet
 to start.
 
-|         | Week    | 07 Jan | 14 Jan | 21 Jan |
-|:--------|:--------|-------:|-------:|-------:|
-| 2024-01 | 2024-01 |     24 |     42 |     45 |
-| 2024-02 | 2024-02 |        |     27 |     37 |
-| 2024-03 | 2024-03 |        |        |     27 |
+| Week    | 07 Jan | 14 Jan | 21 Jan |
+|:--------|-------:|-------:|-------:|
+| 2024-01 |     24 |     42 |     45 |
+| 2024-02 |        |     27 |     37 |
+| 2024-03 |        |        |     27 |
 
 ![](data:image/svg+xml;base64,PHN2ZyBhcmlhLWhpZGRlbj0idHJ1ZSIgZGF0YS1jb3VudHM9IjI0LCwsNDIsMjcsLDQ1LDM3LDI3Ij48L3N2Zz4=)
 
