@@ -11,7 +11,7 @@ calendar <- cstime::dates_by_isoyearweek[, .(
 )]
 calendar <- calendar[isoyearweek >= "2018-35" & isoyearweek <= "2024-03"]
 today <- max(calendar$monday) + 6L
-districts <- c("district_a", "district_b", "district_c")
+districts <- c("district_north", "district_south", "district_west")
 season <- function(isoweek, peak) cos(2 * pi * (isoweek - peak) / 52)
 
 set.seed(4)

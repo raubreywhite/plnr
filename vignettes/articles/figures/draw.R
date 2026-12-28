@@ -4,6 +4,6 @@ draw_figure <- function(script, diagram = FALSE) {
       readLines("figures/d3-selection.min.js"), "(() => {",
       readLines("figures/playback.js"),
       if (diagram) readLines("figures/diagrams.js"),
-      readLines(script), "})();",
+      unlist(lapply(script, readLines)), "})();",
       "</script>"), collapse = "\n"))
 }

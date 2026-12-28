@@ -73,22 +73,11 @@ Suppose a hospital starts sending district results alongside a national total. E
 
 ## Responsibility for changes {#who-maintains-each-layer}
 
-<figure style="margin: 1.5em 0;">
-<style>
-.registry-steps { display:none }
-@media (max-width: 767px) {
-  figure .registry-steps + svg { display:none !important }
-  .registry-steps { display:block; list-style:none; padding:0; text-align:center }
-  .registry-steps li + li::before { content:"↓"; display:block; color:#8a1c1c }
-}
-</style>
-<ol class="registry-steps">
-<li>Hospital admissions</li>
-<li>Registry team reads the file</li>
-<li>Common format for all registries</li>
-<li>Surveillance team runs the plan with shared methods</li>
-<li>Tables, figures and weekly report</li>
-</ol>
+The admissions estimate changed between reports. Did the hospital send different data, did the method change, or did the report include different districts?
+
+<figure id="registry-work" class="plnr-figure" hidden></figure>
+
+<figure id="registry-work-static" style="margin: 1.5em 0;">
 <svg viewBox="0 0 680 320" role="img" aria-labelledby="flow-title" style="width: 100%; max-width: 680px; height: auto; display: block; margin: 0 auto; font-family: inherit;">
 <title id="flow-title">Each registry has a registry package. Every registry package returns a table that follows one data contract. The pipeline reads these tables and runs the methods packages on each available series. It makes the tables, the figures and the weekly report.</title>
 <defs><marker id="fa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
@@ -130,11 +119,13 @@ Suppose a hospital starts sending district results alongside a national total. E
 <figcaption>Each registry team supplies a table that follows the same data contract.</figcaption>
 </figure>
 
+`r local({ source("figures/draw.R", local = TRUE); draw_figure("figures/teams.js", diagram = TRUE) })`
+
 A hospital renames its admission date column. The hospital team changes the reader and runs it on the same records under both column names. The two converted tables should agree. Replacing the missing admission date with the registration date would produce a valid date but assign some admissions to the wrong week.
 
 A useful test is an admission on Sunday 7 January that the registry received on Monday 8 January. The reader should put it in week 1. A report cut off on 7 January should exclude it. A later report should add it to week 1.
 
-The same division of work applies to other changes.
+Use the change to decide who should investigate first.
 
 - The registry team adds a new source field to its reader and checks the [common format](case-study-contract.html).
 - The methods team updates the trend calculation in [csalert](https://niphr.github.io/csalert/). The change applies to the series that use it.

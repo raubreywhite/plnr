@@ -43,7 +43,7 @@ Consider one admission on Sunday 7 January. The registry receives the record on 
 | Column | Meaning | District record |
 |---|---|---|
 | `indicator_tag` | Registry and indicator | `hosp_sari` |
-| `location_code` | Area covered | `district_a` |
+| `location_code` | Area covered | `district_north` |
 | `age`, `sex` | Population groups | `total` for both |
 | `isoyearweek_reference` | Week of admission | `2024-01` |
 | `reporting_date` | Date the registry received the report | `2024-01-08` |
@@ -104,7 +104,7 @@ gp_week <- get_data_gp()[isoyearweek_reference == "2024-01"]
 gp_week[, .(location_code, numerator, denominator)]
 ```
 
-District A recorded 105 consultations for influenza-like illness among 1,955 consultations. The national numerator is 105 + 92 + 98. The denominator is 1,955 + 2,025 + 2,069. Dividing these totals gives each consultation the same weight. An average of district percentages would give each district the same weight regardless of size.
+North recorded 105 consultations for influenza-like illness among 1,955 consultations. The national numerator is 105 + 92 + 98. The denominator is 1,955 + 2,025 + 2,069. Dividing these totals gives each consultation the same weight. An average of district percentages would give each district the same weight regardless of size.
 
 ```{r}
 parts <- gp_week[location_code != "national"]
@@ -123,7 +123,7 @@ Run the Sunday example from the [contract](#the-contract). Which week receives t
 sunday <- data.table(
   admission_date = as.Date("2024-01-07"),
   registered_date = as.Date("2024-01-08"),
-  district = "district_a", diagnosis = "SARI"
+  district = "district_north", diagnosis = "SARI"
 )
 converted <- get_data_hosp(sunday)
 converted[, .(location_code, isoyearweek_reference, reporting_date, numerator)]

@@ -81,8 +81,6 @@ A `data.table` can change by reference. If the plan holds the table directly, `:
 
 <figure class="plnr-figure" id="saved-counts" hidden></figure>
 
-`r local({ source("figures/draw.R", local = TRUE); draw_figure("figures/copies.js", diagram = TRUE) })`
-
 ```{r}
 library(data.table)
 records <- as.data.table(snapshot$visits)
@@ -133,13 +131,9 @@ In the `null` scenario, neither outcome depends on `x`. In the `real` scenario, 
 | Null | Sample N1 | Sample N2 | Sample N3 |
 | Real | Sample R1 | Sample R2 | Sample R3 |
 
-<figure>
-<div style="display:flex;align-items:center;justify-content:center;gap:1em;flex-wrap:wrap">
-<div>Null, replicate 1<br>Sample N1</div>
-<div style="border-left:1px solid currentColor;padding-left:1em">↗ Outcome a<br>↘ Outcome b</div>
-</div>
-<figcaption>Both outcomes use the observations from sample N1.</figcaption>
-</figure>
+<figure id="paired-samples" class="plnr-figure" hidden></figure>
+
+`r local({ source("figures/draw.R", local = TRUE); draw_figure(c("figures/copies.js", "figures/replicates.js"), diagram = TRUE) })`
 
 The scenario and replicate together identify a dataset. This pair is the data **key**. Changing the outcome changes the calculation on that dataset.
 

@@ -35,7 +35,7 @@ Instead, build the list of analyses from the [validated extracts](case-study-con
 
 The hospital and general practice extracts each cover three districts and the whole country. The laboratory measures two viruses nationally. All three sources combine age groups and sexes in this example.
 
-| Indicator | District A | District B | District C | National |
+| Indicator | North | South | West | National |
 |---|---|---|---|---|
 | Consultation share | Yes | Yes | Yes | Yes |
 | Admissions | Yes | Yes | Yes | Yes |
@@ -44,22 +44,9 @@ The hospital and general practice extracts each cover three districts and the wh
 
 The plan should contain ten analyses. Crossing all four indicators with all four locations would give sixteen. The six extra requests would ask for district laboratory results. Reporting a zero for each missing series would suggest that the laboratory had tested people in those districts and found no positives.
 
-<figure style="margin: 1.5em 0;">
-<style>
-.registry-steps { display:none }
-@media (max-width: 767px) {
-  figure .registry-steps + svg { display:none !important }
-  .registry-steps { display:block; list-style:none; padding:0; text-align:center }
-  .registry-steps li + li::before { content:"↓"; display:block; color:#8a1c1c }
-}
-</style>
-<ol class="registry-steps">
-<li>GP, hospital and laboratory extracts</li>
-<li>Check the three tables</li>
-<li>List 4 GP, 4 hospital and 2 laboratory series</li>
-<li>Run the same function for each series</li>
-<li>Combine 10 results in one figure</li>
-</ol>
+<figure id="registry-series" class="plnr-figure" hidden></figure>
+
+<figure id="registry-series-static" style="margin: 1.5em 0;">
 <svg viewBox="0 0 680 250" role="img" aria-labelledby="fan-title" style="width: 100%; max-width: 680px; height: auto; display: block; margin: 0 auto; font-family: inherit;">
 <title id="fan-title">One plnr plan has one data source for each of three registries. It makes ten analyses, one for each pair of an indicator and a location. Each analysis runs the same action function, and the results form one table and one figure.</title>
 <defs><marker id="pa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
@@ -141,7 +128,7 @@ The plan derives the argsets from the extract. It skips `hash`, which contains i
 The list of argsets tells us which series occur anywhere in the data. The reporting schedule tells us which ones we expect. For this report we need six consecutive weeks ending in ISO week 2024-03.
 
 ```{r}
-places <- c("district_a", "district_b", "district_c", "national")
+places <- c("district_north", "district_south", "district_west", "national")
 expected <- c(paste("gp/gp_ili", places, sep = "/"),
               paste("hosp/hosp_sari", places, sep = "/"),
               "lab/lab_influenza/national", "lab/lab_rsv/national")
@@ -173,10 +160,10 @@ if (nrow(gaps)) {
 stopifnot(max(weekly$week) == end_week)
 ```
 
-Remove the hospital report for district B in week 2. The series still appears in week 3. The calendar identifies the missing report.
+Remove the hospital report for South in week 2. The series still appears in week 3. The calendar identifies the missing report.
 
 ```{r}
-district_hosp <- "hosp/hosp_sari/district_b/total/total"
+district_hosp <- "hosp/hosp_sari/district_south/total/total"
 partial <- weekly[!(name == district_hosp & week == "2024-02")]
 missing <- missing_weeks(partial)
 stopifnot(nrow(missing) == 1L, missing$name == district_hosp,
@@ -240,7 +227,7 @@ comparison
 
 <figure class="plnr-figure" id="revision" data-counts="`r paste(c(t(as.matrix(comparison[, .(previous, current)]))), collapse = ",")`" hidden></figure>
 
-`r local({ source("figures/draw.R", local = TRUE); draw_figure("figures/revisions.js", diagram = TRUE) })`
+`r local({ source("figures/draw.R", local = TRUE); draw_figure(c("figures/series.js", "figures/revisions.js"), diagram = TRUE) })`
 
 ```{r, ref.label="releases", echo=TRUE}
 ```
