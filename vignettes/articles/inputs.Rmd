@@ -19,6 +19,8 @@ Start again with the original [clinic report](tutorials.html). It gave 20 visits
 
 Which version of the records will the next run use?
 
+Table: [**Table 1.**]{#table-1} When the data can change
+
 | Input | When it can change | Example |
 |---|---|---|
 | Direct table | When you replace it or edit it by reference | The clinic corrects Monday’s count |
@@ -79,7 +81,8 @@ checked
 
 A `data.table` can change by reference. If the plan holds the table directly, `:=` changes what the plan and the saved list see. Make an independent copy before editing the original.
 
-<figure class="plnr-figure" id="saved-counts" hidden></figure>
+<p class="figure-name interactive" id="figure-1"><strong>Figure 1.</strong> Editing a table by reference</p>
+<figure class="plnr-figure" id="saved-counts" hidden aria-labelledby="figure-1"></figure>
 
 ```{r}
 library(data.table)
@@ -126,12 +129,15 @@ In a simulation, reusing one extract for every replicate would give the same par
 
 In the `null` scenario, neither outcome depends on `x`. In the `real` scenario, only outcome `a` depends on `x`. Pair each scenario with three replicates, as in [the combinations example](adding_analyses.html#every-combination).
 
+Table: [**Table 2.**]{#table-2} Samples by scenario and replicate
+
 | Scenario | Replicate 1 | Replicate 2 | Replicate 3 |
 |---|---|---|---|
 | Null | Sample N1 | Sample N2 | Sample N3 |
 | Real | Sample R1 | Sample R2 | Sample R3 |
 
-<figure id="paired-samples" class="plnr-figure" hidden></figure>
+<p class="figure-name interactive" id="figure-2"><strong>Figure 2.</strong> Which outcomes share a sample</p>
+<figure id="paired-samples" class="plnr-figure" hidden aria-labelledby="figure-2"></figure>
 
 `r local({ source("figures/draw.R", local = TRUE); draw_figure(c("figures/copies.js", "figures/replicates.js"), diagram = TRUE) })`
 

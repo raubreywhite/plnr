@@ -24,6 +24,8 @@ A contract specifies what one record means after conversion. Here the numerator 
 
 These batches cover the same indicator, location, age group and sex.
 
+Table: [**Table 1.**]{#table-1} Which admissions belong in the report
+
 | Admission week | Reported in 2024 | Action |
 |---|---|---|
 | 2024-01 | 7 January | Include in the 7 January report. |
@@ -39,6 +41,8 @@ The [surveillance plan](case-study-pipeline.html) expects the same format for co
 Each row records what the registry reported on one date for one series and reference week. Sum across reporting dates to find the total reported so far.
 
 Consider one admission on Sunday 7 January. The registry receives the record on Monday 8 January.
+
+Table: [**Table 2.**]{#table-2} Fields in a hospital record
 
 | Column | Meaning | District record |
 |---|---|---|
@@ -190,7 +194,7 @@ The validator accepts week 2 because a report on 8 January is possible in week 2
 
 ## Late reports
 
-The hospital extract contains national counts of admissions for severe acute respiratory infection. Each column below includes reports received by the end of that Sunday. A blank means that the admission week had yet to start.
+The hospital extract contains national counts of admissions for severe acute respiratory infection. Each column in [Table 3](#table-3) includes reports received by the end of that Sunday. A blank means that the admission week had yet to start.
 
 ```{r, echo=FALSE, results='asis'}
 weeks <- sprintf("2024-%02d", 1:3)
@@ -206,7 +210,8 @@ stopifnot(identical(as.numeric(counts[1, ]), c(24, 42, 45)))
 colnames(counts) <- format(cutoffs, "%d Jan")
 ```
 
-<figure class="plnr-figure" id="admissions" hidden>
+<p class="figure-name interactive" id="figure-1"><strong>Figure 1.</strong> How late reports change admission counts</p>
+<figure class="plnr-figure" id="admissions" hidden aria-labelledby="figure-1">
 <div class="controls" role="group" aria-label="Reports received by the end of Sunday"></div>
 <svg aria-hidden="true" data-counts="`r paste(ifelse(is.na(counts), "", counts), collapse = ",")`"></svg>
 <div role="status"></div>
@@ -216,7 +221,7 @@ colnames(counts) <- format(cutoffs, "%d Jan")
 
 ```{r, echo=FALSE, results="asis"}
 knitr::kable(data.frame(Week = weeks, ifelse(is.na(counts), "", counts), check.names = FALSE),
-             format = "pipe", align = "lrrr", row.names = FALSE)
+             format = "pipe", caption = "[**Table 3.**]{#table-3} Admissions known by each Sunday", align = "lrrr", row.names = FALSE)
 ```
 
 By 7 January the registry had received 24 reports of admissions in the first week of 2024. Another 18 arrived the following week and three more the week after that. All 45 admissions belong to the first week. Adding the cumulative totals would count early reports more than once.

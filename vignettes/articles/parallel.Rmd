@@ -20,6 +20,8 @@ sections:
 
 A simulation draws four samples. For each sample, the mean and median must use the same observations. Different samples can run in separate R processes. How much work can run at once depends on which inputs the eight analyses share.
 
+Table: [**Table 1.**]{#table-1} How plnr groups the work
+
 | Term | Meaning | In this simulation |
 |---|---|---|
 | [Data key](inputs.html#when-the-sample-must-change) | Values that identify the data to load | The sample number |
@@ -44,7 +46,8 @@ values <- function(measure) {
 stopifnot(length(reference) == 8L)
 ```
 
-<figure class="plnr-figure" id="sample-tasks" hidden>
+<p class="figure-name interactive" id="figure-1"><strong>Figure 1.</strong> How shared inputs limit the number of tasks</p>
+<figure class="plnr-figure" id="sample-tasks" hidden aria-labelledby="figure-1">
 <div class="grouping" role="group" aria-label="Select the inputs the analyses share"></div>
 <div class="controls">
 <label>Workers <select><option>1</option><option>2</option><option selected>4</option></select></label>
@@ -57,6 +60,8 @@ stopifnot(length(reference) == 8L)
 
 Each block represents one sample. The schedule assumes equal work per sample. Worker assignments and timings are illustrative.
 
+Table: [**Table 2.**]{#table-2} Which samples each worker processes
+
 | Workers available | Sample keys only | With shared labels |
 |---:|---|---|
 | 1 | All four samples in sequence | All four in one task |
@@ -64,6 +69,8 @@ Each block represents one sample. The schedule assumes equal work per sample. Wo
 | 4 | One sample per worker | One worker runs all four |
 
 Start with a sequential run. Save its eight estimates and compare them with the results from the method for your system.
+
+Table: [**Table 3.**]{#table-3} Where each method runs
 
 | Method | Where the work runs |
 |---|---|
@@ -130,7 +137,9 @@ stopifnot(identical(linked$run_all(), reference))
 
 ### Recover independent tasks
 
-The label source takes `measure` as a required argument. Follow the path from the mean for sample 1 to the median for sample 2.
+The label source takes `measure` as a required argument. [Table 4](#table-4) shows how the mean for sample 1 connects to the median for sample 2.
+
+Table: [**Table 4.**]{#table-4} How a shared label connects two samples
 
 | From | Shared input | To |
 |---|---|---|

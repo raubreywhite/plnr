@@ -17,7 +17,12 @@ A plan records where the data come from and lists the analyses to run.
 
 An **analysis** specifies one calculation and the arguments for that calculation. A plan can run the same calculation with different arguments or perform different calculations on the same data.
 
-<figure id="plan-flow" class="plnr-figure">
+### How the data reach each analysis {#which-input-changed}
+
+The clinic reports visits for children and adults separately. In [Figure 1](#figure-1), the left branch counts visits by children and the right branch counts visits by adults.
+
+<p class="figure-name" id="figure-1"><strong>Figure 1.</strong> Two age groups share one visits table</p>
+<figure id="plan-flow" class="plnr-figure" aria-labelledby="figure-1">
 <div class="stages" hidden>
 <div role="group" aria-label="Diagram layers">
 <button type="button"><span>1. </span>Plan</button>
@@ -89,11 +94,13 @@ An **analysis** specifies one calculation and the arguments for that calculation
 <figcaption>The function receives two named lists. The data contain the visits table. The argset selects an age group. Adding the daily counts gives 20 visits for children and 33 for adults.</figcaption>
 </figure>
 
-### How the data reach each analysis {#which-input-changed}
+Both calls receive the whole visits table. The first selects the children’s counts and adds 8 and 12. The second selects the adult counts and adds 15 and 18. The plan returns 20 and 33 in that order.
 
-The clinic needs separate totals for children and adults. Follow the children’s count down the left side of the diagram.
+[Table 1](#table-1) names each part of the plan for the children’s count.
 
-| Part | What it specifies | Clinic example |
+Table: [**Table 1.**]{#table-1} The parts of a clinic plan
+
+| Part | Purpose | Clinic example |
 |---|---|---|
 | Plan | Where to get the data and which analyses to run | Count visits for children and adults |
 | Data | The named list of datasets available to the function | One visits table for both groups |
@@ -102,13 +109,13 @@ The clinic needs separate totals for children and adults. Follow the children’
 | Analysis | One action function paired with one argset | Count visits for ages 0–17 |
 | Result | What that call returns | 8 + 12 = 20 visits |
 
-Follow the other side. The function receives the same table. The age changes to 18 and over, so it selects 15 and 18 visits. The plan returns both results in the order of the analyses.
-
 The plan can hold a table or a function that reads it. Giving the table a name lets the calculation find it even if you add a second table of clinic addresses. To report each age group by clinic, add the clinic name to each argset.
 
 ### One function or several
 
 The clinic can use a single function for every age group. A second report might need a table of visit counts and a graph of daily visits for the same children.
+
+Table: [**Table 2.**]{#table-2} Three analyses of the same visits table
 
 | Output | Argset | Action function |
 |---|---|---|
@@ -116,7 +123,7 @@ The clinic can use a single function for every age group. A second report might 
 | Total for adults | Age 18+ | Add visits |
 | Daily graph for children | Age 0–17 | Plot visits by day |
 
-The first two analyses form a **single-function plan**. Adding the graph makes it a **multi-function plan**. The first and third analyses use the same argset. They produce different results because they do different things with the same records.
+The first two analyses in [Table 2](#table-2) form a **single-function plan**. Adding the graph makes it a **multi-function plan**. The first and third analyses use the same argset. They produce different results because they do different things with the same records.
 
 This example loads one table for the whole run. In a simulation, different replicates need different samples. The [data reuse guide](inputs.html#when-the-sample-must-change) shows how the plan uses arguments to decide when to load another dataset.
 
@@ -125,7 +132,8 @@ This example loads one table for the whole run. In a simulation, different repli
 
 A regional report began with a single script. `north.R` counted visits on Monday and Tuesday. The analyst copied it for South and East. When the report changed to Monday only, the analyst updated `north.R` and `south.R`.
 
-<figure class="plnr-figure" id="regional-plan" hidden>
+<p class="figure-name" id="figure-2"><strong>Figure 2.</strong> Regional reports before and after a change to Monday only</p>
+<figure class="plnr-figure" id="regional-plan" hidden aria-labelledby="figure-2">
 <div class="modes">
 <button type="button" class="scripts">Three scripts</button>
 <button type="button" class="common">One function</button>
@@ -150,7 +158,7 @@ A regional report began with a single script. `north.R` counted visits on Monday
 
 </div>
 
-East recorded 6 visits on Monday. Its script still includes the 4 visits on Tuesday, so the report gives 10. When West joins, the analyst copies `east.R`. West’s report now includes 8 Tuesday visits too. All four scripts run successfully.
+In [Figure 2](#figure-2), East recorded 6 visits on Monday. Its script still includes the 4 visits on Tuesday, so the report gives 10. When West joins, the analyst copies `east.R`. West’s report now includes 8 Tuesday visits too. All four scripts run successfully.
 
 ### One rule for the reporting period
 
@@ -165,7 +173,9 @@ With the function set to Monday, East reports 6 visits and West reports 11. Nort
 Changing a count has a different effect. If South corrects Monday’s count from 15 to 16, update its table and rerun the plan. The function and the argsets stay the same. Only South’s result changes.
 
 <details>
-<summary>Compare the reports before and after the correction</summary>
+<summary>Compare the regional totals in Table 3</summary>
+
+Table: [**Table 3.**]{#table-3} Regional totals before and after South’s correction
 
 | Visits | North | South | East | West |
 |---|---:|---:|---:|---:|
@@ -178,7 +188,7 @@ Changing a count has a different effect. If South corrects Monday’s count from
 
 ## One table, two age groups
 
-In the [clinic plan](#plan-flow), the records for both age groups come from the same table. The clinic corrects Monday’s count for children from 8 to 9. Both calls receive the corrected table.
+In the [clinic plan in Figure 1](#plan-flow), the records for both age groups come from the same table. The clinic corrects Monday’s count for children from 8 to 9. Both calls receive the corrected table.
 
 The children’s argset selects the corrected record, so their total rises from 20 to 21. The adult total stays at 33. If the report also included a total for all ages, that result would rise from 53 to 54.
 

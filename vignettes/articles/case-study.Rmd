@@ -12,6 +12,8 @@ The report published on 7 January counted 24 hospital admissions in the first we
 
 These figures come from the synthetic hospital registry used throughout this case study. The hospital records two dates. One tells us when the patient arrived. The other tells us when the registry learned about the admission.
 
+Table: [**Table 1.**]{#table-1} Week 1 admissions by reporting date
+
 | Report date | New reports for week 1 | Week 1 total known by then |
 |---|---:|---:|
 | 7 January | 24 | 24 |
@@ -26,11 +28,15 @@ The weekly report also covers consultations and laboratory tests. A laboratory c
 
 The Norwegian Institute of Public Health (NIPH/FHI) combines several registries in its [weekly respiratory surveillance reports](https://www.fhi.no/publ/statusrapporter/luftveisinfeksjoner/). Each registry has its own reader. In this example, the registry team maintains that reader in an R package.
 
+Table: [**Table 2.**]{#table-2} How registry records become a series
+
 | Term | Meaning | Hospital example |
 |---|---|---|
 | Reader | Converts the source records into counts | Groups admissions by district, admission week and reporting date |
 | Data contract | Defines the fields and what each count represents | Each batch contains only newly reported admissions |
 | Series | Observations of one indicator for a particular population over time | National admissions for severe respiratory infection |
+
+Table: [**Table 3.**]{#table-3} What each registry measures
 
 | Registry | What arrives | What the report follows |
 |---|---|---|
@@ -40,7 +46,8 @@ The Norwegian Institute of Public Health (NIPH/FHI) combines several registries 
 
 The laboratory reported twice as many positive tests in the second week. Did the share of positive tests rise?
 
-<figure id="positive-tests" style="max-width:32rem;margin:1.5rem auto">
+<p class="figure-name" id="figure-1"><strong>Figure 1.</strong> Positive results as a share of all tests</p>
+<figure id="positive-tests" style="max-width:32rem;margin:1.5rem auto" aria-labelledby="figure-1">
 <svg viewBox="0 0 346 193" width="100%" role="img" aria-labelledby="tests-title tests-desc" style="font:15px var(--bs-body-font-family);fill:currentColor;text-anchor:middle">
 <title id="tests-title">The share of positive tests stayed at 10%</title>
 <desc id="tests-desc">Week 1 had 10 positive tests out of 100. Week 2 had 20 out of 200. Each column represents ten tests, one of them positive.</desc>
@@ -75,7 +82,8 @@ Suppose a hospital starts sending district results alongside a national total. E
 
 The admissions estimate changed between reports. Did the hospital send different data, did the method change, or did the report include different districts?
 
-<figure id="registry-work" class="plnr-figure" hidden></figure>
+<p class="figure-name" id="figure-2"><strong>Figure 2.</strong> Who changes the reader, method or plan</p>
+<figure id="registry-work" class="plnr-figure" hidden aria-labelledby="figure-2"></figure>
 
 <figure id="registry-work-static" style="margin: 1.5em 0;">
 <svg viewBox="0 0 680 320" role="img" aria-labelledby="flow-title" style="width: 100%; max-width: 680px; height: auto; display: block; margin: 0 auto; font-family: inherit;">
@@ -134,6 +142,8 @@ Use the change to decide who should investigate first.
 ### Investigate a revised result
 
 A changed estimate can come from new records, a change to the method or a change to the list of analyses. Keep the original extract, the requests and the version of the calculation. Otherwise, rerunning everything against the latest registry cannot distinguish these causes.
+
+Table: [**Table 4.**]{#table-4} Checks for a revised estimate
 
 | Comparison | Hold fixed | What a difference tells you |
 |---|---|---|

@@ -35,6 +35,8 @@ Instead, build the list of analyses from the [validated extracts](case-study-con
 
 The hospital and general practice extracts each cover three districts and the whole country. The laboratory measures two viruses nationally. All three sources combine age groups and sexes in this example.
 
+Table: [**Table 1.**]{#table-1} Available series by location
+
 | Indicator | North | South | West | National |
 |---|---|---|---|---|
 | Consultation share | Yes | Yes | Yes | Yes |
@@ -44,7 +46,8 @@ The hospital and general practice extracts each cover three districts and the wh
 
 The plan should contain ten analyses. Crossing all four indicators with all four locations would give sixteen. The six extra requests would ask for district laboratory results. Reporting a zero for each missing series would suggest that the laboratory had tested people in those districts and found no positives.
 
-<figure id="registry-series" class="plnr-figure" hidden></figure>
+<p class="figure-name" id="figure-1"><strong>Figure 1.</strong> From registry extracts to ten analyses</p>
+<figure id="registry-series" class="plnr-figure" hidden aria-labelledby="figure-1"></figure>
 
 <figure id="registry-series-static" style="margin: 1.5em 0;">
 <svg viewBox="0 0 680 250" role="img" aria-labelledby="fan-title" style="width: 100%; max-width: 680px; height: auto; display: block; margin: 0 auto; font-family: inherit;">
@@ -101,6 +104,8 @@ p$add_data("lab", fn = function() check_contract(get_data_lab(), "lab"))
 Each combination of indicator, location, age and sex defines a series. The synthetic registries report totals for age and sex. A stratified extract produces separate analyses for its strata.
 
 The contract rules out partially missing denominators. Each argset records two decisions about its series.
+
+Table: [**Table 2.**]{#table-2} How the plan handles each series
 
 | Field | Meaning | Hospital admissions |
 |---|---|---|
@@ -225,7 +230,8 @@ stopifnot(all(comparison$previous == c(34, 37)),
 comparison
 ```
 
-<figure class="plnr-figure" id="revision" data-counts="`r paste(c(t(as.matrix(comparison[, .(previous, current)]))), collapse = ",")`" hidden></figure>
+<p class="figure-name interactive" id="figure-2"><strong>Figure 2.</strong> How late reports change the estimated trend</p>
+<figure class="plnr-figure" id="revision" data-counts="`r paste(c(t(as.matrix(comparison[, .(previous, current)]))), collapse = ",")`" hidden aria-labelledby="figure-2"></figure>
 
 `r local({ source("figures/draw.R", local = TRUE); draw_figure(c("figures/series.js", "figures/revisions.js"), diagram = TRUE) })`
 
@@ -241,6 +247,8 @@ This calculation uses two observed totals. It explains why the analysis below es
 [csalert](https://niphr.github.io/csalert/articles/pipeline.html) estimates final counts from reporting delays. Complete series pass directly to the trend model. For each simulated draw, the model fits a trend over the last six weeks.
 
 Two decisions determine what enters the trend model. A reporting delay affects the estimate of how many events occurred. A denominator determines whether to calculate a share.
+
+Table: [**Table 3.**]{#table-3} Quantities used to estimate growth
 
 | Series | Treatment of reports | Quantity for the trend |
 |---|---|---|
@@ -328,14 +336,14 @@ knitr::kable(national[, .(
   `Median growth` = ifelse(is.na(growth_pct), "Undefined", sprintf("%.1f%%", growth_pct)),
   `90% interval` = ifelse(is.na(growth_pct), "Unavailable",
                           sprintf("%.1f%% to %.1f%%", growth_pct_p05, growth_pct_p95))
-)], format = "pipe")
+)], format = "pipe", caption = "[**Table 4.**]{#table-4} National growth estimates for week 3 of 2024")
 ```
 
 In ISO week 2024-03, the intervals for consultation share and influenza positivity lie above zero. The median suggests an increase in admissions and a decrease in RSV positivity. Both intervals include zero, so the direction is uncertain.
 
 Doubling both positive tests and total tests would leave positivity unchanged. For admissions the report uses counts. Late reports can change the most recent estimates.
 
-```{r, fig.width = 7, fig.height = 4.5, fig.alt="Weekly growth with 90% intervals for ten synthetic series. National consultation share and influenza positivity have intervals above zero. National admissions and RSV intervals cross zero."}
+```{r, fig.width = 7, fig.height = 4.5, fig.cap="Figure 3. Weekly growth and 90% intervals for all ten series", fig.alt="Weekly growth with 90% intervals for ten synthetic series. National consultation share and influenza positivity have intervals above zero. National admissions and RSV intervals cross zero."}
 library(ggplot2)
 pd <- copy(res)
 pd[, label := paste(indicator_tag, ifelse(source == "hosp", "count", "share"), location_code, sep = " / ")]

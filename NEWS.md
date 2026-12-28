@@ -2,6 +2,8 @@
 
 ## Documentation
 
+- Numbered and named the figures and tables in each article.
+- Placed the clinic diagram directly below the explanation of its two branches.
 - Named the synthetic districts North, South and West.
 - Traced changes through registry readers, methods and the reporting plan. Showed how each sample supplies both outcomes.
 - Paired definitions with examples and introduced calculations with diagrams and tables.

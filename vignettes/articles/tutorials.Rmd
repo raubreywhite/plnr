@@ -20,12 +20,16 @@ Start with the original [clinic data](plnr.html#which-input-changed), before any
 
 Use the totals in the last column to check the results from R.
 
+Table: [**Table 1.**]{#table-1} Visits to the clinic over two days
+
 | Age group | Monday | Tuesday | Total |
 |---|---:|---:|---:|
 | Children | 8 | 12 | 20 |
 | Adults | 15 | 18 | 33 |
 
 How does the plan know which counts to add? Compare the two [analyses](plnr.html#which-input-changed).
+
+Table: [**Table 2.**]{#table-2} Inputs and results for each age group
 
 | Part of the analysis | Children | Adults |
 |---|---|---|
@@ -145,7 +149,8 @@ stopifnot(identical(unname(unlist(p$run_all())), c(20, 33)),
 
 A total of zero can mean that no records matched the age label. The original plan `p` gives 20 visits for children. The following call uses the same data and returns zero.
 
-<figure class="plnr-figure" id="clinic-filter" hidden></figure>
+<p class="figure-name interactive" id="figure-1"><strong>Figure 1.</strong> How the age label selects records</p>
+<figure class="plnr-figure" id="clinic-filter" hidden aria-labelledby="figure-1"></figure>
 
 `r local({ source("figures/draw.R", local = TRUE); draw_figure("figures/clinic.js", diagram = TRUE) })`
 

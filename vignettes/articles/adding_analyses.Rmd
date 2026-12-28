@@ -80,6 +80,8 @@ stopifnot(identical(chosen, count_visits), all(unlist(totals) == c(20, 53, 33)))
 
 For a function in a package, use the form `package::function`. The action function must accept `data` and `argset`.
 
+Table: [**Table 1.**]{#table-1} Visit totals by group
+
 | Group | Calculation | Visits |
 |---|---|---:|
 | Children | 8 + 12 | 20 |
@@ -96,6 +98,8 @@ display
 
 ### Choose how to specify the work
 
+Table: [**Table 2.**]{#table-2} How to specify the analyses
+
 | What varies? | How to specify it | Example |
 |---|---|---|
 | Calculation | Pair each function with its arguments | Filter by age or count everyone |
@@ -107,6 +111,8 @@ The clinic needed different rules. The next example uses one rule and varies two
 ## Every combination
 
 The next report compares the dates when reported COVID-19 cases peaked in Norway and Oslo. A peak day and a peak week can fall in different weeks.
+
+Table: [**Table 3.**]{#table-3} The initial list of peak requests
 
 | Location | Daily peak | Weekly peak |
 |---|---|---|
@@ -128,7 +134,8 @@ counts_for <- function(place) {
 }
 ```
 
-<figure class="plnr-figure" id="peak-requests" data-norway="`r counts_for('nation_nor')`" data-oslo="`r counts_for('county_nor03')`" hidden></figure>
+<p class="figure-name interactive" id="figure-1"><strong>Figure 1.</strong> Daily and weekly peaks in Norway and Oslo</p>
+<figure class="plnr-figure" id="peak-requests" data-norway="`r counts_for('nation_nor')`" data-oslo="`r counts_for('county_nor03')`" hidden aria-labelledby="figure-1"></figure>
 
 `r local({ source("figures/draw.R", local = TRUE); draw_figure("figures/requests.js", diagram = TRUE) })`
 
@@ -233,6 +240,8 @@ names(p$analyses)[p$x_seq_along()]
 
 A shorter report needs just the national weekly peak and the daily peak for Oslo. Expanding both locations across both periods would add two unwanted analyses.
 
+Table: [**Table 4.**]{#table-4} The two requested peaks
+
 | Location | Daily peak | Weekly peak |
 |---|---|---|
 | Norway | Omit | Include |
@@ -314,7 +323,7 @@ stopifnot(identical(two_peaks$run_all(), selected$run_all()))
 
 The report also needs a weekly curve for Oslo. Add that analysis after you assign `peak` to the existing argsets. The new analysis has its own function.
 
-```{r, message=FALSE, fig.alt="Oslo weekly confirmed cases peak in the week ending 12 December 2021."}
+```{r, message=FALSE, fig.cap="Figure 2. Weekly confirmed cases in Oslo in 2021", fig.alt="Oslo weekly confirmed cases peak in the week ending 12 December 2021."}
 library(ggplot2)
 
 weekly_curve <- function(data, argset) {

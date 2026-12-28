@@ -22,7 +22,7 @@ For a first example, read the [introduction](plnr.html) and [build a plan in R](
 ```{r, echo=FALSE, results='asis'}
 source("../../pkgdown/articles.R", local = TRUE)
 articles <- article_metadata("..")
-knitr::kable(article_links(articles[names(articles) != "deprecated"]), format = "pipe", row.names = FALSE)
+knitr::kable(article_links(articles[names(articles) != "deprecated"]), format = "pipe", caption = "[**Table 1.**]{#table-1} Functions and the articles that use them", row.names = FALSE)
 ```
 
 The [function reference](../reference/index.html) also lists the example and test functions.
