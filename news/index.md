@@ -4,6 +4,8 @@
 
 ### Documentation
 
+- Added learning goals, a function index and a migration guide. CI
+  checked the examples against the public functions.
 - Clarified how to check visit totals, compare parallel runs and
   interpret reporting dates.
 - Embedded the video for the first lesson on the tutorials page.

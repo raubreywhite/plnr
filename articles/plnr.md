@@ -1,5 +1,15 @@
 # Introduction to plnr
 
+**What you’ll learn** Choose which inputs to share across analyses and
+inspect the inputs when a result looks wrong.
+
+**Functions** `Plan$add_analysis()`, `Plan$get_data()`,
+`Plan$get_argset()`, `Plan$get_analysis()`, `Plan$run_all_with_data()`,
+[`get_anything()`](https://www.rwhite.no/plnr/reference/get_anything.md),
+[`is_run_directly()`](https://www.rwhite.no/plnr/reference/is_run_directly.md)
+
+**Related variants** `Plan$run_one_with_data()`
+
 Which age group made more visits to the clinic? Both groups need the
 same calculation. Only the age group changes.
 
@@ -101,6 +111,17 @@ unlist(totals)
     ## child_visits   all_visits adult_visits 
     ##           20           53           33
 
+If two packages supply functions with the same name, which one will run?
+Check what the name resolves to before you run the plan.
+
+``` r
+chosen <- get_anything("count_visits", mode = "function")
+stopifnot(identical(chosen, count_visits))
+```
+
+For a package function, specify the package in the name, as in
+`"stats::median"`.
+
 ## Reuse a dataset
 
 Use `direct` for an existing dataset. For a file or database, give
@@ -124,6 +145,17 @@ identical(results, p$run_all_with_data(snapshot))
 ```
 
     ## [1] TRUE
+
+If only the children’s total looks wrong, rerun that analysis on the
+extract you just inspected. The total should still be 20.
+
+``` r
+checked <- p$run_one_with_data("children", snapshot)
+stopifnot(checked == 20)
+checked
+```
+
+    ## [1] 20
 
 ## Data that depends on the argset
 

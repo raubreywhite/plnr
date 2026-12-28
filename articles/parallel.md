@@ -1,5 +1,15 @@
 # Running analyses in parallel
 
+**What you’ll learn** Choose a worker setup for your system, check the
+results against a sequential run and track progress.
+
+**Functions** `Plan$run_all_parallel()`, `Plan$set_use_foreach()`,
+`Plan$clone()`, `Plan$set_verbose()`, `Plan$run_all_progress()`,
+`Plan$set_progress()`,
+[`set_opts()`](https://www.rwhite.no/plnr/reference/set_opts.md)
+
+**Related variants** `Plan$set_progressor()`
+
 Do you get the same estimates when several R processes share the work?
 Run the plan sequentially with `run_all()` and save the results. Compare
 each parallel run with those results.
@@ -64,7 +74,8 @@ package-qualified calls and pass inputs through the plan. Workers cannot
 assume access to your global workspace.
 
 ``` r
-run_on_sockets <- function(plan) {
+run_on_sockets <- function(p) {
+  plan <- p$clone()
   cl <- parallel::makePSOCKcluster(2L)
   on.exit({
     foreach::registerDoSEQ()
@@ -75,7 +86,7 @@ run_on_sockets <- function(plan) {
   return(plan$run_all())
 }
 
-sockets <- run_on_sockets(p$clone())
+sockets <- run_on_sockets(p)
 stopifnot(identical(sockets, reference))
 identical(sockets, reference)
 ```
@@ -117,3 +128,40 @@ identical(with_progress, reference)
 ```
 
     ## [1] TRUE
+
+### Choose where to show progress
+
+Use `set_verbose()` to change one plan. If a batch script needs progress
+for every new plan, change the default before creating them. Reset it
+afterwards.
+
+``` r
+set_opts(force_verbose = TRUE)
+batch <- Plan$new()
+set_opts(force_verbose = FALSE)
+```
+
+If the report already has a progress bar, pass it to a copy of the
+sequential plan. Each analysis advances the bar once.
+
+``` r
+with_bar <- p$clone()
+bar <- progress::progress_bar$new(total = p$x_length())
+with_bar$set_progress(bar)
+stopifnot(identical(with_bar$run_all(), reference), bar$finished)
+```
+
+If the report uses progressr, give a separate copy its progressor
+instead. Create the progressor inside the reporting function so it
+expires when the function returns.
+
+``` r
+run_report <- function(p) {
+  plan <- p$clone()
+  tick <- progressr::progressor(steps = plan$x_length())
+  plan$set_progressor(tick)
+  plan$run_all()
+}
+observed <- progressr::with_progress(run_report(p))
+stopifnot(identical(observed, reference))
+```

@@ -41,12 +41,14 @@
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="../articles/tutorials.html">Tutorials</a></li>
+<li><a class="dropdown-item" href="../articles/functions.html">Find an article by function</a></li>
+    <li><a class="dropdown-item" href="../articles/tutorials.html">Tutorials</a></li>
     <li><a class="dropdown-item" href="../articles/adding_analyses.html">Building plans from combinations of arguments</a></li>
     <li><a class="dropdown-item" href="../articles/parallel.html">Running analyses in parallel</a></li>
     <li><a class="dropdown-item" href="../articles/case-study.html">Case study: weekly surveillance over many registries</a></li>
     <li><a class="dropdown-item" href="../articles/case-study-contract.html">Case study, part 1: a contract for each registry</a></li>
     <li><a class="dropdown-item" href="../articles/case-study-pipeline.html">Case study, part 2: one pipeline over every registry</a></li>
+    <li><a class="dropdown-item" href="../articles/deprecated.html">Replace deprecated calls</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -90,6 +92,14 @@
 
     
     
+<p><strong>What you’ll learn</strong> Choose which inputs to share
+across analyses and inspect the inputs when a result looks wrong.</p>
+<p><strong>Functions</strong> <code>Plan$add_analysis()</code>,
+<code>Plan$get_data()</code>, <code>Plan$get_argset()</code>,
+<code>Plan$get_analysis()</code>, <code>Plan$run_all_with_data()</code>,
+<code><a href="../reference/get_anything.html">get_anything()</a></code>, <code><a href="../reference/is_run_directly.html">is_run_directly()</a></code></p>
+<p><strong>Related
+variants</strong> <code>Plan$run_one_with_data()</code></p>
 <p>Which age group made more visits to the clinic? Both groups need the
 same calculation. Only the age group changes.</p>
 <div class="section level2">
@@ -172,6 +182,13 @@ for extra arguments.</p>
 <span><span class="fu"><a href="https://rdrr.io/r/base/unlist.html" class="external-link">unlist</a></span><span class="op">(</span><span class="va">totals</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## child_visits   all_visits adult_visits </span></span>
 <span><span class="co">##           20           53           33</span></span></code></pre>
+<p>If two packages supply functions with the same name, which one will
+run? Check what the name resolves to before you run the plan.</p>
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">chosen</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/get_anything.html">get_anything</a></span><span class="op">(</span><span class="st">"count_visits"</span>, mode <span class="op">=</span> <span class="st">"function"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="va">chosen</span>, <span class="va">count_visits</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<p>For a package function, specify the package in the name, as in
+<code>"stats::median"</code>.</p>
 </div>
 <div class="section level2">
 <h2 id="reuse-a-dataset">Reuse a dataset<a class="anchor" aria-label="anchor" href="#reuse-a-dataset"></a>
@@ -184,13 +201,20 @@ or <code>run_one()</code> loads the data afresh.</p>
 <p>If you inspect the data first, pass that same list to
 <code>run_all_with_data()</code>. This keeps the inputs fixed even if
 the source changes.</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">snapshot</span> <span class="op">&lt;-</span> <span class="va">p</span><span class="op">$</span><span class="fu">get_data</span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="va">snapshot</span><span class="op">$</span><span class="va">visits</span><span class="op">$</span><span class="va">age</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## [1] "0-17" "18+"</span></span></code></pre>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="va">results</span>, <span class="va">p</span><span class="op">$</span><span class="fu">run_all_with_data</span><span class="op">(</span><span class="va">snapshot</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## [1] TRUE</span></span></code></pre>
+<p>If only the children’s total looks wrong, rerun that analysis on the
+extract you just inspected. The total should still be 20.</p>
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">checked</span> <span class="op">&lt;-</span> <span class="va">p</span><span class="op">$</span><span class="fu">run_one_with_data</span><span class="op">(</span><span class="st">"children"</span>, <span class="va">snapshot</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="va">checked</span> <span class="op">==</span> <span class="fl">20</span><span class="op">)</span></span>
+<span><span class="va">checked</span></span></code></pre></div>
+<pre><code><span><span class="co">## [1] 20</span></span></code></pre>
 </div>
 <div class="section level2">
 <h2 id="data-that-depends-on-the-argset">Data that depends on the argset<a class="anchor" aria-label="anchor" href="#data-that-depends-on-the-argset"></a>
@@ -202,7 +226,7 @@ affects only the analysis.</p>
 are its key fields. Each argset MUST supply them. The plan compares
 their types and values exactly, so <code>1</code> and <code>1L</code>
 give different keys.</p>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">n_calls</span> <span class="op">&lt;-</span> <span class="fl">0L</span></span>
 <span><span class="va">simulate_data</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">scenario</span>, <span class="va">sim</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">n_calls</span> <span class="op">&lt;&lt;-</span> <span class="va">n_calls</span> <span class="op">+</span> <span class="fl">1L</span></span>
@@ -235,7 +259,7 @@ an empty cache.</p>
 position. Use <code>run_all()</code> to load the appropriate dataset for
 each key. <code>run_all_with_data()</code> passes the same list to every
 analysis.</p>
-<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">sim_plan</span><span class="op">$</span><span class="fu">get_data</span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">$</span><span class="va">participants</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">##            x           a          b</span></span>
 <span><span class="co">## 1 -0.6264538 -0.62036668  0.4094018</span></span>
@@ -250,18 +274,18 @@ analysis.</p>
 </h2>
 <p>Inspect the inputs of one analysis before you change its action
 function.</p>
-<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">p</span><span class="op">$</span><span class="fu">get_argset</span><span class="op">(</span><span class="st">"children"</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## $age</span></span>
 <span><span class="co">## [1] "0-17"</span></span></code></pre>
-<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">p</span><span class="op">$</span><span class="fu">get_analysis</span><span class="op">(</span><span class="st">"children"</span><span class="op">)</span><span class="op">$</span><span class="va">argset</span></span></code></pre></div>
 <pre><code><span><span class="co">## $age</span></span>
 <span><span class="co">## [1] "0-17"</span></span>
 <span><span class="co">## </span></span>
 <span><span class="co">## $index_analysis</span></span>
 <span><span class="co">## [1] "children"</span></span></code></pre>
-<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">p</span><span class="op">$</span><span class="fu">get_data</span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="va">visits</span></span></code></pre></div>
 <pre><code><span><span class="co">##    age visits_n</span></span>
 <span><span class="co">## 1 0-17        8</span></span>
@@ -270,7 +294,7 @@ function.</p>
 <span><span class="co">## 4  18+       18</span></span></code></pre>
 <p>To run the body line by line at the console, put
 <code><a href="../reference/is_run_directly.html">is_run_directly()</a></code> at the start of the function.</p>
-<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb30"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">inspect_visits</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">data</span>, <span class="va">argset</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="kw">if</span> <span class="op">(</span><span class="fu">plnr</span><span class="fu">::</span><span class="fu"><a href="../reference/is_run_directly.html">is_run_directly</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
 <span>    <span class="va">data</span> <span class="op">&lt;-</span> <span class="va">p</span><span class="op">$</span><span class="fu">get_data</span><span class="op">(</span><span class="op">)</span></span>

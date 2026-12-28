@@ -1,5 +1,11 @@
 # Case study, part 2: one pipeline over every registry
 
+**What you’ll learn** Build one analysis per available series and
+estimate growth using the same extract that defined the series.
+
+**Functions** `Plan$add_data()`, `Plan$get_data()`,
+`Plan$add_argset_from_df()`, `Plan$run_all_with_data()`
+
 Which indicators are increasing this week? One plan estimates growth in
 consultations, admissions and positive tests. The plan uses the latest
 available week for each series.

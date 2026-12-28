@@ -41,12 +41,14 @@
 <li class="active nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="../articles/tutorials.html">Tutorials</a></li>
+<li><a class="dropdown-item" href="../articles/functions.html">Find an article by function</a></li>
+    <li><a class="dropdown-item" href="../articles/tutorials.html">Tutorials</a></li>
     <li><a class="dropdown-item" href="../articles/adding_analyses.html">Building plans from combinations of arguments</a></li>
     <li><a class="dropdown-item" href="../articles/parallel.html">Running analyses in parallel</a></li>
     <li><a class="dropdown-item" href="../articles/case-study.html">Case study: weekly surveillance over many registries</a></li>
     <li><a class="dropdown-item" href="../articles/case-study-contract.html">Case study, part 1: a contract for each registry</a></li>
     <li><a class="dropdown-item" href="../articles/case-study-pipeline.html">Case study, part 2: one pipeline over every registry</a></li>
+    <li><a class="dropdown-item" href="../articles/deprecated.html">Replace deprecated calls</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -91,6 +93,12 @@
 
     
     
+<p><strong>What you’ll learn</strong> Build one analysis per available
+series and estimate growth using the same extract that defined the
+series.</p>
+<p><strong>Functions</strong> <code>Plan$add_data()</code>,
+<code>Plan$get_data()</code>, <code>Plan$add_argset_from_df()</code>,
+<code>Plan$run_all_with_data()</code></p>
 <p>Which indicators are increasing this week? One plan estimates growth
 in consultations, admissions and positive tests. The plan uses the
 latest available week for each series.</p>

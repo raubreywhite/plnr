@@ -1,5 +1,8 @@
 # Case study: weekly surveillance over many registries
 
+**What you’ll learn** Identify which team needs to act when a registry
+changes its file format or a surveillance method changes.
+
 The Norwegian Institute of Public Health (NIPH/FHI) combines registry
 data for its [weekly respiratory surveillance
 reports](https://www.fhi.no/publ/statusrapporter/luftveisinfeksjoner/).

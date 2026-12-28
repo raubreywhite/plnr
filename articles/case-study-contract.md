@@ -1,5 +1,8 @@
 # Case study, part 1: a contract for each registry
 
+**What you’ll learn** Convert registry data to a common format and
+detect invalid reporting dates and duplicate counts.
+
 The
 [pipeline](https://www.rwhite.no/plnr/articles/case-study-pipeline.md)
 reads consultations, admissions and tests in one format. A series is one

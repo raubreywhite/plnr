@@ -1,5 +1,12 @@
 # Tutorials
 
+**What you’ll learn** Build a plan that counts clinic visits by age
+group. Correct one count and check which total changes.
+
+**Functions** `Plan$new()`, `Plan$add_data()`, `Plan$add_argset()`,
+`Plan$apply_action_fn_to_all_argsets()`, `Plan$run_one()`,
+`Plan$run_all()`, `Plan$get_argsets_as_dt()`, `Plan$run_all_with_data()`
+
 ## Lesson 1. Your first plan in R
 
 How many visits did children and adults make to a clinic? The fictional

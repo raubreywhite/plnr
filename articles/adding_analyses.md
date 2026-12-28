@@ -1,5 +1,15 @@
 # Building plans from combinations of arguments
 
+**What you’ll learn** Choose the combinations of location and period for
+a report. Check that the plan includes every requested analysis.
+
+**Functions** [`expand_list()`](https://www.rwhite.no/plnr/reference/expand_list.md),
+`Plan$add_argset_from_list()`, `Plan$add_argset_from_df()`,
+`Plan$x_length()`, `Plan$x_seq_along()`, `Plan$add_analysis()`
+
+**Related variants** `Plan$add_analysis_from_list()`,
+`Plan$add_analysis_from_df()`
+
 When did reported Covid-19 cases peak in Norway and Oslo? The answer
 depends on whether you count cases by day or by ISO week. The PCR data
 in plnr cover both locations. Compare daily counts for calendar year
@@ -62,6 +72,17 @@ cbind(p$get_argsets_as_dt(), rbindlist(results))
     ## 3:       Oslo/day              3   Oslo     day 2021-12-06    1265
     ## 4:   Oslo/isoweek              4   Oslo isoweek 2021-12-12    7662
 
+Two locations and two periods give four analyses. Check the count with
+`x_length()`. Use `x_seq_along()` to inspect the names at those
+positions.
+
+``` r
+stopifnot(p$x_length() == 4L)
+names(p$analyses)[p$x_seq_along()]
+```
+
+    ## [1] "Norway/day"     "Norway/isoweek" "Oslo/day"       "Oslo/isoweek"
+
 ## Selected combinations
 
 Suppose the report specifies a national weekly peak and a daily peak for
@@ -84,6 +105,35 @@ cbind(spec, rbindlist(selected$run_all()))
     ##            name  place  period       date cases_n
     ## 1 national_peak Norway isoweek 2021-12-12   34160
     ## 2     oslo_peak   Oslo     day 2021-12-06    1265
+
+## When you already know the function
+
+Use `add_analysis()` for a single request. When several requests use the
+same calculation, you can register them together.
+
+For the two selected peaks, use `add_analysis_from_df()` if the requests
+arrive as a table. If they arrive as a list, use
+`add_analysis_from_list()`. Here we create that list from the same table
+so we can compare the results.
+
+``` r
+requests <- lapply(seq_len(nrow(spec)), function(i) as.list(spec[i, ]))
+from_list <- Plan$new()
+from_list$add_data("cases", fn = cases)
+from_list$add_analysis_from_list(fn = peak, l = requests)
+
+two_peaks <- Plan$new()
+two_peaks$add_data("cases", fn = cases)
+two_peaks$add_analysis_from_df(fn = peak, df = spec)
+```
+
+The two routes should give the same dates and counts in the same order.
+Check both before adding the figure.
+
+``` r
+stopifnot(identical(from_list$run_all(), two_peaks$run_all()))
+stopifnot(identical(two_peaks$run_all(), selected$run_all()))
+```
 
 ## A table and a figure
 
@@ -117,7 +167,7 @@ cbind(spec, rbindlist(report[spec$name]))
 report$oslo_curve
 ```
 
-![](adding_analyses_files/figure-html/unnamed-chunk-4-1.png)
+![](adding_analyses_files/figure-html/unnamed-chunk-7-1.png)
 
 See [parallel runs](https://www.rwhite.no/plnr/articles/parallel.md) for
 worker setup. For a specification that depends on the available data,

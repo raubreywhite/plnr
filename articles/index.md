@@ -2,6 +2,8 @@
 
 ### Get started
 
+- [Find an article by
+  function](https://www.rwhite.no/plnr/articles/functions.md):
 - [Introduction to plnr](https://www.rwhite.no/plnr/articles/plnr.md):
 - [Tutorials](https://www.rwhite.no/plnr/articles/tutorials.md):
 - [Building plans from combinations of
@@ -17,3 +19,8 @@
   registry](https://www.rwhite.no/plnr/articles/case-study-contract.md):
 - [Case study, part 2: one pipeline over every
   registry](https://www.rwhite.no/plnr/articles/case-study-pipeline.md):
+
+### Maintaining older scripts
+
+- [Replace deprecated
+  calls](https://www.rwhite.no/plnr/articles/deprecated.md):
