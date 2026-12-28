@@ -23,8 +23,8 @@ function, it returns `FALSE`, so the lines do nothing.
 
 ## See also
 
-[`vignette("plnr")`](https://www.rwhite.no/plnr/articles/plnr.md), whose
-"Debugging" section shows the pattern.
+[Introduction to plnr](https://www.rwhite.no/plnr/articles/plnr.html),
+whose "Debugging" section shows the pattern.
 
 Other plan helpers:
 [`Plan`](https://www.rwhite.no/plnr/reference/Plan.md),

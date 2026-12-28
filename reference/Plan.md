@@ -30,7 +30,7 @@ stores that environment and looks there first.
 
 ## See also
 
-[`vignette("plnr")`](https://www.rwhite.no/plnr/articles/plnr.md),
+[Introduction to plnr](https://www.rwhite.no/plnr/articles/plnr.html),
 [combinations of
 arguments](https://www.rwhite.no/plnr/articles/adding_analyses.html) and
 the [article index](https://www.rwhite.no/plnr/articles/index.html) for
@@ -1076,10 +1076,10 @@ p$add_argset_from_list(plnr::expand_list(var_1 = 1:2, var_2 = c("i", "j")))
 p$get_argsets_as_dt()
 #>                           name_analysis index_analysis  var_1  var_2
 #>                                  <char>          <int> <list> <list>
-#> 1: bf2069f7-3d5b-47e9-9e3a-6a5d145aeacf              1      1      i
-#> 2: 597bdbb6-8cbe-4e9e-930d-87b96465e572              2      1      j
-#> 3: 6d416d95-d405-461f-9e88-21900cf2846f              3      2      i
-#> 4: 5c507118-b2a1-45bf-9546-bcdfe8ffb030              4      2      j
+#> 1: a60859b5-b14d-47bc-ac6b-9b95dea15239              1      1      i
+#> 2: f211685e-7b39-4b46-948f-14342921e4f4              2      1      j
+#> 3: c296b2f1-10cb-4a02-9411-df660654f92c              3      2      i
+#> 4: ae87062b-3680-4a47-a8bf-ab9aae4a32e7              4      2      j
 
 ## ------------------------------------------------
 ## Method `Plan$add_analysis()`

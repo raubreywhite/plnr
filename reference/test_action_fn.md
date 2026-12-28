@@ -25,8 +25,8 @@ The number 1, a double.
 
 ## See also
 
-[`vignette("plnr")`](https://www.rwhite.no/plnr/articles/plnr.md) for
-what an action function is.
+[Introduction to plnr](https://www.rwhite.no/plnr/articles/plnr.html)
+for what an action function is.
 
 Other example and test functions:
 [`example_action_fn()`](https://www.rwhite.no/plnr/reference/example_action_fn.md),

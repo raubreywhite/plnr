@@ -25,8 +25,8 @@ varies slowest.
 
 ## See also
 
-[`vignette("plnr")`](https://www.rwhite.no/plnr/articles/plnr.md) and
-[combinations of
+[Introduction to plnr](https://www.rwhite.no/plnr/articles/plnr.html)
+and [combinations of
 arguments](https://www.rwhite.no/plnr/articles/adding_analyses.html).
 
 Other plan helpers:

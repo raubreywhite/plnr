@@ -23,8 +23,8 @@ set_opts(force_verbose = FALSE)
 
 ## See also
 
-[`vignette("plnr")`](https://www.rwhite.no/plnr/articles/plnr.md) for
-the concepts.
+[Introduction to plnr](https://www.rwhite.no/plnr/articles/plnr.html)
+for the concepts.
 
 Other plan helpers:
 [`Plan`](https://www.rwhite.no/plnr/reference/Plan.md),

@@ -26,8 +26,8 @@ example_action_fn(data, argset)
 
 ## See also
 
-[`vignette("plnr")`](https://www.rwhite.no/plnr/articles/plnr.md) for
-what an action function is.
+[Introduction to plnr](https://www.rwhite.no/plnr/articles/plnr.html)
+for what an action function is.
 
 Other example and test functions:
 [`example_data_fn_nor_covid19_cases_by_time_location()`](https://www.rwhite.no/plnr/reference/example_data_fn_nor_covid19_cases_by_time_location.md),

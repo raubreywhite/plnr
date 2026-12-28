@@ -4,6 +4,8 @@
 
 ### Documentation
 
+- Moved the introduction to pkgdown. The package kept its reference help
+  and examples.
 - Added learning goals, a function index and a migration guide. CI
   checked the examples against the public functions.
 - Clarified how to check visit totals, compare parallel runs and

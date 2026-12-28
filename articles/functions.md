@@ -35,8 +35,8 @@ calls](https://www.rwhite.no/plnr/articles/deprecated.md).
 | `Plan$run_all_parallel()` |  | [Running analyses in parallel](https://www.rwhite.no/plnr/articles/parallel.md) |
 | `Plan$run_all_progress()` |  | [Running analyses in parallel](https://www.rwhite.no/plnr/articles/parallel.md) |
 | `Plan$run_all_with_data()` |  | [Case study, part 2: one pipeline over every registry](https://www.rwhite.no/plnr/articles/case-study-pipeline.md) |
-| `Plan$run_all_with_data()` |  | [Tutorials](https://www.rwhite.no/plnr/articles/tutorials.md) |
 | `Plan$run_all_with_data()` | `Plan$run_one_with_data()` | [Introduction to plnr](https://www.rwhite.no/plnr/articles/plnr.md) |
+| `Plan$run_all_with_data()` |  | [Tutorials](https://www.rwhite.no/plnr/articles/tutorials.md) |
 | `Plan$run_all()` |  | [Tutorials](https://www.rwhite.no/plnr/articles/tutorials.md) |
 | `Plan$run_one()` |  | [Tutorials](https://www.rwhite.no/plnr/articles/tutorials.md) |
 | `Plan$set_progress()` | `Plan$set_progressor()` | [Running analyses in parallel](https://www.rwhite.no/plnr/articles/parallel.md) |

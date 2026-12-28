@@ -17,8 +17,8 @@ a data.table.
 
 ## See also
 
-[`vignette("plnr")`](https://www.rwhite.no/plnr/articles/plnr.md) and
-the [worked
+[Introduction to plnr](https://www.rwhite.no/plnr/articles/plnr.html)
+and the [worked
 example](https://www.rwhite.no/plnr/articles/adding_analyses.html).
 
 Other example and test functions:
