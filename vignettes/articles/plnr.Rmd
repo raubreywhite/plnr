@@ -45,7 +45,11 @@ An **analysis** specifies one calculation and the arguments for that calculation
 <rect class="data" x="12" y="103" width="416" height="56" rx="3"/>
 <text class="term" x="220" y="125">Data</text>
 <text class="data-label" x="220" y="147" visibility="hidden">Named list of datasets</text>
+<g id="clinic-plan">
+<rect x="13" y="103" width="179" height="56" fill="transparent"/>
+<rect class="edit" x="24" y="127" width="178" height="30" rx="3" visibility="hidden"/>
 <text class="counts" x="113" y="147">Ages 0–17 · 8, 12</text>
+</g>
 <text class="counts" x="327" y="147">Ages 18+ · 15, 18</text>
 <g class="lane" transform="translate(12 0)">
 <rect class="analysis" x="0" y="189" width="202" height="192" rx="4"/>
@@ -116,29 +120,43 @@ This example loads one table for the whole run. In a simulation, different repli
 
 A regional report began with a single script. `north.R` counted visits on Monday and Tuesday. The analyst copied it for South and East. When the report changed to Monday only, the analyst updated `north.R` and `south.R`.
 
+<figure class="plnr-figure" id="regional-plan" hidden>
+<div class="modes">
+<button type="button" class="scripts">Three scripts</button>
+<button type="button" class="common">One function</button>
+<button type="button" class="play">Replay</button>
+</div>
+<div class="network">
+<svg viewBox="0 0 440 408" role="group" aria-label="Regional files and visit counts"></svg>
+<div class="rules"></div>
+</div>
+<div class="key"><span>Monday</span><span>Tuesday</span><button type="button" class="west">Add West</button></div>
+<figcaption role="status"><span></span><span class="visually-hidden"></span></figcaption>
+</figure>
+
+<div id="script-example">
+
 | Script | Monday | Tuesday | Reported |
 |---|---:|---:|---:|
 | `north.R` | 8 | 12 | 8 |
 | `south.R` | 15 | 18 | 15 |
 | `east.R` | 6 | 4 | 10 |
 
-East recorded 6 visits on Monday. Its script still includes the 4 visits on Tuesday, so the report gives 10. A shared function would let the analyst change the reporting period in one place.
+</div>
 
-### One analysis for each regional file
+East recorded 6 visits on Monday. Its script still includes the 4 visits on Tuesday, so the report gives 10. A check that each script ran successfully would miss the discrepancy.
 
-The clinic used one table for both age groups. The regional plan has a separate table for each region. Each file reader supplies a table under its region’s name. Each argset specifies a region. The action function uses that name to select the table and counts visits over the reporting period.
+### One rule for the reporting period
 
-The plan supplies both inputs directly. If the function took the region from the R workspace, it could reuse the previous region by mistake. East could then report South’s 15 visits. Listing the analyses also makes it possible to spot an omitted region before running the report.
+The plan records a data source for each regional file. An argset identifies the region for each analysis. All three analyses call the same action function. It selects the regional table by name and adds visits for the days in the report.
 
-### Changing the region or the data
+The reporting period belongs in the shared calculation here because every region uses the same dates. Switching to Monday changes every result. If regions reported over different periods, the dates could go in each region’s argset.
 
-To run the analysis for South, use the South argset with the same data. If South corrects its count from 15 to 16, update the South table. The list of analyses stays the same.
+A fourth region, West, reports 11 visits on Monday and 8 on Tuesday. Copying the old East script would give West 19 visits in a Monday report. In the plan, West needs a data source and another argset. The function set to Monday gives 11.
 
-<figure class="plnr-figure report" id="regional-plan" hidden>
-<figcaption>Select a region and the last day to include. Change Monday’s count for South from 15 to 16.</figcaption>
-</figure>
+### A correction to the source
 
-Changing 15 to 16 adds one visit to either report for South. The figures for North and East stay the same.
+Changing a count has a different effect. If South corrects Monday’s count from 15 to 16, update its table and rerun the plan. The function and the argsets stay the same. Only South’s result changes.
 
 <details>
 <summary>Compare the reports before and after the correction</summary>
@@ -154,25 +172,10 @@ Changing 15 to 16 adds one visit to either report for South. The figures for Nor
 
 ## One table, two age groups
 
-Return to the clinic in the diagram. The report covers both days. The clinic has corrected Monday’s count for children.
+In the [clinic plan](#plan-flow), the records for both age groups come from the same table. The clinic corrects Monday’s count for children from 8 to 9. Both calls receive the corrected table.
 
-<div id="clinic-source">
-
-| Age | Monday | Tuesday | Total visits |
-|---|---:|---:|---:|
-| 0-17 | 8 | 12 | 20 |
-| 18 and over | 15 | 18 | 33 |
-
-</div>
-
-Here the argset specifies an age group. The action function selects the records for that group and adds the counts for both days.
-
-<figure class="plnr-figure report" id="clinic-plan" hidden>
-<figcaption>Select an age group to trace its visits. Change Monday's count for children from 8 to 9.</figcaption>
-</figure>
+The children’s argset selects the corrected record, so their total rises from 20 to 21. The adult total stays at 33. If the report also included a total for all ages, that result would rise from 53 to 54.
 
 `r local({ source("figures/draw.R", local = TRUE); draw_figure("figures/regions.js") })`
-
-Changing 8 to 9 brings the total for children to 21 visits. Both analyses use the same table, but the adult total stays at 33 because the function selects only adult records.
 
 [Build this clinic plan in R](tutorials.html).
