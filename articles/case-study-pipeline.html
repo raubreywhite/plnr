@@ -120,9 +120,9 @@ All three sources combine age groups and sexes in this example.</p>
 <table class="table">
 <thead><tr class="header">
 <th>Indicator</th>
-<th>District A</th>
-<th>District B</th>
-<th>District C</th>
+<th>North</th>
+<th>South</th>
+<th>West</th>
 <th>National</th>
 </tr></thead>
 <tbody>
@@ -161,32 +161,7 @@ with all four locations would give sixteen. The six extra requests would
 ask for district laboratory results. Reporting a zero for each missing
 series would suggest that the laboratory had tested people in those
 districts and found no positives.</p>
-<figure style="margin: 1.5em 0;"><style>
-.registry-steps { display:none }
-@media (max-width: 767px) {
-  figure .registry-steps + svg { display:none !important }
-  .registry-steps { display:block; list-style:none; padding:0; text-align:center }
-  .registry-steps li + li::before { content:"↓"; display:block; color:#8a1c1c }
-}
-</style>
-<ol class="registry-steps">
-<li>
-GP, hospital and laboratory extracts
-</li>
-<li>
-Check the three tables
-</li>
-<li>
-List 4 GP, 4 hospital and 2 laboratory series
-</li>
-<li>
-Run the same function for each series
-</li>
-<li>
-Combine 10 results in one figure
-</li>
-</ol>
-<svg viewbox="0 0 680 250" role="img" aria-labelledby="fan-title" style="width: 100%; max-width: 680px; height: auto; display: block; margin: 0 auto; font-family: inherit;"><title id="fan-title">
+<figure id="registry-series" class="plnr-figure" hidden></figure><figure id="registry-series-static" style="margin: 1.5em 0;"><svg viewbox="0 0 680 250" role="img" aria-labelledby="fan-title" style="width: 100%; max-width: 680px; height: auto; display: block; margin: 0 auto; font-family: inherit;"><title id="fan-title">
 One plnr plan has one data source for each of three registries. It makes
 ten analyses, one for each pair of an indicator and a location. Each
 analysis runs the same action function, and the results form one table
@@ -281,7 +256,7 @@ reports.</p>
 The reporting schedule tells us which ones we expect. For this report we
 need six consecutive weeks ending in ISO week 2024-03.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">places</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"district_a"</span>, <span class="st">"district_b"</span>, <span class="st">"district_c"</span>, <span class="st">"national"</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">places</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"district_north"</span>, <span class="st">"district_south"</span>, <span class="st">"district_west"</span>, <span class="st">"national"</span><span class="op">)</span></span>
 <span><span class="va">expected</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="st">"gp/gp_ili"</span>, <span class="va">places</span>, sep <span class="op">=</span> <span class="st">"/"</span><span class="op">)</span>,</span>
 <span>              <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="st">"hosp/hosp_sari"</span>, <span class="va">places</span>, sep <span class="op">=</span> <span class="st">"/"</span><span class="op">)</span>,</span>
 <span>              <span class="st">"lab/lab_influenza/national"</span>, <span class="st">"lab/lab_rsv/national"</span><span class="op">)</span></span>
@@ -312,19 +287,19 @@ before building it.</p>
 <span>  <span class="kw"><a href="https://rdrr.io/r/base/stop.html" class="external-link">stop</a></span><span class="op">(</span><span class="st">"Missing reports for "</span>, <span class="fu"><a href="https://rdrr.io/r/base/toString.html" class="external-link">toString</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="va">gaps</span><span class="op">$</span><span class="va">name</span>, <span class="va">gaps</span><span class="op">$</span><span class="va">week</span><span class="op">)</span><span class="op">)</span>, call. <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">weekly</span><span class="op">$</span><span class="va">week</span><span class="op">)</span> <span class="op">==</span> <span class="va">end_week</span><span class="op">)</span></span></code></pre></div>
-<p>Remove the hospital report for district B in week 2. The series still
+<p>Remove the hospital report for South in week 2. The series still
 appears in week 3. The calendar identifies the missing report.</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">district_hosp</span> <span class="op">&lt;-</span> <span class="st">"hosp/hosp_sari/district_b/total/total"</span></span>
+<code class="sourceCode R"><span><span class="va">district_hosp</span> <span class="op">&lt;-</span> <span class="st">"hosp/hosp_sari/district_south/total/total"</span></span>
 <span><span class="va">partial</span> <span class="op">&lt;-</span> <span class="va">weekly</span><span class="op">[</span><span class="op">!</span><span class="op">(</span><span class="va">name</span> <span class="op">==</span> <span class="va">district_hosp</span> <span class="op">&amp;</span> <span class="va">week</span> <span class="op">==</span> <span class="st">"2024-02"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="va">missing</span> <span class="op">&lt;-</span> <span class="fu">missing_weeks</span><span class="op">(</span><span class="va">partial</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">missing</span><span class="op">)</span> <span class="op">==</span> <span class="fl">1L</span>, <span class="va">missing</span><span class="op">$</span><span class="va">name</span> <span class="op">==</span> <span class="va">district_hosp</span>,</span>
 <span>          <span class="va">missing</span><span class="op">$</span><span class="va">week</span> <span class="op">==</span> <span class="st">"2024-02"</span><span class="op">)</span></span>
 <span><span class="va">missing</span></span>
 <span><span class="co">#&gt; Key: &lt;name, week&gt;</span></span>
-<span><span class="co">#&gt;                                     name    week</span></span>
-<span><span class="co">#&gt;                                   &lt;char&gt;  &lt;char&gt;</span></span>
-<span><span class="co">#&gt; 1: hosp/hosp_sari/district_b/total/total 2024-02</span></span></code></pre></div>
+<span><span class="co">#&gt;                                         name    week</span></span>
+<span><span class="co">#&gt;                                       &lt;char&gt;  &lt;char&gt;</span></span>
+<span><span class="co">#&gt; 1: hosp/hosp_sari/district_south/total/total 2024-02</span></span></code></pre></div>
 <p>An empty file could mean no admissions or an interrupted delivery.
 Ask the registry which occurred. If it confirms zero admissions, the
 reader can supply an explicit count of zero. A missing file alone gives
@@ -664,6 +639,70 @@ function link(root, x1, y1, x2, y2, color) {
   return root.append("path").attr("fill", "none").attr("stroke", color).attr("stroke-width", 2)
     .attr("d", "M" + x1 + "," + y1 + " C" + [x1, middle, x2, middle, x2, y2].join(" "));
 }
+diagram("registry-series", ["All pairs", "Available", "Run"], [
+  "Four indicators across four locations give 16 pairs",
+  "The laboratory only reports national results",
+  "Ten series go through the same trend function"
+], 331, svg => {
+  const colors = [teal, rust, "#455c8a", "#765576"];
+  const names = ["GP", "Hospital", "Flu tests", "RSV tests"];
+  const positions = [46, 132, 218, 304];
+  const streams = svg.append("g");
+  const markers = [];
+  names.forEach((name, i) => {
+    const x = positions[i];
+    label(svg, x, 19, name, colors[i], 15).attr("font-weight", 650);
+    const end = i < 2 ? 4 : 1;
+    ["National", "North", "South", "West"].forEach((place, j) => {
+      const y = 47 + 37 * j;
+      const g = svg.append("g").style("transform-origin",x+"px "+y+"px");
+      const available = j < end;
+      box(g, x-38, y-14, 76, 28, available ? colors[i] : "#766451");
+      label(g, x, y+5, place, paper, 14);
+      const target = (i < 2 ? 4*i+j : 6+i);
+      if (available) {
+        const lane = 31 + 32*target;
+        link(streams, x, 28, lane, 91, colors[i]);
+        link(streams, lane, 167, lane, 228, colors[i]);
+      }
+      markers.push({g, available, x, y, target, color:colors[i]});
+    });
+  });
+  const missing = svg.append("g");
+  label(missing,261,105,"No district",rust);
+  label(missing,261,126,"test results",rust);
+  const action = box(svg, 10, 228, 330, 42, paper);
+  const count = label(svg,175,255,"",ink,17).attr("font-weight",650);
+  const outputs = svg.append("g");
+  markers.filter(m=>m.available).forEach(({color,target}) => {
+    const x=31+32*target;
+    outputs.append("circle").attr("cx",x).attr("cy",291).attr("r",8).attr("fill",color);
+  });
+  label(outputs,175,322,"10 results in the report");
+  return step => {
+    const run = step === 2;
+    for (const {g, available, x, y, target} of markers) {
+      if (available) {
+        const lane = 31 + 32*target;
+        g.style("transform", run ? "translate("+(lane-x)+"px,"+(129-y)+"px) rotate(-90deg)" : "none");
+      } else {
+        g.attr("opacity",step ? 0 : 1).style("transform",step ? "translateY(-28px)" : "none");
+      }
+    }
+    missing.attr("opacity",step === 1 ? 1 : 0);
+    streams.attr("opacity",step === 2 ? 1 : 0);
+    action.attr("fill",step === 2 ? mint : paper);
+    count.text(["16 possible requests","4 + 4 + 1 + 1 = 10 series","Estimate each trend"][step]);
+    outputs.attr("opacity",step === 2 ? 1 : 0)
+      .style("transform",step === 2 ? "translateY(0)" : "translateY(-30px)");
+    return [
+      "North, South and West are districts. Pairing every indicator with every location would request six district estimates from the laboratory.",
+      "The six district test series are absent. A missing series tells us nothing about how many tests were positive.",
+      "The same function runs for each series. The four GP and four hospital estimates join two national laboratory estimates."
+    ][step];
+  };
+});
+d3.select("#registry-series-static").property("hidden", true);
 diagram("revision", ["7 Jan", "Late reports", "21 Jan"], [
   "Week 1 appears to have 29.4% fewer admissions",
   "Most late reports belong to week 1",
@@ -808,18 +847,18 @@ percentiles. The share of draws with a positive slope gives
 <span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span></span>
 <span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/data.table/man/rbindlist.html" class="external-link">rbindlist</a></span><span class="op">(</span><span class="va">p</span><span class="op">$</span><span class="fu">run_all_with_data</span><span class="op">(</span><span class="va">d</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">res</span></span>
-<span><span class="co">#&gt;     source indicator_tag location_code    age    sex isoyearweek growth_pct</span></span>
-<span><span class="co">#&gt;     &lt;char&gt;        &lt;char&gt;        &lt;char&gt; &lt;char&gt; &lt;char&gt;      &lt;char&gt;      &lt;num&gt;</span></span>
-<span><span class="co">#&gt;  1:     gp        gp_ili    district_a  total  total     2024-03   7.115856</span></span>
-<span><span class="co">#&gt;  2:     gp        gp_ili    district_b  total  total     2024-03   5.559025</span></span>
-<span><span class="co">#&gt;  3:     gp        gp_ili    district_c  total  total     2024-03   4.109583</span></span>
-<span><span class="co">#&gt;  4:     gp        gp_ili      national  total  total     2024-03   5.620841</span></span>
-<span><span class="co">#&gt;  5:   hosp     hosp_sari    district_a  total  total     2024-03  12.192209</span></span>
-<span><span class="co">#&gt;  6:   hosp     hosp_sari    district_b  total  total     2024-03   9.786429</span></span>
-<span><span class="co">#&gt;  7:   hosp     hosp_sari    district_c  total  total     2024-03   2.259962</span></span>
-<span><span class="co">#&gt;  8:   hosp     hosp_sari      national  total  total     2024-03   9.394064</span></span>
-<span><span class="co">#&gt;  9:    lab lab_influenza      national  total  total     2024-03   9.275147</span></span>
-<span><span class="co">#&gt; 10:    lab       lab_rsv      national  total  total     2024-03  -7.180523</span></span>
+<span><span class="co">#&gt;     source indicator_tag  location_code    age    sex isoyearweek growth_pct</span></span>
+<span><span class="co">#&gt;     &lt;char&gt;        &lt;char&gt;         &lt;char&gt; &lt;char&gt; &lt;char&gt;      &lt;char&gt;      &lt;num&gt;</span></span>
+<span><span class="co">#&gt;  1:     gp        gp_ili district_north  total  total     2024-03   7.115856</span></span>
+<span><span class="co">#&gt;  2:     gp        gp_ili district_south  total  total     2024-03   5.559025</span></span>
+<span><span class="co">#&gt;  3:     gp        gp_ili  district_west  total  total     2024-03   4.109583</span></span>
+<span><span class="co">#&gt;  4:     gp        gp_ili       national  total  total     2024-03   5.620841</span></span>
+<span><span class="co">#&gt;  5:   hosp     hosp_sari district_north  total  total     2024-03  12.192209</span></span>
+<span><span class="co">#&gt;  6:   hosp     hosp_sari district_south  total  total     2024-03   9.786429</span></span>
+<span><span class="co">#&gt;  7:   hosp     hosp_sari  district_west  total  total     2024-03   2.259962</span></span>
+<span><span class="co">#&gt;  8:   hosp     hosp_sari       national  total  total     2024-03   9.394064</span></span>
+<span><span class="co">#&gt;  9:    lab lab_influenza       national  total  total     2024-03   9.275147</span></span>
+<span><span class="co">#&gt; 10:    lab       lab_rsv       national  total  total     2024-03  -7.180523</span></span>
 <span><span class="co">#&gt;     growth_pct_p05 growth_pct_p95 p_increasing</span></span>
 <span><span class="co">#&gt;              &lt;num&gt;          &lt;num&gt;        &lt;num&gt;</span></span>
 <span><span class="co">#&gt;  1:      3.0661256      11.268934        0.992</span></span>

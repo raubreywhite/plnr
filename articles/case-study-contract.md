@@ -41,7 +41,7 @@ record on Monday 8 January.
 | Column | Meaning | District record |
 |----|----|----|
 | `indicator_tag` | Registry and indicator | `hosp_sari` |
-| `location_code` | Area covered | `district_a` |
+| `location_code` | Area covered | `district_north` |
 | `age`, `sex` | Population groups | `total` for both |
 | `isoyearweek_reference` | Week of admission | `2024-01` |
 | `reporting_date` | Date the registry received the report | `2024-01-08` |
@@ -101,7 +101,7 @@ calendar <- cstime::dates_by_isoyearweek[, .(
 )]
 calendar <- calendar[isoyearweek >= "2018-35" & isoyearweek <= "2024-03"]
 today <- max(calendar$monday) + 6L
-districts <- c("district_a", "district_b", "district_c")
+districts <- c("district_north", "district_south", "district_west")
 season <- function(isoweek, peak) cos(2 * pi * (isoweek - peak) / 52)
 
 set.seed(4)
@@ -155,17 +155,17 @@ raw_lab <- raw_lab[
 ``` r
 head(raw_gp, 3)
 #> Key: <district, isoyearweek>
-#>      district isoyearweek all_n ili_n
-#>        <char>      <char> <int> <int>
-#> 1: district_a     2018-35  2009    15
-#> 2: district_a     2018-36  1975    14
-#> 3: district_a     2018-37  1971     7
+#>          district isoyearweek all_n ili_n
+#>            <char>      <char> <int> <int>
+#> 1: district_north     2018-35  2009    15
+#> 2: district_north     2018-36  1975    14
+#> 3: district_north     2018-37  1971     7
 head(raw_hosp, 3)
-#>    admission_date registered_date   district diagnosis
-#>            <Date>          <Date>     <char>    <char>
-#> 1:     2018-09-01      2018-09-02 district_b      SARI
-#> 2:     2018-09-02      2018-09-07 district_b      SARI
-#> 3:     2018-09-01      2018-09-02 district_b     other
+#>    admission_date registered_date       district diagnosis
+#>            <Date>          <Date>         <char>    <char>
+#> 1:     2018-09-01      2018-09-02 district_south      SARI
+#> 2:     2018-09-02      2018-09-07 district_south      SARI
+#> 3:     2018-09-01      2018-09-02 district_south     other
 head(raw_lab, 3)
 #>    sample_date reported_date influenza   rsv
 #>         <Date>        <Date>     <int> <int>
@@ -219,19 +219,19 @@ get_data_gp <- function(raw = raw_gp) {
 ``` r
 gp_week <- get_data_gp()[isoyearweek_reference == "2024-01"]
 gp_week[, .(location_code, numerator, denominator)]
-#>    location_code numerator denominator
-#>           <char>     <int>       <int>
-#> 1:    district_a       105        1955
-#> 2:    district_b        92        2025
-#> 3:    district_c        98        2069
-#> 4:      national       295        6049
+#>     location_code numerator denominator
+#>            <char>     <int>       <int>
+#> 1: district_north       105        1955
+#> 2: district_south        92        2025
+#> 3:  district_west        98        2069
+#> 4:       national       295        6049
 ```
 
-District A recorded 105 consultations for influenza-like illness among
-1,955 consultations. The national numerator is 105 + 92 + 98. The
-denominator is 1,955 + 2,025 + 2,069. Dividing these totals gives each
-consultation the same weight. An average of district percentages would
-give each district the same weight regardless of size.
+North recorded 105 consultations for influenza-like illness among 1,955
+consultations. The national numerator is 105 + 92 + 98. The denominator
+is 1,955 + 2,025 + 2,069. Dividing these totals gives each consultation
+the same weight. An average of district percentages would give each
+district the same weight regardless of size.
 
 ``` r
 parts <- gp_week[location_code != "national"]
@@ -252,14 +252,14 @@ receives the admission?
 sunday <- data.table(
   admission_date = as.Date("2024-01-07"),
   registered_date = as.Date("2024-01-08"),
-  district = "district_a", diagnosis = "SARI"
+  district = "district_north", diagnosis = "SARI"
 )
 converted <- get_data_hosp(sunday)
 converted[, .(location_code, isoyearweek_reference, reporting_date, numerator)]
-#>    location_code isoyearweek_reference reporting_date numerator
-#>           <char>                <char>         <Date>     <int>
-#> 1:    district_a               2024-01     2024-01-08         1
-#> 2:      national               2024-01     2024-01-08         1
+#>     location_code isoyearweek_reference reporting_date numerator
+#>            <char>                <char>         <Date>     <int>
+#> 1: district_north               2024-01     2024-01-08         1
+#> 2:       national               2024-01     2024-01-08         1
 stopifnot(all(converted$isoyearweek_reference == "2024-01"),
           all(converted$reporting_date == as.Date("2024-01-08")),
           converted[location_code == "national", sum(numerator)] == 1L)

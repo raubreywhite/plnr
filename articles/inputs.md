@@ -263,14 +263,6 @@ example](https://www.rwhite.no/plnr/articles/adding_analyses.html#every-combinat
 | Null     | Sample N1   | Sample N2   | Sample N3   |
 | Real     | Sample R1   | Sample R2   | Sample R3   |
 
-Null, replicate 1  
-Sample N1
-
-↗ Outcome a  
-↘ Outcome b
-
-Both outcomes use the observations from sample N1.
-
 The scenario and replicate together identify a dataset. This pair is the
 data **key**. Changing the outcome changes the calculation on that
 dataset.

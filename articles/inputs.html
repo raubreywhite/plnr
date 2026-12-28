@@ -270,7 +270,94 @@ total for children, pass the saved extract to
 <p>A <code>data.table</code> can change by reference. If the plan holds
 the table directly, <code>:=</code> changes what the plan and the saved
 list see. Make an independent copy before editing the original.</p>
-<figure class="plnr-figure" id="saved-counts" hidden></figure><style>
+<figure class="plnr-figure" id="saved-counts" hidden></figure><div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://r-datatable.com" class="external-link">data.table</a></span><span class="op">)</span></span></code></pre></div>
+<pre><code><span><span class="co">## </span></span>
+<span><span class="co">## Attaching package: 'data.table'</span></span></code></pre>
+<pre><code><span><span class="co">## The following object is masked from 'package:base':</span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">##     %notin%</span></span></code></pre>
+<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">records</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/data.table/man/as.data.table.html" class="external-link">as.data.table</a></span><span class="op">(</span><span class="va">snapshot</span><span class="op">$</span><span class="va">visits</span><span class="op">)</span></span>
+<span><span class="va">direct</span> <span class="op">&lt;-</span> <span class="va"><a href="../reference/Plan.html">Plan</a></span><span class="op">$</span><span class="fu">new</span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="va">direct</span><span class="op">$</span><span class="fu">add_data</span><span class="op">(</span><span class="st">"visits"</span>, direct <span class="op">=</span> <span class="va">records</span><span class="op">)</span></span>
+<span><span class="va">direct</span><span class="op">$</span><span class="fu">add_analysis</span><span class="op">(</span><span class="st">"children"</span>, fn <span class="op">=</span> <span class="va">count_visits</span>, age <span class="op">=</span> <span class="st">"0-17"</span><span class="op">)</span></span>
+<span><span class="va">shared</span> <span class="op">&lt;-</span> <span class="va">direct</span><span class="op">$</span><span class="fu">get_data</span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="va">saved</span> <span class="op">&lt;-</span> <span class="fu">data.table</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/data.table/man/copy.html" class="external-link">copy</a></span><span class="op">(</span><span class="va">direct</span><span class="op">$</span><span class="fu">get_data</span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">records</span><span class="op">[</span><span class="va">day</span> <span class="op">==</span> <span class="st">"Monday"</span> <span class="op">&amp;</span> <span class="va">age</span> <span class="op">==</span> <span class="st">"0-17"</span>, <span class="va">visits_n</span> <span class="op">:=</span> <span class="fl">9</span><span class="op">]</span></span>
+<span><span class="va">counts</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>current <span class="op">=</span> <span class="va">direct</span><span class="op">$</span><span class="fu">run_one</span><span class="op">(</span><span class="st">"children"</span><span class="op">)</span>,</span>
+<span>            shared <span class="op">=</span> <span class="va">direct</span><span class="op">$</span><span class="fu">run_one_with_data</span><span class="op">(</span><span class="st">"children"</span>, <span class="va">shared</span><span class="op">)</span>,</span>
+<span>            copied <span class="op">=</span> <span class="va">direct</span><span class="op">$</span><span class="fu">run_one_with_data</span><span class="op">(</span><span class="st">"children"</span>, <span class="va">saved</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="va">counts</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">21</span>, <span class="fl">21</span>, <span class="fl">20</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">counts</span></span></code></pre></div>
+<pre><code><span><span class="co">## current  shared  copied </span></span>
+<span><span class="co">##      21      21      20</span></span></code></pre>
+</div>
+<div class="section level3">
+<h3 id="a-reader-can-return-a-different-file-on-the-next-call">A reader can return a different file on the next call<a class="anchor" aria-label="anchor" href="#a-reader-can-return-a-different-file-on-the-next-call"></a>
+</h3>
+<p>Use a temporary file to reproduce that sequence. First write the
+original table, register a reader and inspect the data. Then overwrite
+the temporary file with the corrected extract. Both runs below use the
+same plan and the same action function.</p>
+<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">path</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span>fileext <span class="op">=</span> <span class="st">".rds"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">saveRDS</a></span><span class="op">(</span><span class="va">snapshot</span><span class="op">$</span><span class="va">visits</span>, <span class="va">path</span><span class="op">)</span></span>
+<span><span class="va">live</span> <span class="op">&lt;-</span> <span class="va"><a href="../reference/Plan.html">Plan</a></span><span class="op">$</span><span class="fu">new</span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="va">live</span><span class="op">$</span><span class="fu">add_data</span><span class="op">(</span><span class="st">"visits"</span>, fn <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">readRDS</a></span><span class="op">(</span><span class="va">path</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">live</span><span class="op">$</span><span class="fu">add_analysis</span><span class="op">(</span><span class="st">"children"</span>, fn <span class="op">=</span> <span class="va">count_visits</span>, age <span class="op">=</span> <span class="st">"0-17"</span><span class="op">)</span></span>
+<span><span class="va">inspected</span> <span class="op">&lt;-</span> <span class="va">live</span><span class="op">$</span><span class="fu">get_data</span><span class="op">(</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">saveRDS</a></span><span class="op">(</span><span class="va">visits</span>, <span class="va">path</span><span class="op">)</span></span>
+<span><span class="va">on_disk</span> <span class="op">&lt;-</span> <span class="va">live</span><span class="op">$</span><span class="fu">run_one</span><span class="op">(</span><span class="st">"children"</span><span class="op">)</span></span>
+<span><span class="va">as_checked</span> <span class="op">&lt;-</span> <span class="va">live</span><span class="op">$</span><span class="fu">run_one_with_data</span><span class="op">(</span><span class="st">"children"</span>, <span class="va">inspected</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/unlink.html" class="external-link">unlink</a></span><span class="op">(</span><span class="va">path</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="va">on_disk</span> <span class="op">==</span> <span class="fl">21</span>, <span class="va">as_checked</span> <span class="op">==</span> <span class="fl">20</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>latest <span class="op">=</span> <span class="va">on_disk</span>, inspected <span class="op">=</span> <span class="va">as_checked</span><span class="op">)</span></span></code></pre></div>
+<pre><code><span><span class="co">##    latest inspected </span></span>
+<span><span class="co">##        21        20</span></span></code></pre>
+<p>Use the current file to publish a correction. Use the saved extract
+to investigate how the original report arrived at 20. An object in an R
+session disappears when the session ends. To reproduce the original
+report later, retain the extract and the version of the calculation
+alongside it.</p>
+</div>
+</div>
+<div class="section level2">
+<h2 id="when-the-sample-must-change">When the sample must change<a class="anchor" aria-label="anchor" href="#when-the-sample-must-change"></a>
+</h2>
+<p>In a simulation, reusing one extract for every replicate would give
+the same participants each time. Each replicate needs a fresh sample.
+Within a replicate, both outcomes refer to the same people.</p>
+<p>In the <code>null</code> scenario, neither outcome depends on
+<code>x</code>. In the <code>real</code> scenario, only outcome
+<code>a</code> depends on <code>x</code>. Pair each scenario with three
+replicates, as in <a href="adding_analyses.html#every-combination">the
+combinations example</a>.</p>
+<table class="table">
+<thead><tr class="header">
+<th>Scenario</th>
+<th>Replicate 1</th>
+<th>Replicate 2</th>
+<th>Replicate 3</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>Null</td>
+<td>Sample N1</td>
+<td>Sample N2</td>
+<td>Sample N3</td>
+</tr>
+<tr class="even">
+<td>Real</td>
+<td>Sample R1</td>
+<td>Sample R2</td>
+<td>Sample R3</td>
+</tr>
+</tbody>
+</table>
+<figure id="paired-samples" class="plnr-figure" hidden></figure><style>
 .plnr-figure {
   --accent: #8a1c1c;
   --rule: #cfc4b5;
@@ -595,105 +682,51 @@ diagram("saved-counts", ["Save list", "Copy table", "Edit source"], [
     ][step];
   };
 });
+diagram("paired-samples", ["Outcome a", "Outcome b", "Sample 2"], [
+  "Outcome a uses the first sample",
+  "Outcome b uses the same participants",
+  "The second replicate needs a new sample"
+], 253, svg => {
+  const people = [0,1].map(i => {
+    const group = svg.append("g");
+    const color = i ? rust : teal;
+    label(group,175,25,"Null scenario, replicate " + (i+1),color,17).attr("font-weight",650);
+    box(group,38,45,274,72,paper);
+    label(group,99,81,"Sample N"+(i+1),color,15);
+    for(let j=0;j<100;j++) {
+      const x=157+(j%20)*7.4, y=61+Math.floor(j/20)*10;
+      if(i) group.append("rect").attr("x",x-2.9).attr("y",y-2.9).attr("width",5.8).attr("height",5.8).attr("fill",color);
+      else group.append("circle").attr("cx",x).attr("cy",y).attr("r",3).attr("fill",color);
+    }
+    return group;
+  });
+  const outcomes = ["a","b"].map((name,i)=>{
+    const x=88+174*i;
+    const path=link(svg,175,117,x,181,teal);
+    const rect=box(svg,x-77,181,154,59,mint);
+    label(svg,x,202,"Outcome "+name).attr("font-weight",650);
+    const sample=label(svg,x,226,"");
+    return {path,rect,sample};
+  });
+  return step => {
+    const second = step===2;
+    people.forEach((g,i) => g.attr("opacity",Number(second)===i ? 1 : 0)
+      .style("transform","translateX("+((i-Number(second))*45)+"px)"));
+    outcomes.forEach(({path,rect,sample},i)=>{
+      const used = i===0 || step>0;
+      path.attr("stroke",second ? rust : teal).attr("opacity",used ? 1 : 0);
+      rect.attr("fill",used ? second ? peach : mint : paper);
+      sample.text(used ? second ? "Sample N2" : "Sample N1" : "Waiting");
+    });
+    return [
+      "Each circle represents one of the 100 participants. The first analysis uses their measurements for outcome a.",
+      "Only the outcome changed. The data function needs the scenario and replicate, so the plan reuses sample N1.",
+      "The squares represent 100 new participants. Both analyses now use N2. Each person still supplies measurements for a and b."
+    ][step];
+  };
+});
 })();
-</script><div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://r-datatable.com" class="external-link">data.table</a></span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">## </span></span>
-<span><span class="co">## Attaching package: 'data.table'</span></span></code></pre>
-<pre><code><span><span class="co">## The following object is masked from 'package:base':</span></span>
-<span><span class="co">## </span></span>
-<span><span class="co">##     %notin%</span></span></code></pre>
-<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">records</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/data.table/man/as.data.table.html" class="external-link">as.data.table</a></span><span class="op">(</span><span class="va">snapshot</span><span class="op">$</span><span class="va">visits</span><span class="op">)</span></span>
-<span><span class="va">direct</span> <span class="op">&lt;-</span> <span class="va"><a href="../reference/Plan.html">Plan</a></span><span class="op">$</span><span class="fu">new</span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="va">direct</span><span class="op">$</span><span class="fu">add_data</span><span class="op">(</span><span class="st">"visits"</span>, direct <span class="op">=</span> <span class="va">records</span><span class="op">)</span></span>
-<span><span class="va">direct</span><span class="op">$</span><span class="fu">add_analysis</span><span class="op">(</span><span class="st">"children"</span>, fn <span class="op">=</span> <span class="va">count_visits</span>, age <span class="op">=</span> <span class="st">"0-17"</span><span class="op">)</span></span>
-<span><span class="va">shared</span> <span class="op">&lt;-</span> <span class="va">direct</span><span class="op">$</span><span class="fu">get_data</span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="va">saved</span> <span class="op">&lt;-</span> <span class="fu">data.table</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/data.table/man/copy.html" class="external-link">copy</a></span><span class="op">(</span><span class="va">direct</span><span class="op">$</span><span class="fu">get_data</span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">records</span><span class="op">[</span><span class="va">day</span> <span class="op">==</span> <span class="st">"Monday"</span> <span class="op">&amp;</span> <span class="va">age</span> <span class="op">==</span> <span class="st">"0-17"</span>, <span class="va">visits_n</span> <span class="op">:=</span> <span class="fl">9</span><span class="op">]</span></span>
-<span><span class="va">counts</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>current <span class="op">=</span> <span class="va">direct</span><span class="op">$</span><span class="fu">run_one</span><span class="op">(</span><span class="st">"children"</span><span class="op">)</span>,</span>
-<span>            shared <span class="op">=</span> <span class="va">direct</span><span class="op">$</span><span class="fu">run_one_with_data</span><span class="op">(</span><span class="st">"children"</span>, <span class="va">shared</span><span class="op">)</span>,</span>
-<span>            copied <span class="op">=</span> <span class="va">direct</span><span class="op">$</span><span class="fu">run_one_with_data</span><span class="op">(</span><span class="st">"children"</span>, <span class="va">saved</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="va">counts</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">21</span>, <span class="fl">21</span>, <span class="fl">20</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">counts</span></span></code></pre></div>
-<pre><code><span><span class="co">## current  shared  copied </span></span>
-<span><span class="co">##      21      21      20</span></span></code></pre>
-</div>
-<div class="section level3">
-<h3 id="a-reader-can-return-a-different-file-on-the-next-call">A reader can return a different file on the next call<a class="anchor" aria-label="anchor" href="#a-reader-can-return-a-different-file-on-the-next-call"></a>
-</h3>
-<p>Use a temporary file to reproduce that sequence. First write the
-original table, register a reader and inspect the data. Then overwrite
-the temporary file with the corrected extract. Both runs below use the
-same plan and the same action function.</p>
-<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">path</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span>fileext <span class="op">=</span> <span class="st">".rds"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">saveRDS</a></span><span class="op">(</span><span class="va">snapshot</span><span class="op">$</span><span class="va">visits</span>, <span class="va">path</span><span class="op">)</span></span>
-<span><span class="va">live</span> <span class="op">&lt;-</span> <span class="va"><a href="../reference/Plan.html">Plan</a></span><span class="op">$</span><span class="fu">new</span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="va">live</span><span class="op">$</span><span class="fu">add_data</span><span class="op">(</span><span class="st">"visits"</span>, fn <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">readRDS</a></span><span class="op">(</span><span class="va">path</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">live</span><span class="op">$</span><span class="fu">add_analysis</span><span class="op">(</span><span class="st">"children"</span>, fn <span class="op">=</span> <span class="va">count_visits</span>, age <span class="op">=</span> <span class="st">"0-17"</span><span class="op">)</span></span>
-<span><span class="va">inspected</span> <span class="op">&lt;-</span> <span class="va">live</span><span class="op">$</span><span class="fu">get_data</span><span class="op">(</span><span class="op">)</span></span>
-<span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">saveRDS</a></span><span class="op">(</span><span class="va">visits</span>, <span class="va">path</span><span class="op">)</span></span>
-<span><span class="va">on_disk</span> <span class="op">&lt;-</span> <span class="va">live</span><span class="op">$</span><span class="fu">run_one</span><span class="op">(</span><span class="st">"children"</span><span class="op">)</span></span>
-<span><span class="va">as_checked</span> <span class="op">&lt;-</span> <span class="va">live</span><span class="op">$</span><span class="fu">run_one_with_data</span><span class="op">(</span><span class="st">"children"</span>, <span class="va">inspected</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/unlink.html" class="external-link">unlink</a></span><span class="op">(</span><span class="va">path</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="va">on_disk</span> <span class="op">==</span> <span class="fl">21</span>, <span class="va">as_checked</span> <span class="op">==</span> <span class="fl">20</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>latest <span class="op">=</span> <span class="va">on_disk</span>, inspected <span class="op">=</span> <span class="va">as_checked</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">##    latest inspected </span></span>
-<span><span class="co">##        21        20</span></span></code></pre>
-<p>Use the current file to publish a correction. Use the saved extract
-to investigate how the original report arrived at 20. An object in an R
-session disappears when the session ends. To reproduce the original
-report later, retain the extract and the version of the calculation
-alongside it.</p>
-</div>
-</div>
-<div class="section level2">
-<h2 id="when-the-sample-must-change">When the sample must change<a class="anchor" aria-label="anchor" href="#when-the-sample-must-change"></a>
-</h2>
-<p>In a simulation, reusing one extract for every replicate would give
-the same participants each time. Each replicate needs a fresh sample.
-Within a replicate, both outcomes refer to the same people.</p>
-<p>In the <code>null</code> scenario, neither outcome depends on
-<code>x</code>. In the <code>real</code> scenario, only outcome
-<code>a</code> depends on <code>x</code>. Pair each scenario with three
-replicates, as in <a href="adding_analyses.html#every-combination">the
-combinations example</a>.</p>
-<table class="table">
-<thead><tr class="header">
-<th>Scenario</th>
-<th>Replicate 1</th>
-<th>Replicate 2</th>
-<th>Replicate 3</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td>Null</td>
-<td>Sample N1</td>
-<td>Sample N2</td>
-<td>Sample N3</td>
-</tr>
-<tr class="even">
-<td>Real</td>
-<td>Sample R1</td>
-<td>Sample R2</td>
-<td>Sample R3</td>
-</tr>
-</tbody>
-</table>
-<figure><div style="display:flex;align-items:center;justify-content:center;gap:1em;flex-wrap:wrap">
-<div>
-Null, replicate 1<br>Sample N1
-</div>
-<div style="border-left:1px solid currentColor;padding-left:1em">
-↗ Outcome a<br>↘ Outcome b
-</div>
-</div>
-<figcaption>
-Both outcomes use the observations from sample N1.
-</figcaption></figure><p>The scenario and replicate together identify a dataset. This pair is
+</script><p>The scenario and replicate together identify a dataset. This pair is
 the data <strong>key</strong>. Changing the outcome changes the
 calculation on that dataset.</p>
 <p>Consider the two decisions separately. Changing the replicate changes

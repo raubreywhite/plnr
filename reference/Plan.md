@@ -1076,10 +1076,10 @@ p$add_argset_from_list(plnr::expand_list(var_1 = 1:2, var_2 = c("i", "j")))
 p$get_argsets_as_dt()
 #>                           name_analysis index_analysis  var_1  var_2
 #>                                  <char>          <int> <list> <list>
-#> 1: fd6cb4a8-e64f-45b4-be93-91fae4ca628f              1      1      i
-#> 2: 3ddec6ad-7ba2-4bf2-8505-9e5f2fc5c35a              2      1      j
-#> 3: 32b8aa03-a86f-48eb-ad4e-b4d5d5b4b6fe              3      2      i
-#> 4: f6d20fbd-2673-4e4a-b918-1d5a088c85c8              4      2      j
+#> 1: f6acaefc-915f-4cd9-8bae-b1ba7a773d52              1      1      i
+#> 2: 982a0e37-8f82-41f3-ba3e-2f83feb22b2b              2      1      j
+#> 3: 1208a334-ce83-4d8e-a260-b394583ce612              3      2      i
+#> 4: 474017f9-898b-45dc-b7de-eb6d7db1cf46              4      2      j
 
 ## ------------------------------------------------
 ## Method `Plan$add_analysis()`

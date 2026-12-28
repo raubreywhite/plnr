@@ -167,7 +167,7 @@ record on Monday 8 January.</p>
 <tr class="even">
 <td><code>location_code</code></td>
 <td>Area covered</td>
-<td><code>district_a</code></td>
+<td><code>district_north</code></td>
 </tr>
 <tr class="odd">
 <td>
@@ -255,7 +255,7 @@ Generate the synthetic registries
 <span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="va">calendar</span> <span class="op">&lt;-</span> <span class="va">calendar</span><span class="op">[</span><span class="va">isoyearweek</span> <span class="op">&gt;=</span> <span class="st">"2018-35"</span> <span class="op">&amp;</span> <span class="va">isoyearweek</span> <span class="op">&lt;=</span> <span class="st">"2024-03"</span><span class="op">]</span></span>
 <span><span class="va">today</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">calendar</span><span class="op">$</span><span class="va">monday</span><span class="op">)</span> <span class="op">+</span> <span class="fl">6L</span></span>
-<span><span class="va">districts</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"district_a"</span>, <span class="st">"district_b"</span>, <span class="st">"district_c"</span><span class="op">)</span></span>
+<span><span class="va">districts</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"district_north"</span>, <span class="st">"district_south"</span>, <span class="st">"district_west"</span><span class="op">)</span></span>
 <span><span class="va">season</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">isoweek</span>, <span class="va">peak</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/Trig.html" class="external-link">cos</a></span><span class="op">(</span><span class="fl">2</span> <span class="op">*</span> <span class="va">pi</span> <span class="op">*</span> <span class="op">(</span><span class="va">isoweek</span> <span class="op">-</span> <span class="va">peak</span><span class="op">)</span> <span class="op">/</span> <span class="fl">52</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">4</span><span class="op">)</span></span>
@@ -307,17 +307,17 @@ Generate the synthetic registries
 </details><div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">raw_gp</span>, <span class="fl">3</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Key: &lt;district, isoyearweek&gt;</span></span>
-<span><span class="co">#&gt;      district isoyearweek all_n ili_n</span></span>
-<span><span class="co">#&gt;        &lt;char&gt;      &lt;char&gt; &lt;int&gt; &lt;int&gt;</span></span>
-<span><span class="co">#&gt; 1: district_a     2018-35  2009    15</span></span>
-<span><span class="co">#&gt; 2: district_a     2018-36  1975    14</span></span>
-<span><span class="co">#&gt; 3: district_a     2018-37  1971     7</span></span>
+<span><span class="co">#&gt;          district isoyearweek all_n ili_n</span></span>
+<span><span class="co">#&gt;            &lt;char&gt;      &lt;char&gt; &lt;int&gt; &lt;int&gt;</span></span>
+<span><span class="co">#&gt; 1: district_north     2018-35  2009    15</span></span>
+<span><span class="co">#&gt; 2: district_north     2018-36  1975    14</span></span>
+<span><span class="co">#&gt; 3: district_north     2018-37  1971     7</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">raw_hosp</span>, <span class="fl">3</span><span class="op">)</span></span>
-<span><span class="co">#&gt;    admission_date registered_date   district diagnosis</span></span>
-<span><span class="co">#&gt;            &lt;Date&gt;          &lt;Date&gt;     &lt;char&gt;    &lt;char&gt;</span></span>
-<span><span class="co">#&gt; 1:     2018-09-01      2018-09-02 district_b      SARI</span></span>
-<span><span class="co">#&gt; 2:     2018-09-02      2018-09-07 district_b      SARI</span></span>
-<span><span class="co">#&gt; 3:     2018-09-01      2018-09-02 district_b     other</span></span>
+<span><span class="co">#&gt;    admission_date registered_date       district diagnosis</span></span>
+<span><span class="co">#&gt;            &lt;Date&gt;          &lt;Date&gt;         &lt;char&gt;    &lt;char&gt;</span></span>
+<span><span class="co">#&gt; 1:     2018-09-01      2018-09-02 district_south      SARI</span></span>
+<span><span class="co">#&gt; 2:     2018-09-02      2018-09-07 district_south      SARI</span></span>
+<span><span class="co">#&gt; 3:     2018-09-01      2018-09-02 district_south     other</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">raw_lab</span>, <span class="fl">3</span><span class="op">)</span></span>
 <span><span class="co">#&gt;    sample_date reported_date influenza   rsv</span></span>
 <span><span class="co">#&gt;         &lt;Date&gt;        &lt;Date&gt;     &lt;int&gt; &lt;int&gt;</span></span>
@@ -366,14 +366,14 @@ It sums the district counts to obtain the national series.</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">gp_week</span> <span class="op">&lt;-</span> <span class="fu">get_data_gp</span><span class="op">(</span><span class="op">)</span><span class="op">[</span><span class="va">isoyearweek_reference</span> <span class="op">==</span> <span class="st">"2024-01"</span><span class="op">]</span></span>
 <span><span class="va">gp_week</span><span class="op">[</span>, <span class="fu">.</span><span class="op">(</span><span class="va">location_code</span>, <span class="va">numerator</span>, <span class="va">denominator</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="co">#&gt;    location_code numerator denominator</span></span>
-<span><span class="co">#&gt;           &lt;char&gt;     &lt;int&gt;       &lt;int&gt;</span></span>
-<span><span class="co">#&gt; 1:    district_a       105        1955</span></span>
-<span><span class="co">#&gt; 2:    district_b        92        2025</span></span>
-<span><span class="co">#&gt; 3:    district_c        98        2069</span></span>
-<span><span class="co">#&gt; 4:      national       295        6049</span></span></code></pre></div>
-<p>District A recorded 105 consultations for influenza-like illness
-among 1,955 consultations. The national numerator is 105 + 92 + 98. The
+<span><span class="co">#&gt;     location_code numerator denominator</span></span>
+<span><span class="co">#&gt;            &lt;char&gt;     &lt;int&gt;       &lt;int&gt;</span></span>
+<span><span class="co">#&gt; 1: district_north       105        1955</span></span>
+<span><span class="co">#&gt; 2: district_south        92        2025</span></span>
+<span><span class="co">#&gt; 3:  district_west        98        2069</span></span>
+<span><span class="co">#&gt; 4:       national       295        6049</span></span></code></pre></div>
+<p>North recorded 105 consultations for influenza-like illness among
+1,955 consultations. The national numerator is 105 + 92 + 98. The
 denominator is 1,955 + 2,025 + 2,069. Dividing these totals gives each
 consultation the same weight. An average of district percentages would
 give each district the same weight regardless of size.</p>
@@ -395,14 +395,14 @@ Which week receives the admission?</p>
 <code class="sourceCode R"><span><span class="va">sunday</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/data.table/man/data.table.html" class="external-link">data.table</a></span><span class="op">(</span></span>
 <span>  admission_date <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/as.Date.html" class="external-link">as.Date</a></span><span class="op">(</span><span class="st">"2024-01-07"</span><span class="op">)</span>,</span>
 <span>  registered_date <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/as.Date.html" class="external-link">as.Date</a></span><span class="op">(</span><span class="st">"2024-01-08"</span><span class="op">)</span>,</span>
-<span>  district <span class="op">=</span> <span class="st">"district_a"</span>, diagnosis <span class="op">=</span> <span class="st">"SARI"</span></span>
+<span>  district <span class="op">=</span> <span class="st">"district_north"</span>, diagnosis <span class="op">=</span> <span class="st">"SARI"</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">converted</span> <span class="op">&lt;-</span> <span class="fu">get_data_hosp</span><span class="op">(</span><span class="va">sunday</span><span class="op">)</span></span>
 <span><span class="va">converted</span><span class="op">[</span>, <span class="fu">.</span><span class="op">(</span><span class="va">location_code</span>, <span class="va">isoyearweek_reference</span>, <span class="va">reporting_date</span>, <span class="va">numerator</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="co">#&gt;    location_code isoyearweek_reference reporting_date numerator</span></span>
-<span><span class="co">#&gt;           &lt;char&gt;                &lt;char&gt;         &lt;Date&gt;     &lt;int&gt;</span></span>
-<span><span class="co">#&gt; 1:    district_a               2024-01     2024-01-08         1</span></span>
-<span><span class="co">#&gt; 2:      national               2024-01     2024-01-08         1</span></span>
+<span><span class="co">#&gt;     location_code isoyearweek_reference reporting_date numerator</span></span>
+<span><span class="co">#&gt;            &lt;char&gt;                &lt;char&gt;         &lt;Date&gt;     &lt;int&gt;</span></span>
+<span><span class="co">#&gt; 1: district_north               2024-01     2024-01-08         1</span></span>
+<span><span class="co">#&gt; 2:       national               2024-01     2024-01-08         1</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">converted</span><span class="op">$</span><span class="va">isoyearweek_reference</span> <span class="op">==</span> <span class="st">"2024-01"</span><span class="op">)</span>,</span>
 <span>          <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">converted</span><span class="op">$</span><span class="va">reporting_date</span> <span class="op">==</span> <span class="fu"><a href="https://rdrr.io/r/base/as.Date.html" class="external-link">as.Date</a></span><span class="op">(</span><span class="st">"2024-01-08"</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>          <span class="va">converted</span><span class="op">[</span><span class="va">location_code</span> <span class="op">==</span> <span class="st">"national"</span>, <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">numerator</span><span class="op">)</span><span class="op">]</span> <span class="op">==</span> <span class="fl">1L</span><span class="op">)</span></span></code></pre></div>
