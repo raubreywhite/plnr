@@ -69,6 +69,9 @@ check_articles <- function(site) {
     meta <- articles[[id]]
     declared <- c(unlist(meta$teaches), unlist(meta$variants))
     page <- xml2::read_html(file.path(site, "articles", paste0(id, ".html")))
+    anchors <- xml2::xml_attr(xml2::xml_find_all(page, "//main//*[@id]"), "id")
+    absent <- setdiff(names(meta$sections), anchors)
+    if (length(absent)) errors <- c(errors, paste(id, "missing section", toString(absent)))
     blocks <- xml2::xml_find_all(page, "//main//pre[contains(@class, 'sourceCode') and contains(@class, ' r')]")
     found <- calls(parse(text = xml2::xml_text(blocks)))
     goal <- xml2::xml_text(xml2::xml_find_first(page, "//main//p[normalize-space(strong)='What you’ll learn']"))

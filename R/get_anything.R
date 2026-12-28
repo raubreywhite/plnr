@@ -29,8 +29,8 @@
 #' }
 #' f()
 #' @family plan helpers
-#' @seealso [Introduction to plnr](https://www.rwhite.no/plnr/articles/plnr.html), whose "Function names" section shows how a
-#' [Plan] uses `fn_name`.
+#' @seealso [Function names](https://www.rwhite.no/plnr/articles/adding_analyses.html#function-names)
+#' shows how a [Plan] uses `fn_name`.
 #' @export
 get_anything <- function(x, envir = parent.frame(), mode = "any") {
   if (length(grep("::", x)) > 0) {

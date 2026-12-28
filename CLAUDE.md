@@ -252,7 +252,9 @@ After local changes, test with `pkgdown::build_site()` before pushing.
 ### Running the example workflow
 
 The README gives a quick example. These articles give more detail.
-- `vignettes/articles/plnr.Rmd` - Introduction
+- `vignettes/articles/plnr.Rmd` - Concepts without code
+- `vignettes/articles/tutorials.Rmd` - First plan and debugging
+- `vignettes/articles/inputs.Rmd` - Data reuse and keys
 - `vignettes/articles/adding_analyses.Rmd` - Combinations of arguments
 - `vignettes/articles/parallel.Rmd` - Parallel runs
 

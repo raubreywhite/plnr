@@ -15,7 +15,7 @@
 #' }
 #' f()
 #' @family plan helpers
-#' @seealso [Introduction to plnr](https://www.rwhite.no/plnr/articles/plnr.html), whose "Debugging" section shows the pattern.
+#' @seealso [Debugging a clinic plan](https://www.rwhite.no/plnr/articles/tutorials.html#debugging).
 #' @export
 is_run_directly <- function() {
   return(sys.nframe() == 1)

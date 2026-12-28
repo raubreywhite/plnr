@@ -1,19 +1,37 @@
 ---
 title: "Case study: weekly surveillance over many registries"
 author: "[Richard Aubrey White](https://www.rwhite.no)"
+description: "Lesson 9. Decide who fixes a changed registry or a changed method."
 learn: "Identify which team needs to act when a registry changes its file format or a surveillance method changes."
 teaches: []
 ---
 
 **What you’ll learn** `r rmarkdown::metadata$learn`
 
+A hospital renames its admissions column on the morning the weekly report is due. Should the analyst change every calculation that uses admissions?
+
 The Norwegian Institute of Public Health (NIPH/FHI) combines registry data for its [weekly respiratory surveillance reports](https://www.fhi.no/publ/statusrapporter/luftveisinfeksjoner/). The production pipeline uses a separate function to read each registry. In this example, each registry team maintains its reader in a separate package.
 
-[Run the surveillance pipeline](case-study-pipeline.html) on synthetic consultations, admissions and laboratory tests. The plan estimates recent growth for each series and combines the estimates in one figure.
+Follow hospital admissions through the diagram. Which part has to recognise the new name?
 
 ## Who maintains each layer?
 
 <figure style="margin: 1.5em 0;">
+<style>
+.registry-steps { display:none }
+@media (max-width: 767px) {
+  figure .registry-steps + svg { display:none !important }
+  .registry-steps { display:block; list-style:none; padding:0; text-align:center }
+  .registry-steps li + li::before { content:"↓"; display:block; color:#8a1c1c }
+}
+</style>
+<ol class="registry-steps">
+<li>Hospital admissions</li>
+<li>Registry team reads the file</li>
+<li>Common format for all registries</li>
+<li>Surveillance team runs the plan with shared methods</li>
+<li>Tables, figures and weekly report</li>
+</ol>
 <svg viewBox="0 0 680 320" role="img" aria-labelledby="flow-title" style="width: 100%; max-width: 680px; height: auto; display: block; margin: 0 auto; font-family: inherit;">
 <title id="flow-title">Each registry has a registry package. Every registry package returns a table that follows one data contract. The pipeline reads these tables and runs the methods packages on every indicator. It makes the tables, the figures and the weekly report.</title>
 <defs><marker id="fa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
@@ -55,6 +73,10 @@ The Norwegian Institute of Public Health (NIPH/FHI) combines registry data for i
 <figcaption>Each registry team supplies a table that follows the same data contract.</figcaption>
 </figure>
 
+The hospital team updates its reader. If the reader still supplies the agreed columns, the calculations can stay as they are.
+
+What if the report needs a different trend method for every registry? The methods team can change the shared calculation once.
+
 - Registry teams convert their data to a [common format](case-study-contract.html). When a file format changes, the registry team updates its reader.
 - The methods team maintains [csalert](https://niphr.github.io/csalert/). A change to a method applies to the series that use it.
 - The surveillance team maintains the plnr plan. It derives the analyses from the series in the current extract.
@@ -64,3 +86,5 @@ The Norwegian Institute of Public Health (NIPH/FHI) combines registry data for i
 The production system also uses outbreak notifications, sentinel testing, laboratory-confirmed cases and deaths. Its inputs include delimited text files, Excel workbooks and R data files.
 
 Separate plans check data quality, estimate trends, produce tables and save figures. A Quarto document renders the weekly report from the saved tables.
+
+Start with the [registry contract](case-study-contract.html). If you already know the format, [run the pipeline](case-study-pipeline.html) on the synthetic registries.

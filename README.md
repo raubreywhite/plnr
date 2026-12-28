@@ -56,9 +56,10 @@ unlist(results)
 
 Open the [article index](https://www.rwhite.no/plnr/articles/index.html) and choose **Find an article by function**.
 
-- [Introduction](https://www.rwhite.no/plnr/articles/plnr.html): build a plan and combine its results.
-- [Adding analyses](https://www.rwhite.no/plnr/articles/adding_analyses.html): combinations of arguments and a report.
-- [Article index](https://www.rwhite.no/plnr/articles/index.html), including parallel runs with forked processes or socket workers.
+- [Introduction](https://www.rwhite.no/plnr/articles/plnr.html) explains when to use a plan and how it works.
+- [Your first plan in R](https://www.rwhite.no/plnr/articles/tutorials.html) counts clinic visits and checks a wrong total.
+- [Adding analyses](https://www.rwhite.no/plnr/articles/adding_analyses.html) combines calculations and selects the requested results.
+- The [article index](https://www.rwhite.no/plnr/articles/index.html) includes guides to sharing data and running analyses in parallel.
 - [Surveillance pipeline](https://www.rwhite.no/plnr/articles/case-study-pipeline.html) with synthetic registry data.
 - [Reference](https://www.rwhite.no/plnr/reference/index.html) lists every function.
 
@@ -68,10 +69,14 @@ Publish all teaching material on pkgdown. Keep articles and their files in `vign
 
 Give each teaching article a short learning goal in `learn`. List the functions it teaches in `teaches`. Use `Plan$method` for a method and `[]` for an article that explains a concept without teaching a function.
 
+Use `sections` on longer pages to link the index to the relevant headings. Map each heading ID to the functions it teaches. List each main function once.
+
 Group related calls under the main function in `variants`. Explain the difference and check the result of each call in the same article.
 
 ```yaml
 teaches: [Plan$add_analysis]
+sections:
+  when-you-already-know-the-function: [Plan$add_analysis]
 variants:
   Plan$add_analysis: [Plan$add_analysis_from_list, Plan$add_analysis_from_df]
 ```

@@ -1,0 +1,130 @@
+---
+title: "Which analyses can share data?"
+description: "Lesson 7. Reproduce a report and choose when to load a new sample."
+learn: "Decide when to keep a copy of the data and when to load a new sample."
+teaches: [Plan$get_data, Plan$run_all_with_data]
+variants:
+  Plan$run_all_with_data: [Plan$run_one_with_data]
+sections:
+  keep-the-data-you-checked: [Plan$get_data, Plan$run_all_with_data]
+---
+
+**What you’ll learn** `r rmarkdown::metadata$learn`
+
+**Functions** `r paste(sprintf("\x60%s()\x60", rmarkdown::metadata$teaches), collapse = ", ")`
+
+**Related variants** `r paste(sprintf("\x60%s()\x60", unlist(rmarkdown::metadata$variants)), collapse = ", ")`
+
+You checked the [clinic report](tutorials.html) yesterday. This morning the clinic corrected the first count from 8 to 9. Which data will reproduce yesterday’s report?
+
+## Keep the data you checked
+
+Keep the extract you inspected. You can rerun the calculation on that extract even after the file changes. Run the setup to create the original plan `p` and its `results`.
+
+<details>
+<summary>Set up the clinic plan in a fresh R session</summary>
+
+```{r, include=FALSE}
+clinic <- readLines("tutorial-01-first-plan.R")
+setup <- clinic[seq_len(grep("^# ---- exercise ", clinic) - 1L)]
+```
+
+```{r, code=setup, message=FALSE}
+```
+
+</details>
+
+Use `direct` for an existing dataset. For a file or database, give `add_data()` a function with `fn` or `fn_name`. A function without required arguments runs once per call to `run_all()`. Each call to `get_data()` or `run_one()` loads the data afresh.
+
+If you inspect the data first, pass that same list to `run_all_with_data()`. This keeps the inputs fixed even if the source changes.
+
+```{r}
+snapshot <- p$get_data()
+unique(snapshot$visits$age)
+identical(results, p$run_all_with_data(snapshot))
+```
+
+Apply the correction to a copy. Which result changes?
+
+```{r}
+updated <- snapshot
+updated$visits$visits_n[1] <- 9
+revised <- p$run_all_with_data(updated)
+data.frame(group = c("Children", "Adults"),
+           saved = unlist(results), corrected = unlist(revised))
+```
+
+The children’s total rises from 20 to 21. The adult total stays at 33. Rerun just the children’s analysis on the saved extract.
+
+```{r}
+checked <- p$run_one_with_data("children", snapshot)
+stopifnot(checked == 20, identical(results, p$run_all_with_data(snapshot)),
+          identical(unname(unlist(results)), c(20, 33)),
+          identical(unname(unlist(revised)), c(21, 33)))
+checked
+```
+
+## When the sample must change
+
+What if you pass the same saved sample to every replicate of a simulation? Each replicate would reuse the same participants. You need a fresh sample for each replicate, but you want both outcomes measured on the same people.
+
+Compare a scenario with no effect (`null`) against one with an effect (`real`). Combine each scenario with three replicates, as in [the combinations example](adding_analyses.html#every-combination).
+
+| Scenario | Replicate 1 | Replicate 2 | Replicate 3 |
+|---|---|---|---|
+| Null | Sample N1 | Sample N2 | Sample N3 |
+| Real | Sample R1 | Sample R2 | Sample R3 |
+
+<figure>
+<div style="display:flex;align-items:center;justify-content:center;gap:1em;flex-wrap:wrap">
+<div>Null, replicate 1<br>Sample N1</div>
+<div style="border-left:1px solid currentColor;padding-left:1em">↗ Outcome a<br>↘ Outcome b</div>
+</div>
+<figcaption>Both outcomes use the observations from sample N1.</figcaption>
+</figure>
+
+The scenario and replicate together identify the sample. This pair is the data **key**. The outcome changes only the analysis. How often should the plan load data for all the combinations?
+
+The required arguments of the data function, except `...`, are its key fields. Each argset MUST supply them. The plan compares their types and values exactly, so `1` and `1L` give different keys.
+
+```{r}
+n_calls <- 0L
+simulate_data <- function(scenario, sim) {
+  n_calls <<- n_calls + 1L
+  set.seed(sim)
+  effect <- if (scenario == "null") 0 else 0.5
+  x <- rnorm(100)
+  return(data.frame(x = x, a = effect * x + rnorm(100), b = rnorm(100)))
+}
+
+sim_plan <- Plan$new()
+sim_plan$add_data("participants", fn = simulate_data)
+sim_plan$add_argset_from_list(expand_list(
+  scenario = c("null", "real"),
+  sim = 1:3,
+  outcome = c("a", "b")
+))
+sim_plan$apply_action_fn_to_all_argsets(fn = function(data, argset) {
+  d <- data$participants
+  return(coef(lm(d[[argset$outcome]] ~ d$x))[[2]])
+})
+estimates <- sim_plan$run_all()
+stopifnot(length(estimates) == 12L, n_calls == 6L)
+c(analyses = length(estimates), datasets = n_calls)
+```
+
+Six loads supply twelve analyses. Both outcomes share the dataset for each scenario and replicate. The same replicate uses the same random inputs across scenarios. The plan drops each cached dataset after its last use. The next run starts with an empty cache.
+
+For keyed data, give `get_data()` an analysis name or position. Use `run_all()` to load the appropriate dataset for each key. `run_all_with_data()` passes the same list to every analysis.
+
+```{r}
+head(sim_plan$get_data(1)$participants)
+```
+
+This last inspection loads one dataset again. The counter now reads seven.
+
+```{r}
+stopifnot(n_calls == 7L)
+```
+
+Continue to the [weekly surveillance case study](case-study.html). To see how shared inputs affect workers, try the optional [parallel guide](parallel.html).

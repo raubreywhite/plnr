@@ -26,6 +26,7 @@ articles:
   - articles/plnr
   - articles/tutorials
   - articles/adding_analyses
+  - articles/inputs
   - articles/parallel
 - title: "Case study: many registries"
   navbar: ~

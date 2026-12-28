@@ -46,8 +46,8 @@ f <- function() {
 f()
 }
 \seealso{
-\href{https://www.rwhite.no/plnr/articles/plnr.html}{Introduction to plnr}, whose "Function names" section shows how a
-\link{Plan} uses \code{fn_name}.
+\href{https://www.rwhite.no/plnr/articles/adding_analyses.html#function-names}{Function names}
+shows how a \link{Plan} uses \code{fn_name}.
 
 Other plan helpers:
 \code{\link{Plan}},

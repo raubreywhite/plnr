@@ -11,6 +11,10 @@ article_metadata <- function(root) {
     if (length(meta$variants) && (is.null(names(meta$variants)) || !all(names(meta$variants) %in% meta$teaches))) {
       stop(path, " must group each variant under a function taught in the same article")
     }
+    topics <- unlist(meta$sections, use.names = FALSE)
+    if (length(topics) && (anyDuplicated(topics) || !setequal(topics, meta$teaches))) {
+      stop(path, " needs one section per function in teaches")
+    }
     meta
   })
 }
@@ -21,10 +25,15 @@ article_links <- function(articles) {
     meta <- articles[[id]]
     if (!length(meta$teaches)) return(NULL)
     variants <- vapply(meta$teaches, function(fn) format_calls(meta$variants[[fn]]), character(1))
+    target <- rep(paste0(id, ".html"), length(meta$teaches))
+    for (section in names(meta$sections)) {
+      at <- meta$teaches %in% meta$sections[[section]]
+      target[at] <- paste0(target[at], "#", section)
+    }
     data.frame(
       Function = sprintf("`%s()`", meta$teaches),
       Variants = unname(variants),
-      Article = sprintf("[%s](%s.html)", meta$title, id)
+      Article = sprintf("[%s](%s)", meta$title, target)
     )
   })
   links <- do.call(rbind, groups)

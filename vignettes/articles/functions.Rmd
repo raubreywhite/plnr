@@ -6,7 +6,18 @@ Look up a method by the name after `$`. For example, look for `Plan$run_one()` i
 
 Variants use the same approach. The linked article explains what changes and checks each result.
 
-For a first plan, start with [the clinic tutorial](tutorials.html). For an older script, see [deprecated calls](deprecated.html).
+Start with [why a plan helps](plnr.html), then [build your first plan in R](tutorials.html). For an older script, see [deprecated calls](deprecated.html).
+
+<style>
+@media (max-width: 767px) {
+  main table.table thead { position:absolute; clip-path:inset(50%); width:1px; height:1px; overflow:hidden }
+  main table.table :is(tbody,tr,td) { display:block; width:100% }
+  main table.table tr { padding:.65rem 0; border-bottom:1px solid #cfc4b5 }
+  main table.table td { padding:.15rem 0; border:none; hyphens:none }
+  main table.table td:empty { display:none }
+  main table.table td:nth-child(2):not(:empty)::before { content:"Variants "; color:#8a1c1c }
+}
+</style>
 
 ```{r, echo=FALSE, results='asis'}
 source("../../pkgdown/articles.R", local = TRUE)

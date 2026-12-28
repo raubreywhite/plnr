@@ -1,18 +1,29 @@
 ---
-title: "Tutorials"
+title: "Your first plan in R"
+description: "Lessons 3 and 4. Build a clinic plan and diagnose a wrong total."
 learn: "Build a plan that counts clinic visits by age group. Correct one count and check which total changes."
-teaches: [Plan$new, Plan$add_data, Plan$add_argset, Plan$apply_action_fn_to_all_argsets, Plan$run_one, Plan$run_all, Plan$get_argsets_as_dt, Plan$run_all_with_data]
+teaches: [Plan$new, Plan$add_data, Plan$add_argset, Plan$apply_action_fn_to_all_argsets, Plan$run_one, Plan$run_all, Plan$get_argsets_as_dt, Plan$run_all_with_data, Plan$get_data, Plan$get_argset, Plan$get_analysis, is_run_directly]
+sections:
+  set-up-the-plan: [Plan$new, Plan$add_data, Plan$add_argset, Plan$get_argsets_as_dt]
+  check-the-calculation: [Plan$apply_action_fn_to_all_argsets, Plan$run_one, Plan$run_all]
+  your-turn: [Plan$run_all_with_data]
+  debugging: [Plan$get_argset, Plan$get_analysis, Plan$get_data, is_run_directly]
 ---
 
 **What you’ll learn** `r rmarkdown::metadata$learn`
 
 **Functions** `r paste(sprintf("\x60%s()\x60", rmarkdown::metadata$teaches), collapse = ", ")`
 
-## Lesson 1. Your first plan in R
+## Count visits by age
 
-How many visits did children and adults make to a clinic? The fictional data cover two days. A patient can visit more than once.
+How many visits did children and adults make to the clinic in the [introduction](plnr.html)? The fictional data cover two days. A patient can visit more than once.
 
-The plan uses the same function for both age groups. Check each total by adding the counts for the two days.
+The plan uses the same function for both age groups. Add the counts before running the code. Which totals should you expect?
+
+| Age group | Monday | Tuesday | Total |
+|---|---:|---:|---:|
+| Children | 8 | 12 | 20 |
+| Adults | 15 | 18 | 33 |
 
 [Download the R script](https://raw.githubusercontent.com/raubreywhite/plnr/main/vignettes/articles/tutorial-01-first-plan.R) or [view it on GitHub](https://github.com/raubreywhite/plnr/blob/main/vignettes/articles/tutorial-01-first-plan.R).
 
@@ -28,7 +39,7 @@ if (nzchar(video)) {
 
 ### Set up the plan
 
-Install plnr if needed. Run the script in order and stop at **Your turn**. Each argument set selects one age group.
+Install plnr if needed. Run the script in order up to **Your turn**. The table holds recorded visits. Each argument set selects one age group. The plan connects both groups to one calculation.
 
 ```{r, include=FALSE}
 script <- readLines("tutorial-01-first-plan.R")
@@ -58,8 +69,61 @@ The clinic corrects the first count from 8 to 9. Which total changes? Try the co
 ```{r, code=script[exercise:length(script)]}
 ```
 
-The children made 21 visits. The adult total stays at 33. Run `p$run_all()` again to check the original counts.
+The children made 21 visits. The adult total stays at 33. Did the correction change the original plan?
+
+```{r}
+original <- p$run_all()
+stopifnot(identical(original, results),
+          identical(unname(unlist(original)), c(20, 33)),
+          identical(unname(unlist(revised)), c(21, 33)))
+unlist(original)
+```
+
+The original still gives 20 and 33. Only the copy changed.
 
 </details>
 
-See the [introduction](plnr.html), the [Plan reference](../reference/Plan.html) and [how to add analyses](adding_analyses.html).
+## Debugging
+
+A colleague gets zero visits for children. The table contains 8 and 12. Before you change the calculation, check which records it selected.
+
+Run the [clinic setup and calculation](#set-up-the-plan) first. Try your colleague’s label with the original table.
+
+```{r}
+wrong <- list(age = "Under 18")
+count_visits(p$get_data(), wrong)
+```
+
+R sums an empty selection to zero. Compare the label with the argset stored for children and the values in the table.
+
+```{r}
+p$get_argset("children")
+p$get_analysis("children")$argset
+p$get_data()$visits
+```
+
+The table uses `0-17`. The plan supplies that exact label. Check the selection both inside a function and at the console.
+
+When you run the body at the console, `is_run_directly()` returns true. The next lines load the example inputs. A function call uses the inputs you supply.
+
+```{r}
+inspect_visits <- function(data, argset) {
+  if (plnr::is_run_directly()) {
+    data <- p$get_data()
+    argset <- p$get_argset("children")
+  }
+  d <- data$visits
+  d[d$age == argset$age, ]
+}
+inspect_visits(p$get_data(), p$get_argset("children"))
+```
+
+Run the lines inside the outer braces at the console, starting with `if`. Both routes select 8 and 12 visits. Inside a knitr chunk the condition is false, so call the function there.
+
+```{r}
+selected <- inspect_visits(p$get_data(), p$get_argset("children"))
+stopifnot(count_visits(p$get_data(), wrong) == 0,
+          identical(selected$visits_n, c(8, 12)), p$run_one("children") == 20)
+```
+
+What if the clinic asks for an overall total too? [Add another calculation](adding_analyses.html) or look up a method in the [Plan reference](../reference/Plan.html).

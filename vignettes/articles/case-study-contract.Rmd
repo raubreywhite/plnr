@@ -1,6 +1,7 @@
 ---
 title: "Case study, part 1: a contract for each registry"
 author: "[Richard Aubrey White](https://www.rwhite.no)"
+description: "Lesson 10. Check the reporting dates and catch duplicate records."
 learn: "Convert registry data to a common format and detect invalid reporting dates and duplicate counts."
 teaches: []
 ---
@@ -17,13 +18,27 @@ read_code <- knitr::read_chunk
 read_code(registries)
 ```
 
+A hospital reports admissions for the same week in two batches. Would you count both? Check when each batch arrived.
+
+| Week of admission | Reported | Decision for the same series |
+|---|---|---|
+| 2024-03 | 15 January | Keep the first batch. |
+| 2024-03 | 22 January | Add the later arrivals. |
+| 2024-03 | 22 January again | Check for a duplicate before adding anything. |
+
+The reader combines each day’s arrivals into one count for the series and week. Two records with the same reporting date would violate that rule.
+
 The [pipeline](case-study-pipeline.html) reads consultations, admissions and tests in one format. A series is one combination of indicator, location, age and sex.
 
 ## Synthetic inputs
 
 General practice supplies weekly totals by district. Hospitals report individual admissions. The laboratory reports influenza and RSV results for individual tests at national level. Admissions and tests can reach the registry late.
 
-Download [case-study-registries.R](https://github.com/raubreywhite/plnr/blob/main/vignettes/articles/case-study-registries.R) for the complete example. Run it with data.table and cstime installed.
+Save [case-study-registries.R](https://raw.githubusercontent.com/raubreywhite/plnr/main/vignettes/articles/case-study-registries.R) in your working directory. The script uses data.table and cstime. Run this command first to create the example tables, readers and validator.
+
+```{r, eval=FALSE}
+source("case-study-registries.R")
+```
 
 <details>
 <summary>Generate the synthetic registries</summary>
@@ -103,13 +118,32 @@ rbindlist(lapply(list(gp = d_gp, hosp = d_hosp, lab = d_lab), function(d) {
 }), idcol = "registry")
 ```
 
-Here a hospital sends a factor for location and reports an admission before its reference week.
+## What fails the checks?
 
-```{r, error = TRUE}
+Repeat one hospital record with the same reporting date. Which rule catches it?
+
+```{r}
+duplicate <- rbind(d_hosp, d_hosp[1])
+problem <- tryCatch(check_contract(duplicate, "hosp"), error = identity)
+stopifnot(inherits(problem, "error"))
+stopifnot(grepl("rule 5:", conditionMessage(problem), fixed = TRUE))
+conditionMessage(problem)
+```
+
+Rule 5 detects the repeated key. Check the source before discarding either record.
+
+Now the hospital sends a factor for location and reports an admission before its reference week.
+
+```{r}
 broken <- get_data_hosp()
 broken[, location_code := factor(location_code)]
 broken[1, reporting_date := reporting_date - 30L]
-check_contract(broken, "hosp")
+problem <- tryCatch(check_contract(broken, "hosp"), error = identity)
+stopifnot(inherits(problem, "error"))
+problem_text <- conditionMessage(problem)
+stopifnot(grepl("rule 2:", problem_text, fixed = TRUE),
+          grepl("rule 6:", problem_text, fixed = TRUE))
+problem_text
 ```
 
-Use the same validator in the registry package tests. The [pipeline](case-study-pipeline.html) uses the checked tables to choose between counts and rates.
+Rule 2 catches the column type. Rule 6 catches the early date. Fix both in the reader.\n\nUse the same validator in the registry package tests. The [pipeline](case-study-pipeline.html) uses the checked tables to choose between counts and rates.

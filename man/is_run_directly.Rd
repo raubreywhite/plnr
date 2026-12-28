@@ -26,7 +26,7 @@ f <- function() {
 f()
 }
 \seealso{
-\href{https://www.rwhite.no/plnr/articles/plnr.html}{Introduction to plnr}, whose "Debugging" section shows the pattern.
+\href{https://www.rwhite.no/plnr/articles/tutorials.html#debugging}{Debugging a clinic plan}.
 
 Other plan helpers:
 \code{\link{Plan}},

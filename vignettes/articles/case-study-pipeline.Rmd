@@ -1,8 +1,13 @@
 ---
 title: "Case study, part 2: one pipeline over every registry"
 author: "[Richard Aubrey White](https://www.rwhite.no)"
+description: "Lesson 11. Estimate and interpret trends across the available series."
 learn: "Build one analysis per available series and estimate growth using the same extract that defined the series."
 teaches: [Plan$add_data, Plan$get_data, Plan$add_argset_from_df, Plan$run_all_with_data]
+sections:
+  load-each-registry-once: [Plan$add_data]
+  derive-the-analyses-from-the-extract: [Plan$get_data, Plan$add_argset_from_df]
+  one-action-function: [Plan$run_all_with_data]
 ---
 
 **What you’ll learn** `r rmarkdown::metadata$learn`
@@ -22,11 +27,32 @@ read_code(registries)
 ```{r, ref.label = c("raw", "get_data", "gp", "other_registries", "check_contract"), include = FALSE}
 ```
 
-Which indicators are increasing this week? One plan estimates growth in consultations, admissions and positive tests. The plan uses the latest available week for each series.
+Which indicators are increasing in the synthetic report? One plan estimates growth in consultations, admissions and positive tests. The plan uses the latest available week for each series.
 
-Run [case-study-registries.R](https://github.com/raubreywhite/plnr/blob/main/vignettes/articles/case-study-registries.R) first to reproduce the synthetic data and the [contract checks](case-study-contract.html). The script uses data.table and cstime. The analysis also uses plnr, csalert and ggplot2.
+The analysis uses plnr, csalert and ggplot2. Review the [contract checks](case-study-contract.html) before fitting the trends.\n\nSave [case-study-registries.R](https://raw.githubusercontent.com/raubreywhite/plnr/main/vignettes/articles/case-study-registries.R) in your working directory. The script uses data.table and cstime. Run this command first to create the example tables, readers and validator.
+
+```{r, eval=FALSE}
+source("case-study-registries.R")
+```
+
+The laboratory reports national totals only. Asking for every indicator in every district would create empty groups. Count the series in the extract instead. How many analyses should the plan run?
 
 <figure style="margin: 1.5em 0;">
+<style>
+.registry-steps { display:none }
+@media (max-width: 767px) {
+  figure .registry-steps + svg { display:none !important }
+  .registry-steps { display:block; list-style:none; padding:0; text-align:center }
+  .registry-steps li + li::before { content:"↓"; display:block; color:#8a1c1c }
+}
+</style>
+<ol class="registry-steps">
+<li>GP, hospital and laboratory extracts</li>
+<li>Check the three tables</li>
+<li>List 4 GP, 4 hospital and 2 laboratory series</li>
+<li>Run the same function for each series</li>
+<li>Combine 10 results in one figure</li>
+</ol>
 <svg viewBox="0 0 680 250" role="img" aria-labelledby="fan-title" style="width: 100%; max-width: 680px; height: auto; display: block; margin: 0 auto; font-family: inherit;">
 <title id="fan-title">One plnr plan has one data source for each of three registries. It makes ten analyses, one for each pair of an indicator and a location. Each analysis runs the same action function, and the results form one table and one figure.</title>
 <defs><marker id="pa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
@@ -92,6 +118,12 @@ argsets[, .N, keyby = .(source, has_denominator, arrives_late)]
 
 `p$get_data()` also returns an element `hash`, which the code above skips. A new indicator or location in a registry needs no change to the code.
 
+Four consultation series, four admission series and two national laboratory series give ten analyses. If the hospital adds a location, the next extract will give eleven. Keep the extract that defined the list. Reading the files again might give different data.
+
+```{r, include=FALSE}
+stopifnot(nrow(argsets) == 10L)
+```
+
 ## One action function
 
 [csalert](https://niphr.github.io/csalert/articles/pipeline.html) estimates final counts from reporting delays. Complete series pass directly to the trend model. For each simulated draw, the model fits a trend over the last six weeks.
@@ -138,10 +170,34 @@ res
 
 Check the week for each estimate before comparing trends. Registries may report different weeks.
 
-```{r, fig.width = 7, fig.height = 4.5}
+The table shows the national estimates for the synthetic report, with age and sex both set to total. The model estimates relative weekly growth over six weeks. The interval runs from the 5th to the 95th percentile.
+
+```{r, echo=FALSE, results='asis'}
+national <- res[location_code == "national" & age == "total" & sex == "total"]
+labels <- c(gp_ili = "Share of consultations for influenza-like illness",
+            hosp_sari = "Severe respiratory admissions (count)",
+            lab_influenza = "Influenza test positivity",
+            lab_rsv = "RSV test positivity")
+stopifnot(setequal(national$indicator_tag, names(labels)),
+          all(national$isoyearweek == "2024-03"),
+          setequal(national[growth_pct_p05 > 0, indicator_tag], c("gp_ili", "lab_influenza")),
+          all(national$growth_pct_p95 > 0))
+knitr::kable(national[, .(
+  Measure = labels[indicator_tag],
+  Week = isoyearweek,
+  `Median growth` = sprintf("%.1f%%", growth_pct),
+  `90% interval` = sprintf("%.1f%% to %.1f%%", growth_pct_p05, growth_pct_p95)
+)], format = "pipe")
+```
+
+In ISO week 2024-03, the consultation share and influenza positivity both have intervals above zero. The admissions estimate is positive and the RSV estimate is negative. Both intervals include zero, so either series could have moved in the other direction.
+
+Doubling both positive tests and total tests would leave positivity unchanged. For admissions the report uses counts. Late reports can change the most recent estimates.
+
+```{r, fig.width = 7, fig.height = 4.5, fig.alt="Weekly growth with 90% intervals for ten synthetic series. National consultation share and influenza positivity have intervals above zero. National admissions and RSV intervals cross zero."}
 library(ggplot2)
 pd <- copy(res)
-pd[, label := paste(indicator_tag, location_code, sep = " / ")]
+pd[, label := paste(indicator_tag, ifelse(source == "hosp", "count", "share"), location_code, sep = " / ")]
 pd[age != "total" | sex != "total", label := paste(label, age, sex, sep = " / ")]
 pd[, analysis := paste(label, isoyearweek, sep = "  ")]
 q <- ggplot(pd, aes(y = analysis, x = growth_pct, xmin = growth_pct_p05, xmax = growth_pct_p95, colour = p_increasing))
