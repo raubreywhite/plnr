@@ -4,6 +4,10 @@
 
 ### Documentation
 
+- Made the introduction conceptual. Moved the R examples to the clinic
+  and combinations articles and a new article on data reuse.
+- Linked the function index to article sections. Added an interactive
+  parallel example and checks for the surveillance examples.
 - Moved the introduction to pkgdown. The package kept its reference help
   and examples.
 - Added learning goals, a function index and a migration guide. CI

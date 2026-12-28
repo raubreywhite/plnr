@@ -6,16 +6,30 @@ estimate growth using the same extract that defined the series.
 **Functions** `Plan$add_data()`, `Plan$get_data()`,
 `Plan$add_argset_from_df()`, `Plan$run_all_with_data()`
 
-Which indicators are increasing this week? One plan estimates growth in
-consultations, admissions and positive tests. The plan uses the latest
-available week for each series.
+Which indicators are increasing in the synthetic report? One plan
+estimates growth in consultations, admissions and positive tests. The
+plan uses the latest available week for each series.
 
-Run
-[case-study-registries.R](https://github.com/raubreywhite/plnr/blob/main/vignettes/articles/case-study-registries.R)
-first to reproduce the synthetic data and the [contract
-checks](https://www.rwhite.no/plnr/articles/case-study-contract.md). The
-script uses data.table and cstime. The analysis also uses plnr, csalert
-and ggplot2.
+The analysis uses plnr, csalert and ggplot2. Review the [contract
+checks](https://www.rwhite.no/plnr/articles/case-study-contract.md)
+before fitting the
+trends.(<https://raw.githubusercontent.com/raubreywhite/plnr/main/vignettes/articles/case-study-registries.R>)
+in your working directory. The script uses data.table and cstime. Run
+this command first to create the example tables, readers and validator.
+
+``` r
+source("case-study-registries.R")
+```
+
+The laboratory reports national totals only. Asking for every indicator
+in every district would create empty groups. Count the series in the
+extract instead. How many analyses should the plan run?
+
+1.  GP, hospital and laboratory extracts
+2.  Check the three tables
+3.  List 4 GP, 4 hospital and 2 laboratory series
+4.  Run the same function for each series
+5.  Combine 10 results in one figure
 
 ![](data:image/svg+xml;base64,PHN2ZyB2aWV3Ym94PSIwIDAgNjgwIDI1MCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsbGVkYnk9ImZhbi10aXRsZSIgc3R5bGU9IndpZHRoOiAxMDAlOyBtYXgtd2lkdGg6IDY4MHB4OyBoZWlnaHQ6IGF1dG87IGRpc3BsYXk6IGJsb2NrOyBtYXJnaW46IDAgYXV0bzsgZm9udC1mYW1pbHk6IGluaGVyaXQ7Ij48dGl0bGUgaWQ9ImZhbi10aXRsZSI+Ck9uZSBwbG5yIHBsYW4gaGFzIG9uZSBkYXRhIHNvdXJjZSBmb3IgZWFjaCBvZiB0aHJlZSByZWdpc3RyaWVzLiBJdCBtYWtlcwp0ZW4gYW5hbHlzZXMsIG9uZSBmb3IgZWFjaCBwYWlyIG9mIGFuIGluZGljYXRvciBhbmQgYSBsb2NhdGlvbi4gRWFjaAphbmFseXNpcyBydW5zIHRoZSBzYW1lIGFjdGlvbiBmdW5jdGlvbiwgYW5kIHRoZSByZXN1bHRzIGZvcm0gb25lIHRhYmxlCmFuZCBvbmUgZmlndXJlLgo8L3RpdGxlPgo8ZGVmcz48bWFya2VyIGlkPSJwYSIgdmlld2JveD0iMCAwIDEwIDEwIiByZWZ4PSI5IiByZWZ5PSI1IiBtYXJrZXJ3aWR0aD0iNiIgbWFya2VyaGVpZ2h0PSI2IiBvcmllbnQ9ImF1dG8tc3RhcnQtcmV2ZXJzZSI+PHBhdGggZD0iTTAsMCBMMTAsNSBMMCwxMCB6IiBmaWxsPSJjdXJyZW50Q29sb3IiIC8+PC9tYXJrZXI+PC9kZWZzPjxnIHN0cm9rZT0iY3VycmVudENvbG9yIiBzdHJva2Utd2lkdGg9IjEiPjxnIGZpbGw9IiMyMTY2YWMiIGZpbGwtb3BhY2l0eT0iMC4yIj48cmVjdCB4PSIxMCIgeT0iMzAiIHdpZHRoPSIxMTAiIGhlaWdodD0iNDQiIHJ4PSI1IiAvPjxyZWN0IHg9IjEwIiB5PSIxMDAiIHdpZHRoPSIxMTAiIGhlaWdodD0iNDQiIHJ4PSI1IiAvPjxyZWN0IHg9IjEwIiB5PSIxNzAiIHdpZHRoPSIxMTAiIGhlaWdodD0iNDQiIHJ4PSI1IiAvPjwvZz48ZyBmaWxsPSIjNGQ5MjIxIiBmaWxsLW9wYWNpdHk9IjAuMiI+PHJlY3QgeD0iMTY1IiB5PSIyMCIgd2lkdGg9IjE2MCIgaGVpZ2h0PSI3MiIgcng9IjUiIC8+PHJlY3QgeD0iMTY1IiB5PSIxMzAiIHdpZHRoPSIxNjAiIGhlaWdodD0iOTQiIHJ4PSI1IiAvPjwvZz48ZyBmaWxsPSIjZTA4MjE0IiBmaWxsLW9wYWNpdHk9IjAuMiI+PHJlY3QgeD0iMzc1IiB5PSIyMCIgd2lkdGg9IjEzNSIgaGVpZ2h0PSI0MCIgcng9IjUiIC8+PHJlY3QgeD0iMzc1IiB5PSI3MiIgd2lkdGg9IjEzNSIgaGVpZ2h0PSI0MCIgcng9IjUiIC8+PHJlY3QgeD0iMzc1IiB5PSIxMjQiIHdpZHRoPSIxMzUiIGhlaWdodD0iNDAiIHJ4PSI1IiAvPjxyZWN0IHg9IjM3NSIgeT0iMTc2IiB3aWR0aD0iMTM1IiBoZWlnaHQ9IjQwIiByeD0iNSIgLz48L2c+PGcgZmlsbD0iIzk5OTk5OSIgZmlsbC1vcGFjaXR5PSIwLjEyIj48cmVjdCB4PSI1NjAiIHk9IjYwIiB3aWR0aD0iMTEwIiBoZWlnaHQ9IjU2IiByeD0iNSIgLz48cmVjdCB4PSI1NjAiIHk9IjE0MCIgd2lkdGg9IjExMCIgaGVpZ2h0PSI1NiIgcng9IjUiIC8+PC9nPjwvZz48ZyBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLXdpZHRoPSIxLjQiIGZpbGw9Im5vbmUiIG1hcmtlci1lbmQ9InVybCgjcGEpIj48bGluZSB4MT0iMTIwIiB5MT0iNTIiIHgyPSIxNjMiIHkyPSI1MiI+PC9saW5lPjxsaW5lIHgxPSIxMjAiIHkxPSIxMjIiIHgyPSIxNjMiIHkyPSI2MiI+PC9saW5lPjxsaW5lIHgxPSIxMjAiIHkxPSIxOTIiIHgyPSIxNjMiIHkyPSI3MiI+PC9saW5lPjxsaW5lIHgxPSIyNDUiIHkxPSI5MiIgeDI9IjI0NSIgeTI9IjEyOCI+PC9saW5lPjxsaW5lIHgxPSIzMjUiIHkxPSIxNjAiIHgyPSIzNzMiIHkyPSI0MCI+PC9saW5lPjxsaW5lIHgxPSIzMjUiIHkxPSIxNzAiIHgyPSIzNzMiIHkyPSI5MiI+PC9saW5lPjxsaW5lIHgxPSIzMjUiIHkxPSIxODAiIHgyPSIzNzMiIHkyPSIxNDQiPjwvbGluZT48bGluZSB4MT0iMzI1IiB5MT0iMTkwIiB4Mj0iMzczIiB5Mj0iMTk2Ij48L2xpbmU+PGxpbmUgeDE9IjUxMCIgeTE9IjQwIiB4Mj0iNTU4IiB5Mj0iODAiPjwvbGluZT48bGluZSB4MT0iNTEwIiB5MT0iOTIiIHgyPSI1NTgiIHkyPSI4OCI+PC9saW5lPjxsaW5lIHgxPSI1MTAiIHkxPSIxNDQiIHgyPSI1NTgiIHkyPSI5NiI+PC9saW5lPjxsaW5lIHgxPSI1MTAiIHkxPSIxOTYiIHgyPSI1NTgiIHkyPSIxMDQiPjwvbGluZT48bGluZSB4MT0iNjE1IiB5MT0iMTE2IiB4Mj0iNjE1IiB5Mj0iMTM4Ij48L2xpbmU+PC9nPjxnIGZpbGw9ImN1cnJlbnRDb2xvciIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zaXplPSIxMiI+PHRleHQgeD0iNjUiIHk9IjU2Ij5ncDwvdGV4dD48dGV4dCB4PSI2NSIgeT0iMTI2Ij5ob3NwPC90ZXh0Pjx0ZXh0IHg9IjY1IiB5PSIxOTYiPmxhYjwvdGV4dD48dGV4dCB4PSIyNDUiIHk9IjQ0IiBmb250LXdlaWdodD0iYm9sZCI+YWRkX2RhdGEoKTwvdGV4dD48dGV4dCB4PSIyNDUiIHk9IjYyIj5vbmXCoGRhdGHCoHNvdXJjZTwvdGV4dD48dGV4dCB4PSIyNDUiIHk9Ijc4Ij5mb3LCoGVhY2jCoHJlZ2lzdHJ5PC90ZXh0Pjx0ZXh0IHg9IjI0NSIgeT0iMTU2IiBmb250LXdlaWdodD0iYm9sZCI+YXJnc2V0czwvdGV4dD48dGV4dCB4PSIyNDUiIHk9IjE3NCI+cmVhZMKgZnJvbcKgdGhlwqBkYXRhOjwvdGV4dD48dGV4dCB4PSIyNDUiIHk9IjE5MCI+MTDCoHBhaXJzwqBvZsKgYW48L3RleHQ+PHRleHQgeD0iMjQ1IiB5PSIyMDYiPmluZGljYXRvcsKgYW5kwqBhwqBsb2NhdGlvbjwvdGV4dD48dGV4dCB4PSI0NDIiIHk9IjQ0Ij5ncF9pbGkswqA0wqBsb2NhdGlvbnM8L3RleHQ+PHRleHQgeD0iNDQyIiB5PSI5NiI+aG9zcF9zYXJpLMKgNMKgbG9jYXRpb25zPC90ZXh0Pjx0ZXh0IHg9IjQ0MiIgeT0iMTQ4Ij5sYWJfaW5mbHVlbnphPC90ZXh0Pjx0ZXh0IHg9IjQ0MiIgeT0iMjAwIj5sYWJfcnN2PC90ZXh0Pjx0ZXh0IHg9IjYxNSIgeT0iODQiPm9uZcKgcmVzdWx0czwvdGV4dD48dGV4dCB4PSI2MTUiIHk9IjEwMCI+dGFibGU8L3RleHQ+PHRleHQgeD0iNjE1IiB5PSIxNjQiPm9uZcKgZmlndXJlPC90ZXh0Pjx0ZXh0IHg9IjYxNSIgeT0iMTgwIj5mb3LCoGFsbMKgYW5hbHlzZXM8L3RleHQ+PHRleHQgeD0iNDQyIiB5PSIyNDAiIGZvbnQtc2l6ZT0iMTEiPnRoZcKgc2FtZcKgYWN0aW9uwqBmdW5jdGlvbsKgaW7CoGVhY2jCoGFuYWx5c2lzPC90ZXh0PjwvZz48L3N2Zz4=)
 
@@ -72,6 +86,11 @@ argsets[, .N, keyby = .(source, has_denominator, arrives_late)]
 `p$get_data()` also returns an element `hash`, which the code above
 skips. A new indicator or location in a registry needs no change to the
 code.
+
+Four consultation series, four admission series and two national
+laboratory series give ten analyses. If the hospital adds a location,
+the next extract will give eleven. Keep the extract that defined the
+list. Reading the files again might give different data.
 
 ## One action function
 
@@ -151,10 +170,31 @@ registries again.
 Check the week for each estimate before comparing trends. Registries may
 report different weeks.
 
+The table shows the national estimates for the synthetic report, with
+age and sex both set to total. The model estimates relative weekly
+growth over six weeks. The interval runs from the 5th to the 95th
+percentile.
+
+| Measure | Week | Median growth | 90% interval |
+|:---|:---|:---|:---|
+| Share of consultations for influenza-like illness | 2024-03 | 5.6% | 3.2% to 8.3% |
+| Severe respiratory admissions (count) | 2024-03 | 9.4% | -1.3% to 16.3% |
+| Influenza test positivity | 2024-03 | 9.3% | 1.7% to 15.2% |
+| RSV test positivity | 2024-03 | -7.2% | -21.6% to 1.8% |
+
+In ISO week 2024-03, the consultation share and influenza positivity
+both have intervals above zero. The admissions estimate is positive and
+the RSV estimate is negative. Both intervals include zero, so either
+series could have moved in the other direction.
+
+Doubling both positive tests and total tests would leave positivity
+unchanged. For admissions the report uses counts. Late reports can
+change the most recent estimates.
+
 ``` r
 library(ggplot2)
 pd <- copy(res)
-pd[, label := paste(indicator_tag, location_code, sep = " / ")]
+pd[, label := paste(indicator_tag, ifelse(source == "hosp", "count", "share"), location_code, sep = " / ")]
 pd[age != "total" | sex != "total", label := paste(label, age, sex, sep = " / ")]
 pd[, analysis := paste(label, isoyearweek, sep = "  ")]
 q <- ggplot(pd, aes(y = analysis, x = growth_pct, xmin = growth_pct_p05, xmax = growth_pct_p95, colour = p_increasing))
@@ -167,4 +207,7 @@ q <- q + theme(axis.line = element_line(colour = "black", linewidth = 0.6), axis
 q
 ```
 
-![](case-study-pipeline_files/figure-html/unnamed-chunk-6-1.png)
+![Weekly growth with 90% intervals for ten synthetic series. National
+consultation share and influenza positivity have intervals above zero.
+National admissions and RSV intervals cross
+zero.](case-study-pipeline_files/figure-html/unnamed-chunk-9-1.png)

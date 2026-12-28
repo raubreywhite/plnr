@@ -18,6 +18,9 @@
 <link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Case study, part 1: a contract for each registry">
+<meta name="description" content="Lesson 10. Check the reporting dates and catch duplicate records.">
+<meta property="og:description" content="Lesson 10. Check the reporting dates and catch duplicate records.">
+<meta property="og:image" content="https://www.rwhite.no/plnr/logo.png">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -43,8 +46,9 @@
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
 <li><a class="dropdown-item" href="../articles/functions.html">Find an article by function</a></li>
     <li><a class="dropdown-item" href="../articles/plnr.html">Introduction to plnr</a></li>
-    <li><a class="dropdown-item" href="../articles/tutorials.html">Tutorials</a></li>
-    <li><a class="dropdown-item" href="../articles/adding_analyses.html">Building plans from combinations of arguments</a></li>
+    <li><a class="dropdown-item" href="../articles/tutorials.html">Your first plan in R</a></li>
+    <li><a class="dropdown-item" href="../articles/adding_analyses.html">Adding analyses to a plan</a></li>
+    <li><a class="dropdown-item" href="../articles/inputs.html">Which analyses can share data?</a></li>
     <li><a class="dropdown-item" href="../articles/parallel.html">Running analyses in parallel</a></li>
     <li><a class="dropdown-item" href="../articles/case-study.html">Case study: weekly surveillance over many registries</a></li>
     <li><a class="dropdown-item" href="../articles/case-study-contract.html">Case study, part 1: a contract for each registry</a></li>
@@ -96,6 +100,40 @@
     
 <p><strong>What you’ll learn</strong> Convert registry data to a common
 format and detect invalid reporting dates and duplicate counts.</p>
+<p>A hospital reports admissions for the same week in two batches. Would
+you count both? Check when each batch arrived.</p>
+<table class="table">
+<colgroup>
+<col width="33%">
+<col width="33%">
+<col width="33%">
+</colgroup>
+<thead><tr class="header">
+<th>Week of admission</th>
+<th>Reported</th>
+<th>Decision for the same series</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>2024-03</td>
+<td>15 January</td>
+<td>Keep the first batch.</td>
+</tr>
+<tr class="even">
+<td>2024-03</td>
+<td>22 January</td>
+<td>Add the later arrivals.</td>
+</tr>
+<tr class="odd">
+<td>2024-03</td>
+<td>22 January again</td>
+<td>Check for a duplicate before adding anything.</td>
+</tr>
+</tbody>
+</table>
+<p>The reader combines each day’s arrivals into one count for the series
+and week. Two records with the same reporting date would violate that
+rule.</p>
 <p>The <a href="case-study-pipeline.html">pipeline</a> reads
 consultations, admissions and tests in one format. A series is one
 combination of indicator, location, age and sex.</p>
@@ -106,12 +144,15 @@ combination of indicator, location, age and sex.</p>
 individual admissions. The laboratory reports influenza and RSV results
 for individual tests at national level. Admissions and tests can reach
 the registry late.</p>
-<p>Download <a href="https://github.com/raubreywhite/plnr/blob/main/vignettes/articles/case-study-registries.R" class="external-link">case-study-registries.R</a>
-for the complete example. Run it with data.table and cstime
-installed.</p>
+<p>Save <a href="https://raw.githubusercontent.com/raubreywhite/plnr/main/vignettes/articles/case-study-registries.R" class="external-link">case-study-registries.R</a>
+in your working directory. The script uses data.table and cstime. Run
+this command first to create the example tables, readers and
+validator.</p>
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/source.html" class="external-link">source</a></span><span class="op">(</span><span class="st">"case-study-registries.R"</span><span class="op">)</span></span></code></pre></div>
 <details><summary>
 Generate the synthetic registries
-</summary><div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+</summary><div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://r-datatable.com" class="external-link">data.table</a></span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">calendar</span> <span class="op">&lt;-</span> <span class="fu">cstime</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/pkg/cstime/man/dates_by_isoyearweek.html" class="external-link">dates_by_isoyearweek</a></span><span class="op">[</span>, <span class="fu">.</span><span class="op">(</span></span>
@@ -170,7 +211,7 @@ Generate the synthetic registries
 <span>  <span class="va">reported_date</span> <span class="op">&lt;=</span> <span class="va">today</span>,</span>
 <span>  <span class="fu">.</span><span class="op">(</span><span class="va">sample_date</span>, <span class="va">reported_date</span>, <span class="va">influenza</span>, <span class="va">rsv</span><span class="op">)</span></span>
 <span><span class="op">]</span></span></code></pre></div>
-</details><div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+</details><div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">raw_gp</span>, <span class="fl">3</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Key: &lt;district, isoyearweek&gt;</span></span>
 <span><span class="co">#&gt;      district isoyearweek all_n ili_n</span></span>
@@ -275,7 +316,7 @@ throughout or all <code>NA</code>.</li>
 </h2>
 <p>The general practice reader assigns each complete week to its Monday.
 It sums the district counts to obtain the national series.</p>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">monday_of</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">isoyearweek</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">weeks</span> <span class="op">&lt;-</span> <span class="fu">cstime</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/pkg/cstime/man/dates_by_isoyearweek.html" class="external-link">dates_by_isoyearweek</a></span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.Date.html" class="external-link">as.Date</a></span><span class="op">(</span><span class="va">weeks</span><span class="op">$</span><span class="va">mon</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/match.html" class="external-link">match</a></span><span class="op">(</span><span class="va">isoyearweek</span>, <span class="va">weeks</span><span class="op">$</span><span class="va">isoyearweek</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
@@ -292,7 +333,7 @@ It sums the district counts to obtain the national series.</p>
 <span>  <span class="op">]</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/pkg/data.table/man/rbindlist.html" class="external-link">rbindlist</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">d</span>, <span class="va">national</span><span class="op">)</span>, use.names <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="op">}</span></span></code></pre></div>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">get_data_gp</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">raw</span> <span class="op">=</span> <span class="va">raw_gp</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="co"># no reporting date: each week is complete when it arrives, so it counts as</span></span>
 <span>  <span class="co"># reported on the Monday of its reference week (rule 6)</span></span>
@@ -308,7 +349,7 @@ It sums the district counts to obtain the national series.</p>
 <span>  <span class="op">)</span><span class="op">]</span></span>
 <span>  <span class="fu">add_national</span><span class="op">(</span><span class="va">d</span><span class="op">)</span></span>
 <span><span class="op">}</span></span></code></pre></div>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu">get_data_gp</span><span class="op">(</span><span class="op">)</span>, <span class="fl">3</span><span class="op">)</span></span>
 <span><span class="co">#&gt;    indicator_tag location_code    age    sex isoyearweek_reference</span></span>
 <span><span class="co">#&gt;           &lt;char&gt;        &lt;char&gt; &lt;char&gt; &lt;char&gt;                &lt;char&gt;</span></span>
@@ -329,7 +370,7 @@ missing columns or incompatible date and count types. It reports the
 remaining violations together.</p>
 <details><summary>
 Show the validator
-</summary><div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+</summary><div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">contract_cols</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>  <span class="st">"indicator_tag"</span>,</span>
 <span>  <span class="st">"location_code"</span>,</span>
@@ -406,7 +447,7 @@ Show the validator
 <span><span class="op">}</span></span></code></pre></div>
 </details><p><code>check_contract()</code> returns the data unchanged when the
 data meets the contract.</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">d_gp</span> <span class="op">&lt;-</span> <span class="fu">check_contract</span><span class="op">(</span><span class="fu">get_data_gp</span><span class="op">(</span><span class="op">)</span>, <span class="st">"gp"</span><span class="op">)</span></span>
 <span><span class="va">d_hosp</span> <span class="op">&lt;-</span> <span class="fu">check_contract</span><span class="op">(</span><span class="fu">get_data_hosp</span><span class="op">(</span><span class="op">)</span>, <span class="st">"hosp"</span><span class="op">)</span></span>
 <span><span class="va">d_lab</span> <span class="op">&lt;-</span> <span class="fu">check_contract</span><span class="op">(</span><span class="fu">get_data_lab</span><span class="op">(</span><span class="op">)</span>, <span class="st">"lab"</span><span class="op">)</span></span>
@@ -418,17 +459,38 @@ data meets the contract.</p>
 <span><span class="co">#&gt; 1:       gp  1128          1         4</span></span>
 <span><span class="co">#&gt; 2:     hosp  6780          1         4</span></span>
 <span><span class="co">#&gt; 3:      lab 13140          2         1</span></span></code></pre></div>
-<p>Here a hospital sends a factor for location and reports an admission
+</div>
+<div class="section level2">
+<h2 id="what-fails-the-checks">What fails the checks?<a class="anchor" aria-label="anchor" href="#what-fails-the-checks"></a>
+</h2>
+<p>Repeat one hospital record with the same reporting date. Which rule
+catches it?</p>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">duplicate</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="va">d_hosp</span>, <span class="va">d_hosp</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="va">problem</span> <span class="op">&lt;-</span> <span class="kw"><a href="https://rdrr.io/r/base/conditions.html" class="external-link">tryCatch</a></span><span class="op">(</span><span class="fu">check_contract</span><span class="op">(</span><span class="va">duplicate</span>, <span class="st">"hosp"</span><span class="op">)</span>, error <span class="op">=</span> <span class="va">identity</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/class.html" class="external-link">inherits</a></span><span class="op">(</span><span class="va">problem</span>, <span class="st">"error"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">grepl</a></span><span class="op">(</span><span class="st">"rule 5:"</span>, <span class="fu"><a href="https://rdrr.io/r/base/conditions.html" class="external-link">conditionMessage</a></span><span class="op">(</span><span class="va">problem</span><span class="op">)</span>, fixed <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/conditions.html" class="external-link">conditionMessage</a></span><span class="op">(</span><span class="va">problem</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] "registry hosp breaks rule 5: two rows share a key"</span></span></code></pre></div>
+<p>Rule 5 detects the repeated key. Check the source before discarding
+either record.</p>
+<p>Now the hospital sends a factor for location and reports an admission
 before its reference week.</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">broken</span> <span class="op">&lt;-</span> <span class="fu">get_data_hosp</span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="va">broken</span><span class="op">[</span>, <span class="va">location_code</span> <span class="op">:=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">location_code</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="va">broken</span><span class="op">[</span><span class="fl">1</span>, <span class="va">reporting_date</span> <span class="op">:=</span> <span class="va">reporting_date</span> <span class="op">-</span> <span class="fl">30L</span><span class="op">]</span></span>
-<span><span class="fu">check_contract</span><span class="op">(</span><span class="va">broken</span>, <span class="st">"hosp"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #BBBB00; font-weight: bold;">Error</span><span style="font-weight: bold;">:</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BBBB00;">!</span> registry hosp breaks rule 2: a key column is not character; rule 6: a count is reported before its reference week</span></span></code></pre></div>
-<p>Use the same validator in the registry package tests. The <a href="case-study-pipeline.html">pipeline</a> uses the checked tables to
-choose between counts and rates.</p>
+<span><span class="va">problem</span> <span class="op">&lt;-</span> <span class="kw"><a href="https://rdrr.io/r/base/conditions.html" class="external-link">tryCatch</a></span><span class="op">(</span><span class="fu">check_contract</span><span class="op">(</span><span class="va">broken</span>, <span class="st">"hosp"</span><span class="op">)</span>, error <span class="op">=</span> <span class="va">identity</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/class.html" class="external-link">inherits</a></span><span class="op">(</span><span class="va">problem</span>, <span class="st">"error"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">problem_text</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/conditions.html" class="external-link">conditionMessage</a></span><span class="op">(</span><span class="va">problem</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">grepl</a></span><span class="op">(</span><span class="st">"rule 2:"</span>, <span class="va">problem_text</span>, fixed <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>,</span>
+<span>          <span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">grepl</a></span><span class="op">(</span><span class="st">"rule 6:"</span>, <span class="va">problem_text</span>, fixed <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">problem_text</span></span>
+<span><span class="co">#&gt; [1] "registry hosp breaks rule 2: a key column is not character; rule 6: a count is reported before its reference week"</span></span></code></pre></div>
+<p>Rule 2 catches the column type. Rule 6 catches the early date. Fix
+both in the reader.the same validator in the registry package tests. The
+<a href="case-study-pipeline.html">pipeline</a> uses the checked tables
+to choose between counts and rates.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>
@@ -451,6 +513,36 @@ choose between counts and rates.</p>
 
 
 
+<script>
+(() => {
+  const lead = document.querySelector(".template-article main > .page-header + p");
+  const label = p => p?.querySelector(":scope > strong:first-child");
+  const goal = label(lead)?.textContent.trim().replace("’", "'");
+  if (goal !== "What you'll learn") return;
 
-  </body>
+  const table = document.createElement("table");
+  table.className = "rw-aim";
+  table.setAttribute("aria-label", "Article overview");
+  lead.before(table);
+  let p = lead;
+  do {
+    const next = p.nextElementSibling;
+    const heading = label(p);
+    const row = table.insertRow();
+    const th = document.createElement("th");
+    th.scope = "row";
+    th.textContent = p === lead ? "Aim of this article" : heading.textContent;
+    row.append(th);
+    heading.remove();
+    const cell = row.insertCell();
+    cell.append(...p.childNodes);
+    if (cell.firstChild?.nodeType === Node.TEXT_NODE) {
+      cell.firstChild.data = cell.firstChild.data.trimStart();
+    }
+    p.remove();
+    p = next;
+  } while (p?.matches("p") && label(p) && p.querySelector("strong + code"));
+})();
+</script>
+</body>
 </html>

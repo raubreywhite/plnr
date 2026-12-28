@@ -49,9 +49,10 @@ object matches.
 
 ## See also
 
-[Introduction to plnr](https://www.rwhite.no/plnr/articles/plnr.html),
-whose "Function names" section shows how a
-[Plan](https://www.rwhite.no/plnr/reference/Plan.md) uses `fn_name`.
+[Function
+names](https://www.rwhite.no/plnr/articles/adding_analyses.html#function-names)
+shows how a [Plan](https://www.rwhite.no/plnr/reference/Plan.md) uses
+`fn_name`.
 
 Other plan helpers:
 [`Plan`](https://www.rwhite.no/plnr/reference/Plan.md),

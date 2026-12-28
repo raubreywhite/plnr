@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>Building plans from combinations of arguments • plnr</title>
+<title>Adding analyses to a plan • plnr</title>
 <!-- favicons --><link rel="icon" type="image/png" sizes="96x96" href="../favicon-96x96.png">
 <link rel="icon" type="”image/svg+xml”" href="../favicon.svg">
 <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
@@ -17,7 +17,10 @@
 <link href="../deps/Newsreader-0.5.0/font.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
-<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Building plans from combinations of arguments">
+<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Adding analyses to a plan">
+<meta name="description" content="Lessons 5 and 6. Use different calculations and choose combinations of arguments.">
+<meta property="og:description" content="Lessons 5 and 6. Use different calculations and choose combinations of arguments.">
+<meta property="og:image" content="https://www.rwhite.no/plnr/logo.png">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -43,8 +46,9 @@
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
 <li><a class="dropdown-item" href="../articles/functions.html">Find an article by function</a></li>
     <li><a class="dropdown-item" href="../articles/plnr.html">Introduction to plnr</a></li>
-    <li><a class="dropdown-item" href="../articles/tutorials.html">Tutorials</a></li>
-    <li><a class="dropdown-item" href="../articles/adding_analyses.html">Building plans from combinations of arguments</a></li>
+    <li><a class="dropdown-item" href="../articles/tutorials.html">Your first plan in R</a></li>
+    <li><a class="dropdown-item" href="../articles/adding_analyses.html">Adding analyses to a plan</a></li>
+    <li><a class="dropdown-item" href="../articles/inputs.html">Which analyses can share data?</a></li>
     <li><a class="dropdown-item" href="../articles/parallel.html">Running analyses in parallel</a></li>
     <li><a class="dropdown-item" href="../articles/case-study.html">Case study: weekly surveillance over many registries</a></li>
     <li><a class="dropdown-item" href="../articles/case-study-contract.html">Case study, part 1: a contract for each registry</a></li>
@@ -84,7 +88,7 @@
 
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
-      <img src="../logo.png" class="logo" alt=""><h1>Building plans from combinations of arguments</h1>
+      <img src="../logo.png" class="logo" alt=""><h1>Adding analyses to a plan</h1>
             
       
       <small class="dont-index">Source: <a href="https://github.com/raubreywhite/plnr/blob/main/vignettes/articles/adding_analyses.Rmd" class="external-link"><code>vignettes/articles/adding_analyses.Rmd</code></a></small>
@@ -93,26 +97,193 @@
 
     
     
-<p><strong>What you’ll learn</strong> Choose the combinations of
-location and period for a report. Check that the plan includes every
-requested analysis.</p>
+<p><strong>What you’ll learn</strong> Choose which calculations and
+combinations of arguments belong in a report. Check the result against
+the request.</p>
 <p><strong>Functions</strong> <code><a href="../reference/expand_list.html">expand_list()</a></code>,
 <code>Plan$add_argset_from_list()</code>,
 <code>Plan$add_argset_from_df()</code>, <code>Plan$x_length()</code>,
-<code>Plan$x_seq_along()</code>, <code>Plan$add_analysis()</code></p>
+<code>Plan$x_seq_along()</code>, <code>Plan$add_analysis()</code>,
+<code><a href="../reference/get_anything.html">get_anything()</a></code></p>
 <p><strong>Related
 variants</strong> <code>Plan$add_analysis_from_list()</code>,
 <code>Plan$add_analysis_from_df()</code></p>
-<p>When did reported Covid-19 cases peak in Norway and Oslo? The answer
-depends on whether you count cases by day or by ISO week. The PCR data
-in plnr cover both locations. Compare daily counts for calendar year
-2021 with weekly counts for ISO year 2021.</p>
+<div class="section level2">
+<h2 id="a-different-calculation-for-the-same-table">A different calculation for the same table<a class="anchor" aria-label="anchor" href="#a-different-calculation-for-the-same-table"></a>
+</h2>
+<p>The <a href="tutorials.html">clinic</a> wants a total for everyone.
+The age column contains <code>0-17</code> and <code>18+</code>. What
+would happen if you asked for <code>everyone</code>?</p>
+<p>No record has that label. For the overall total, add all the counts
+without selecting an age group. Run the setup below to create the clinic
+plan <code>p</code> and its function <code>count_visits</code>.</p>
+<details><summary>
+Set up the clinic plan in a fresh R session
+</summary><div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># ---- question | Your first plan in R</span></span>
+<span></span>
+<span><span class="co"># ---- visits | Start with the visits</span></span>
+<span><span class="co"># install.packages("plnr")</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://www.rwhite.no/plnr/">plnr</a></span><span class="op">)</span></span>
+<span><span class="va">visits</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>  age <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"0-17"</span>, <span class="st">"18+"</span>, <span class="st">"0-17"</span>, <span class="st">"18+"</span><span class="op">)</span>,</span>
+<span>  visits_n <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">8</span>, <span class="fl">15</span>, <span class="fl">12</span>, <span class="fl">18</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">visits</span></span></code></pre></div>
+<pre><code><span><span class="co">##    age visits_n</span></span>
+<span><span class="co">## 1 0-17        8</span></span>
+<span><span class="co">## 2  18+       15</span></span>
+<span><span class="co">## 3 0-17       12</span></span>
+<span><span class="co">## 4  18+       18</span></span></code></pre>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># ---- plan | Give the data a name</span></span>
+<span><span class="va">p</span> <span class="op">&lt;-</span> <span class="va"><a href="../reference/Plan.html">Plan</a></span><span class="op">$</span><span class="fu">new</span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="va">p</span><span class="op">$</span><span class="fu">add_data</span><span class="op">(</span><span class="st">"visits"</span>, direct <span class="op">=</span> <span class="va">visits</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># ---- children | Define the first group</span></span>
+<span><span class="va">p</span><span class="op">$</span><span class="fu">add_argset</span><span class="op">(</span><span class="st">"children"</span>, age <span class="op">=</span> <span class="st">"0-17"</span><span class="op">)</span></span>
+<span><span class="va">p</span><span class="op">$</span><span class="fu">get_argset</span><span class="op">(</span><span class="st">"children"</span><span class="op">)</span></span></code></pre></div>
+<pre><code><span><span class="co">## $age</span></span>
+<span><span class="co">## [1] "0-17"</span></span></code></pre>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># ---- adults | Check both groups</span></span>
+<span><span class="va">p</span><span class="op">$</span><span class="fu">add_argset</span><span class="op">(</span><span class="st">"adults"</span>, age <span class="op">=</span> <span class="st">"18+"</span><span class="op">)</span></span>
+<span><span class="va">p</span><span class="op">$</span><span class="fu">get_argsets_as_dt</span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+<pre><code><span><span class="co">##    name_analysis index_analysis    age</span></span>
+<span><span class="co">##           &lt;char&gt;          &lt;int&gt; &lt;list&gt;</span></span>
+<span><span class="co">## 1:      children              1   0-17</span></span>
+<span><span class="co">## 2:        adults              2    18+</span></span></code></pre>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># ---- action | Write the calculation once</span></span>
+<span><span class="va">count_visits</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">data</span>, <span class="va">argset</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">d</span> <span class="op">&lt;-</span> <span class="va">data</span><span class="op">$</span><span class="va">visits</span></span>
+<span>  <span class="va">keep</span> <span class="op">&lt;-</span> <span class="va">d</span><span class="op">$</span><span class="va">age</span> <span class="op">==</span> <span class="va">argset</span><span class="op">$</span><span class="va">age</span></span>
+<span>  <span class="kw"><a href="https://rdrr.io/r/base/function.html" class="external-link">return</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">visits_n</span><span class="op">[</span><span class="va">keep</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="co"># ---- inspect | Try the function by hand</span></span>
+<span><span class="va">data</span> <span class="op">&lt;-</span> <span class="va">p</span><span class="op">$</span><span class="fu">get_data</span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="va">argset</span> <span class="op">&lt;-</span> <span class="va">p</span><span class="op">$</span><span class="fu">get_argset</span><span class="op">(</span><span class="st">"children"</span><span class="op">)</span></span>
+<span><span class="fu">count_visits</span><span class="op">(</span><span class="va">data</span>, <span class="va">argset</span><span class="op">)</span></span></code></pre></div>
+<pre><code><span><span class="co">## [1] 20</span></span></code></pre>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># ---- assign | Connect the function</span></span>
+<span><span class="va">p</span><span class="op">$</span><span class="fu">apply_action_fn_to_all_argsets</span><span class="op">(</span></span>
+<span>  fn <span class="op">=</span> <span class="va">count_visits</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># ---- one | Run one analysis</span></span>
+<span><span class="va">p</span><span class="op">$</span><span class="fu">run_one</span><span class="op">(</span><span class="st">"children"</span><span class="op">)</span></span></code></pre></div>
+<pre><code><span><span class="co">## [1] 20</span></span></code></pre>
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># ---- all | Run the whole plan</span></span>
+<span><span class="va">results</span> <span class="op">&lt;-</span> <span class="va">p</span><span class="op">$</span><span class="fu">run_all</span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="va">results</span></span></code></pre></div>
+<pre><code><span><span class="co">## [[1]]</span></span>
+<span><span class="co">## [1] 20</span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## [[2]]</span></span>
+<span><span class="co">## [1] 33</span></span></code></pre>
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># ---- table | Put names beside results</span></span>
+<span><span class="va">totals</span> <span class="op">&lt;-</span> <span class="va">p</span><span class="op">$</span><span class="fu">get_argsets_as_dt</span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="va">totals</span><span class="op">$</span><span class="va">visits_n</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/unlist.html" class="external-link">unlist</a></span><span class="op">(</span><span class="va">results</span><span class="op">)</span></span>
+<span><span class="va">totals</span></span></code></pre></div>
+<pre><code><span><span class="co">##    name_analysis index_analysis    age visits_n</span></span>
+<span><span class="co">##           &lt;char&gt;          &lt;int&gt; &lt;list&gt;    &lt;num&gt;</span></span>
+<span><span class="co">## 1:      children              1   0-17       20</span></span>
+<span><span class="co">## 2:        adults              2    18+       33</span></span></code></pre>
+</details><p>Use <code>add_analysis()</code> when a report needs different
+calculations. Give each analysis a distinct name. Reusing a name
+replaces that analysis.</p>
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">report</span> <span class="op">&lt;-</span> <span class="va"><a href="../reference/Plan.html">Plan</a></span><span class="op">$</span><span class="fu">new</span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="va">report</span><span class="op">$</span><span class="fu">add_data</span><span class="op">(</span><span class="st">"visits"</span>, direct <span class="op">=</span> <span class="va">p</span><span class="op">$</span><span class="fu">get_data</span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="va">visits</span><span class="op">)</span></span>
+<span><span class="va">report</span><span class="op">$</span><span class="fu">add_analysis</span><span class="op">(</span><span class="st">"child_visits"</span>, fn <span class="op">=</span> <span class="va">count_visits</span>, age <span class="op">=</span> <span class="st">"0-17"</span><span class="op">)</span></span>
+<span><span class="va">report</span><span class="op">$</span><span class="fu">add_analysis</span><span class="op">(</span><span class="st">"all_visits"</span>, fn <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="va">data</span>, <span class="va">argset</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="kw"><a href="https://rdrr.io/r/base/function.html" class="external-link">return</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">data</span><span class="op">$</span><span class="va">visits</span><span class="op">$</span><span class="va">visits_n</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">}</span><span class="op">)</span></span></code></pre></div>
+</div>
+<div class="section level2">
+<h2 id="function-names">Function names<a class="anchor" aria-label="anchor" href="#function-names"></a>
+</h2>
+<p>Use <code>fn</code> to pass a function object. Use
+<code>fn_name</code> to look up a function when the plan runs. Define
+local functions before you register their names. See
+<code><a href="../reference/get_anything.html">?get_anything</a></code> for the lookup order and <code><a href="../reference/Plan.html">?Plan</a></code>
+for extra arguments.</p>
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">report</span><span class="op">$</span><span class="fu">add_analysis</span><span class="op">(</span><span class="st">"adult_visits"</span>, fn_name <span class="op">=</span> <span class="st">"count_visits"</span>, age <span class="op">=</span> <span class="st">"18+"</span><span class="op">)</span></span>
+<span><span class="va">totals</span> <span class="op">&lt;-</span> <span class="va">report</span><span class="op">$</span><span class="fu">run_all</span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">totals</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="va">report</span><span class="op">$</span><span class="fu">get_argsets_as_dt</span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="va">name_analysis</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/unlist.html" class="external-link">unlist</a></span><span class="op">(</span><span class="va">totals</span><span class="op">)</span></span></code></pre></div>
+<pre><code><span><span class="co">## child_visits   all_visits adult_visits </span></span>
+<span><span class="co">##           20           53           33</span></span></code></pre>
+<p>Which function did the name select? Check it against the one you
+defined.</p>
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">chosen</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/get_anything.html">get_anything</a></span><span class="op">(</span><span class="st">"count_visits"</span>, mode <span class="op">=</span> <span class="st">"function"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="va">chosen</span>, <span class="va">count_visits</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unlist.html" class="external-link">unlist</a></span><span class="op">(</span><span class="va">totals</span><span class="op">)</span> <span class="op">==</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">20</span>, <span class="fl">53</span>, <span class="fl">33</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<p>For a package function, specify the package in the name, as in
+<code>"stats::median"</code>.</p>
+<table class="table">
+<thead><tr class="header">
+<th>Group</th>
+<th>Calculation</th>
+<th align="right">Visits</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>Children</td>
+<td>8 + 12</td>
+<td align="right">20</td>
+</tr>
+<tr class="even">
+<td>Everyone</td>
+<td>20 + 33</td>
+<td align="right">53</td>
+</tr>
+<tr class="odd">
+<td>Adults</td>
+<td>15 + 18</td>
+<td align="right">33</td>
+</tr>
+</tbody>
+</table>
+<p>Adding all three results would count each visit twice.</p>
+</div>
 <div class="section level2">
 <h2 id="every-combination">Every combination<a class="anchor" aria-label="anchor" href="#every-combination"></a>
 </h2>
+<p>Norway and Oslo each need daily and weekly peaks. Your list has both
+daily peaks and Norway’s weekly peak. What is missing?</p>
+<table class="table">
+<thead><tr class="header">
+<th>Location</th>
+<th>Daily peak</th>
+<th>Weekly peak</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>Norway</td>
+<td>Listed</td>
+<td>Listed</td>
+</tr>
+<tr class="even">
+<td>Oslo</td>
+<td>Listed</td>
+<td>Missing</td>
+</tr>
+</tbody>
+</table>
+<p>Oslo’s weekly peak completes the grid. When did reported COVID-19
+cases peak in Norway and Oslo? The answer depends on whether you count
+cases by day or by ISO week. The PCR data in plnr cover both locations.
+Compare daily counts for calendar year 2021 with weekly counts for ISO
+year 2021.</p>
 <p>Use <code><a href="../reference/expand_list.html">expand_list()</a></code> when every combination makes sense.
 Give each argset a name so you can rerun a specific comparison.</p>
-<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://www.rwhite.no/plnr/">plnr</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://r-datatable.com" class="external-link">data.table</a></span><span class="op">)</span></span>
 <span></span>
@@ -144,21 +315,33 @@ Give each argset a name so you can rerun a specific comparison.</p>
 <pre><code><span><span class="co">##          date cases_n</span></span>
 <span><span class="co">##        &lt;Date&gt;   &lt;int&gt;</span></span>
 <span><span class="co">## 1: 2021-12-06    1265</span></span></code></pre>
+<p>Oslo recorded 1,265 cases on 6 December and Norway recorded 6,646 on
+13 December. Both weekly peaks fell in the week ending 12 December.</p>
 <p>The date of a weekly peak is the Sunday that ends the week. If counts
 tie, the function returns the earliest date.</p>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">results</span> <span class="op">&lt;-</span> <span class="va">p</span><span class="op">$</span><span class="fu">run_all</span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span><span class="va">p</span><span class="op">$</span><span class="fu">get_argsets_as_dt</span><span class="op">(</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/pkg/data.table/man/rbindlist.html" class="external-link">rbindlist</a></span><span class="op">(</span><span class="va">results</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<span><span class="va">peaks</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span><span class="va">p</span><span class="op">$</span><span class="fu">get_argsets_as_dt</span><span class="op">(</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/pkg/data.table/man/rbindlist.html" class="external-link">rbindlist</a></span><span class="op">(</span><span class="va">results</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">peaks</span></span></code></pre></div>
 <pre><code><span><span class="co">##     name_analysis index_analysis  place  period       date cases_n</span></span>
 <span><span class="co">##            &lt;char&gt;          &lt;int&gt; &lt;list&gt;  &lt;list&gt;     &lt;Date&gt;   &lt;int&gt;</span></span>
 <span><span class="co">## 1:     Norway/day              1 Norway     day 2021-12-13    6646</span></span>
 <span><span class="co">## 2: Norway/isoweek              2 Norway isoweek 2021-12-12   34160</span></span>
 <span><span class="co">## 3:       Oslo/day              3   Oslo     day 2021-12-06    1265</span></span>
 <span><span class="co">## 4:   Oslo/isoweek              4   Oslo isoweek 2021-12-12    7662</span></span></code></pre>
+<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">expected</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Norway/day"</span>, <span class="st">"Norway/isoweek"</span>, <span class="st">"Oslo/day"</span>, <span class="st">"Oslo/isoweek"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">peaks</span><span class="op">)</span> <span class="op">==</span> <span class="fl">4L</span>, <span class="fu"><a href="https://rdrr.io/r/base/sets.html" class="external-link">setequal</a></span><span class="op">(</span><span class="va">peaks</span><span class="op">$</span><span class="va">name_analysis</span>, <span class="va">expected</span><span class="op">)</span>,</span>
+<span>          <span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">as.character</a></span><span class="op">(</span><span class="va">peaks</span><span class="op">[</span><span class="va">name_analysis</span> <span class="op">==</span> <span class="st">"Oslo/day"</span>, <span class="va">date</span><span class="op">]</span><span class="op">)</span> <span class="op">==</span> <span class="st">"2021-12-06"</span>,</span>
+<span>          <span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">as.character</a></span><span class="op">(</span><span class="va">peaks</span><span class="op">[</span><span class="va">name_analysis</span> <span class="op">==</span> <span class="st">"Norway/day"</span>, <span class="va">date</span><span class="op">]</span><span class="op">)</span> <span class="op">==</span> <span class="st">"2021-12-13"</span>,</span>
+<span>          <span class="va">peaks</span><span class="op">[</span><span class="va">name_analysis</span> <span class="op">==</span> <span class="st">"Oslo/day"</span>, <span class="va">cases_n</span><span class="op">]</span> <span class="op">==</span> <span class="fl">1265</span>,</span>
+<span>          <span class="va">peaks</span><span class="op">[</span><span class="va">name_analysis</span> <span class="op">==</span> <span class="st">"Norway/day"</span>, <span class="va">cases_n</span><span class="op">]</span> <span class="op">==</span> <span class="fl">6646</span>,</span>
+<span>          <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unlist.html" class="external-link">unlist</a></span><span class="op">(</span><span class="va">peaks</span><span class="op">$</span><span class="va">period</span><span class="op">)</span> <span class="op">==</span> <span class="st">"isoweek"</span><span class="op">)</span> <span class="op">==</span> <span class="fl">2L</span>,</span>
+<span>          <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">as.character</a></span><span class="op">(</span><span class="va">peaks</span><span class="op">$</span><span class="va">date</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/unlist.html" class="external-link">unlist</a></span><span class="op">(</span><span class="va">peaks</span><span class="op">$</span><span class="va">period</span><span class="op">)</span> <span class="op">==</span> <span class="st">"isoweek"</span><span class="op">]</span><span class="op">)</span> <span class="op">==</span> <span class="st">"2021-12-12"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p>Two locations and two periods give four analyses. Check the count
 with <code>x_length()</code>. Use <code>x_seq_along()</code> to inspect
 the names at those positions.</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="va">p</span><span class="op">$</span><span class="fu">x_length</span><span class="op">(</span><span class="op">)</span> <span class="op">==</span> <span class="fl">4L</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">p</span><span class="op">$</span><span class="va">analyses</span><span class="op">)</span><span class="op">[</span><span class="va">p</span><span class="op">$</span><span class="fu">x_seq_along</span><span class="op">(</span><span class="op">)</span><span class="op">]</span></span></code></pre></div>
 <pre><code><span><span class="co">## [1] "Norway/day"     "Norway/isoweek" "Oslo/day"       "Oslo/isoweek"</span></span></code></pre>
@@ -167,10 +350,30 @@ the names at those positions.</p>
 <h2 id="selected-combinations">Selected combinations<a class="anchor" aria-label="anchor" href="#selected-combinations"></a>
 </h2>
 <p>Suppose the report specifies a national weekly peak and a daily peak
-for Oslo. Pass that specification to <code>add_argset_from_df()</code>.
-The <code>name</code> column identifies each analysis. The other columns
+for Oslo. Now only two cells belong in the report.</p>
+<table class="table">
+<thead><tr class="header">
+<th>Location</th>
+<th>Daily peak</th>
+<th>Weekly peak</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>Norway</td>
+<td>Omit</td>
+<td>Include</td>
+</tr>
+<tr class="even">
+<td>Oslo</td>
+<td>Include</td>
+<td>Omit</td>
+</tr>
+</tbody>
+</table>
+<p>Pass that specification to <code>add_argset_from_df()</code>. The
+<code>name</code> column identifies each analysis. The other columns
 supply its arguments.</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">spec</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  name <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"national_peak"</span>, <span class="st">"oslo_peak"</span><span class="op">)</span>,</span>
 <span>  place <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Norway"</span>, <span class="st">"Oslo"</span><span class="op">)</span>,</span>
@@ -194,7 +397,7 @@ requests use the same calculation, you can register them together.</p>
 if the requests arrive as a table. If they arrive as a list, use
 <code>add_analysis_from_list()</code>. Here we create that list from the
 same table so we can compare the results.</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">requests</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">spec</span><span class="op">)</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">i</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">as.list</a></span><span class="op">(</span><span class="va">spec</span><span class="op">[</span><span class="va">i</span>, <span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">from_list</span> <span class="op">&lt;-</span> <span class="va"><a href="../reference/Plan.html">Plan</a></span><span class="op">$</span><span class="fu">new</span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="va">from_list</span><span class="op">$</span><span class="fu">add_data</span><span class="op">(</span><span class="st">"cases"</span>, fn <span class="op">=</span> <span class="va">cases</span><span class="op">)</span></span>
@@ -205,7 +408,7 @@ same table so we can compare the results.</p>
 <span><span class="va">two_peaks</span><span class="op">$</span><span class="fu">add_analysis_from_df</span><span class="op">(</span>fn <span class="op">=</span> <span class="va">peak</span>, df <span class="op">=</span> <span class="va">spec</span><span class="op">)</span></span></code></pre></div>
 <p>The two routes should give the same dates and counts in the same
 order. Check both before adding the figure.</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="va">from_list</span><span class="op">$</span><span class="fu">run_all</span><span class="op">(</span><span class="op">)</span>, <span class="va">two_peaks</span><span class="op">$</span><span class="fu">run_all</span><span class="op">(</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="va">two_peaks</span><span class="op">$</span><span class="fu">run_all</span><span class="op">(</span><span class="op">)</span>, <span class="va">selected</span><span class="op">$</span><span class="fu">run_all</span><span class="op">(</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 </div>
@@ -215,7 +418,7 @@ order. Check both before adding the figure.</p>
 <p>The report also needs a weekly curve for Oslo. Add that analysis
 after you assign <code>peak</code> to the existing argsets. The new
 analysis has its own function.</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb30"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ggplot2.tidyverse.org" class="external-link">ggplot2</a></span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">weekly_curve</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">data</span>, <span class="va">argset</span><span class="op">)</span> <span class="op">{</span></span>
@@ -224,7 +427,7 @@ analysis has its own function.</p>
 <span>  <span class="va">q</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">d</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">date</span>, <span class="va">covid19_cases_testdate_n</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="va">q</span> <span class="op">&lt;-</span> <span class="va">q</span> <span class="op">+</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_path.html" class="external-link">geom_line</a></span><span class="op">(</span>colour <span class="op">=</span> <span class="st">"steelblue4"</span><span class="op">)</span></span>
 <span>  <span class="va">q</span> <span class="op">&lt;-</span> <span class="va">q</span> <span class="op">+</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/expand_limits.html" class="external-link">expand_limits</a></span><span class="op">(</span>y <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span>
-<span>  <span class="va">q</span> <span class="op">&lt;-</span> <span class="va">q</span> <span class="op">+</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>x <span class="op">=</span> <span class="st">"Week ending"</span>, y <span class="op">=</span> <span class="st">"Confirmed cases"</span>, title <span class="op">=</span> <span class="va">argset</span><span class="op">$</span><span class="va">place</span><span class="op">)</span></span>
+<span>  <span class="va">q</span> <span class="op">&lt;-</span> <span class="va">q</span> <span class="op">+</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>x <span class="op">=</span> <span class="st">"Week ending"</span>, y <span class="op">=</span> <span class="st">"Confirmed cases"</span>, title <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="va">argset</span><span class="op">$</span><span class="va">place</span>, <span class="st">"weekly cases, ISO year 2021"</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="kw"><a href="https://rdrr.io/r/base/function.html" class="external-link">return</a></span><span class="op">(</span><span class="va">q</span> <span class="op">+</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_classic</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
 <span><span class="va">selected</span><span class="op">$</span><span class="fu">add_analysis</span><span class="op">(</span><span class="st">"oslo_curve"</span>, fn <span class="op">=</span> <span class="va">weekly_curve</span>, place <span class="op">=</span> <span class="st">"Oslo"</span><span class="op">)</span></span>
@@ -234,11 +437,10 @@ analysis has its own function.</p>
 <pre><code><span><span class="co">##            name  place  period       date cases_n</span></span>
 <span><span class="co">## 1 national_peak Norway isoweek 2021-12-12   34160</span></span>
 <span><span class="co">## 2     oslo_peak   Oslo     day 2021-12-06    1265</span></span></code></pre>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb32"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">report</span><span class="op">$</span><span class="va">oslo_curve</span></span></code></pre></div>
-<p><img src="adding_analyses_files/figure-html/unnamed-chunk-7-1.png" class="r-plt" alt="" width="700"></p>
-<p>See <a href="parallel.html">parallel runs</a> for worker setup. For a
-specification that depends on the available data, see the <a href="case-study-pipeline.html">surveillance pipeline</a>.</p>
+<p><img src="adding_analyses_files/figure-html/unnamed-chunk-12-1.png" class="r-plt" alt="Oslo weekly confirmed cases peak in the week ending 12 December 2021." width="700"></p>
+<p>The curve shows the weeks leading up to Oslo’s peak. Next, <a href="inputs.html">decide which analyses can share data</a>.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>
@@ -261,6 +463,36 @@ specification that depends on the available data, see the <a href="case-study-pi
 
 
 
+<script>
+(() => {
+  const lead = document.querySelector(".template-article main > .page-header + p");
+  const label = p => p?.querySelector(":scope > strong:first-child");
+  const goal = label(lead)?.textContent.trim().replace("’", "'");
+  if (goal !== "What you'll learn") return;
 
-  </body>
+  const table = document.createElement("table");
+  table.className = "rw-aim";
+  table.setAttribute("aria-label", "Article overview");
+  lead.before(table);
+  let p = lead;
+  do {
+    const next = p.nextElementSibling;
+    const heading = label(p);
+    const row = table.insertRow();
+    const th = document.createElement("th");
+    th.scope = "row";
+    th.textContent = p === lead ? "Aim of this article" : heading.textContent;
+    row.append(th);
+    heading.remove();
+    const cell = row.insertCell();
+    cell.append(...p.childNodes);
+    if (cell.firstChild?.nodeType === Node.TEXT_NODE) {
+      cell.firstChild.data = cell.firstChild.data.trimStart();
+    }
+    p.remove();
+    p = next;
+  } while (p?.matches("p") && label(p) && p.querySelector("strong + code"));
+})();
+</script>
+</body>
 </html>

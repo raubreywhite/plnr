@@ -18,6 +18,9 @@
 <link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Introduction to plnr">
+<meta name="description" content="Lessons 1 and 2. Why use a plan? Which inputs determine the result?">
+<meta property="og:description" content="Lessons 1 and 2. Why use a plan? Which inputs determine the result?">
+<meta property="og:image" content="https://www.rwhite.no/plnr/logo.png">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -43,8 +46,9 @@
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
 <li><a class="dropdown-item" href="../articles/functions.html">Find an article by function</a></li>
     <li><a class="dropdown-item" href="../articles/plnr.html">Introduction to plnr</a></li>
-    <li><a class="dropdown-item" href="../articles/tutorials.html">Tutorials</a></li>
-    <li><a class="dropdown-item" href="../articles/adding_analyses.html">Building plans from combinations of arguments</a></li>
+    <li><a class="dropdown-item" href="../articles/tutorials.html">Your first plan in R</a></li>
+    <li><a class="dropdown-item" href="../articles/adding_analyses.html">Adding analyses to a plan</a></li>
+    <li><a class="dropdown-item" href="../articles/inputs.html">Which analyses can share data?</a></li>
     <li><a class="dropdown-item" href="../articles/parallel.html">Running analyses in parallel</a></li>
     <li><a class="dropdown-item" href="../articles/case-study.html">Case study: weekly surveillance over many registries</a></li>
     <li><a class="dropdown-item" href="../articles/case-study-contract.html">Case study, part 1: a contract for each registry</a></li>
@@ -93,226 +97,178 @@
 
     
     
-<p><strong>What you’ll learn</strong> Choose which inputs to share
-across analyses and inspect the inputs when a result looks wrong.</p>
-<p><strong>Functions</strong> <code>Plan$add_analysis()</code>,
-<code>Plan$get_data()</code>, <code>Plan$get_argset()</code>,
-<code>Plan$get_analysis()</code>, <code>Plan$run_all_with_data()</code>,
-<code><a href="../reference/get_anything.html">get_anything()</a></code>, <code><a href="../reference/is_run_directly.html">is_run_directly()</a></code></p>
-<p><strong>Related
-variants</strong> <code>Plan$run_one_with_data()</code></p>
-<p>Which age group made more visits to the clinic? Both groups need the
-same calculation. Only the age group changes.</p>
+<p><strong>What you’ll learn</strong> Decide when a report needs a plan
+and predict which results will change when you correct a count.</p>
+<p>You prepare regional reports. North asks how many visits its clinics
+recorded over two days. You write a short script, <code>north.R</code>.
+It adds Monday’s 8 visits to Tuesday’s 12 and reports 20. For that one
+question, the script is enough.</p>
+<style>
+main table.table td:first-child code { white-space:nowrap }
+</style>
 <div class="section level2">
-<h2 id="a-first-plan">A first plan<a class="anchor" aria-label="anchor" href="#a-first-plan"></a>
+<h2 id="when-the-request-changes">When the request changes<a class="anchor" aria-label="anchor" href="#when-the-request-changes"></a>
 </h2>
-<p>A <strong>plan</strong> holds the data sources and the analyses. An
-<strong>argset</strong> is a named list of arguments for one analysis.
-Here the argument is the age group.</p>
-<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://www.rwhite.no/plnr/">plnr</a></span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">## plnr 2026.12.29</span></span>
-<span><span class="co">## https://www.rwhite.no/plnr/</span></span></code></pre>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">p</span> <span class="op">&lt;-</span> <span class="va"><a href="../reference/Plan.html">Plan</a></span><span class="op">$</span><span class="fu">new</span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="va">p</span><span class="op">$</span><span class="fu">add_data</span><span class="op">(</span><span class="st">"visits"</span>, direct <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
-<span>  age <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"0-17"</span>, <span class="st">"18+"</span>, <span class="st">"0-17"</span>, <span class="st">"18+"</span><span class="op">)</span>,</span>
-<span>  visits_n <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">8</span>, <span class="fl">15</span>, <span class="fl">12</span>, <span class="fl">18</span><span class="op">)</span></span>
-<span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">p</span><span class="op">$</span><span class="fu">add_argset</span><span class="op">(</span><span class="st">"children"</span>, age <span class="op">=</span> <span class="st">"0-17"</span><span class="op">)</span></span>
-<span><span class="va">p</span><span class="op">$</span><span class="fu">add_argset</span><span class="op">(</span><span class="st">"adults"</span>, age <span class="op">=</span> <span class="st">"18+"</span><span class="op">)</span></span></code></pre></div>
-<p>An <strong>action function</strong> does the calculation. Its first
-two arguments MUST accept the list of datasets and the argset, in that
-order. An <strong>analysis</strong> pairs an argset with an action
-function.</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">count_visits</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">data</span>, <span class="va">argset</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="va">d</span> <span class="op">&lt;-</span> <span class="va">data</span><span class="op">$</span><span class="va">visits</span></span>
-<span>  <span class="kw"><a href="https://rdrr.io/r/base/function.html" class="external-link">return</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">visits_n</span><span class="op">[</span><span class="va">d</span><span class="op">$</span><span class="va">age</span> <span class="op">==</span> <span class="va">argset</span><span class="op">$</span><span class="va">age</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="op">}</span></span>
-<span></span>
-<span><span class="va">p</span><span class="op">$</span><span class="fu">apply_action_fn_to_all_argsets</span><span class="op">(</span>fn <span class="op">=</span> <span class="va">count_visits</span><span class="op">)</span></span>
-<span><span class="va">p</span><span class="op">$</span><span class="fu">run_one</span><span class="op">(</span><span class="st">"children"</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">## [1] 20</span></span></code></pre>
-<p><code>run_all()</code> returns a list invisibly. Save the list and
-print it. The results follow the order of the argument sets in
-<code>get_argsets_as_dt()</code>.</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">results</span> <span class="op">&lt;-</span> <span class="va">p</span><span class="op">$</span><span class="fu">run_all</span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="va">results</span></span></code></pre></div>
-<pre><code><span><span class="co">## [[1]]</span></span>
-<span><span class="co">## [1] 20</span></span>
-<span><span class="co">## </span></span>
-<span><span class="co">## [[2]]</span></span>
-<span><span class="co">## [1] 33</span></span></code></pre>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">summary_by_age</span> <span class="op">&lt;-</span> <span class="va">p</span><span class="op">$</span><span class="fu">get_argsets_as_dt</span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="va">summary_by_age</span><span class="op">$</span><span class="va">visits_n</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="va">results</span>, <span class="va">identity</span>, <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">summary_by_age</span></span></code></pre></div>
-<pre><code><span><span class="co">##    name_analysis index_analysis    age visits_n</span></span>
-<span><span class="co">##           &lt;char&gt;          &lt;int&gt; &lt;list&gt;    &lt;num&gt;</span></span>
-<span><span class="co">## 1:      children              1   0-17       20</span></span>
-<span><span class="co">## 2:        adults              2    18+       33</span></span></code></pre>
+<p>South wants the same report. You copy the script to
+<code>south.R</code> and change the file it reads. Then East asks, so
+you make <code>east.R</code>.</p>
+<p>All three now want <strong>Monday only</strong>. You edit the scripts
+and run them. Which reported total still includes Tuesday?</p>
+<table class="table">
+<thead><tr class="header">
+<th>Script</th>
+<th align="right">Monday</th>
+<th align="right">Tuesday</th>
+<th align="right">Reported</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td><code>north.R</code></td>
+<td align="right">8</td>
+<td align="right">12</td>
+<td align="right">8</td>
+</tr>
+<tr class="even">
+<td><code>south.R</code></td>
+<td align="right">15</td>
+<td align="right">18</td>
+<td align="right">15</td>
+</tr>
+<tr class="odd">
+<td><code>east.R</code></td>
+<td align="right">6</td>
+<td align="right">4</td>
+<td align="right">10</td>
+</tr>
+</tbody>
+</table>
+<p>East still includes Tuesday’s four visits. You can prevent that
+mistake by putting the calculation in one function. Each script gives it
+a different table. The same rule now gives 8, 15 and 6.</p>
+<p>Next time the report contains North and South. Both numbers are
+correct. What went wrong?</p>
+<p>You forgot to run East. A shared calculation still leaves you
+responsible for remembering every run.</p>
 </div>
 <div class="section level2">
-<h2 id="a-multi-function-plan">A multi-function plan<a class="anchor" aria-label="anchor" href="#a-multi-function-plan"></a>
+<h2 id="what-a-plan-does">What a plan does<a class="anchor" aria-label="anchor" href="#what-a-plan-does"></a>
 </h2>
-<p>Use <code>add_analysis()</code> when a report needs different
-calculations. Give each analysis a distinct name. Reusing a name
-replaces that analysis.</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">report</span> <span class="op">&lt;-</span> <span class="va"><a href="../reference/Plan.html">Plan</a></span><span class="op">$</span><span class="fu">new</span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="va">report</span><span class="op">$</span><span class="fu">add_data</span><span class="op">(</span><span class="st">"visits"</span>, direct <span class="op">=</span> <span class="va">p</span><span class="op">$</span><span class="fu">get_data</span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="va">visits</span><span class="op">)</span></span>
-<span><span class="va">report</span><span class="op">$</span><span class="fu">add_analysis</span><span class="op">(</span><span class="st">"child_visits"</span>, fn <span class="op">=</span> <span class="va">count_visits</span>, age <span class="op">=</span> <span class="st">"0-17"</span><span class="op">)</span></span>
-<span><span class="va">report</span><span class="op">$</span><span class="fu">add_analysis</span><span class="op">(</span><span class="st">"all_visits"</span>, fn <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="va">data</span>, <span class="va">argset</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="kw"><a href="https://rdrr.io/r/base/function.html" class="external-link">return</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">data</span><span class="op">$</span><span class="va">visits</span><span class="op">$</span><span class="va">visits_n</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="op">}</span><span class="op">)</span></span></code></pre></div>
+<p>A <strong>plan</strong> in plnr holds the data sources and the list
+of analyses to run. Compare that list with the request before you run
+it. If East is on the list, the full run includes East. If you left East
+off the list, plnr has no way to know.</p>
+<p>The same problem arises when you need estimates for several age
+groups or outcomes. You write the calculation once, list the groups and
+choose whether to run one analysis or the whole plan.</p>
 </div>
 <div class="section level2">
-<h2 id="function-names">Function names<a class="anchor" aria-label="anchor" href="#function-names"></a>
+<h2 id="which-input-changed">Which input changed?<a class="anchor" aria-label="anchor" href="#which-input-changed"></a>
 </h2>
-<p>Use <code>fn</code> to pass a function object. Use
-<code>fn_name</code> to look up a function when the plan runs. Define
-local functions before you register their names. See
-<code><a href="../reference/get_anything.html">?get_anything</a></code> for the lookup order and <code><a href="../reference/Plan.html">?Plan</a></code>
-for extra arguments.</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">report</span><span class="op">$</span><span class="fu">add_analysis</span><span class="op">(</span><span class="st">"adult_visits"</span>, fn_name <span class="op">=</span> <span class="st">"count_visits"</span>, age <span class="op">=</span> <span class="st">"18+"</span><span class="op">)</span></span>
-<span><span class="va">totals</span> <span class="op">&lt;-</span> <span class="va">report</span><span class="op">$</span><span class="fu">run_all</span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">totals</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="va">report</span><span class="op">$</span><span class="fu">get_argsets_as_dt</span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="va">name_analysis</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/unlist.html" class="external-link">unlist</a></span><span class="op">(</span><span class="va">totals</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">## child_visits   all_visits adult_visits </span></span>
-<span><span class="co">##           20           53           33</span></span></code></pre>
-<p>If two packages supply functions with the same name, which one will
-run? Check what the name resolves to before you run the plan.</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">chosen</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/get_anything.html">get_anything</a></span><span class="op">(</span><span class="st">"count_visits"</span>, mode <span class="op">=</span> <span class="st">"function"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="va">chosen</span>, <span class="va">count_visits</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<p>For a package function, specify the package in the name, as in
-<code>"stats::median"</code>.</p>
+<p>Suppose the script takes the region from a setting in your R session.
+You want North, but yesterday’s setting still says South. The answer is
+15. Nothing about that number tells you it belongs to the wrong
+region.</p>
+<p>Give the calculation both inputs explicitly. The
+<strong>data</strong> contain the tables under their names. An
+<strong>argument set</strong>, or <strong>argset</strong>, lists the
+choices for one analysis. Each choice has a name and a value. Here the
+only choice is the region.</p>
+<style>
+.plnr-trace { display:grid; grid-template-columns: 1fr auto 1fr auto 0.8fr; align-items:center; gap:.65rem; font:1rem/1.4 var(--bs-body-font-family); margin:1.6rem 0 }
+.plnr-trace span { display:block; padding:.55rem 0; border-top:1px solid #b7a998 }
+.plnr-trace b { display:block; color:#8a1c1c; font-weight:500 }
+.plnr-trace i { font-style:normal }
+.plnr-trace i::before { content:"→" }
+@media (max-width: 620px) {
+  .plnr-trace { grid-template-columns:1fr; gap:.1rem }
+  .plnr-trace i::before { content:"↓" }
+}
+</style>
+<div class="plnr-trace" role="group" aria-label="How the plan gets North’s Monday total">
+<div>
+<span><b>Data</b>North, South and East
+tables</span><span><b>Argset</b>Region is North</span>
+</div>
+<p><i aria-hidden="true"></i> <span><b>Action function</b>Select the
+region’s table and count Monday’s visits</span>
+<i aria-hidden="true"></i> <span><b>Result</b>8 visits</span></p>
+</div>
+<p>The <strong>action function</strong> does the calculation. One
+<strong>analysis</strong> pairs the function with one argset. You can
+inspect both inputs to see which records and choices produced a
+result.</p>
+<p>What changes when you want South? Keep the tables and change the
+region in the argset. The result is 15.</p>
+<p>Now South corrects its Monday count to 16. Keep the argset and update
+the South table in the data. The full plan returns the results in the
+order you listed the analyses.</p>
+<table class="table">
+<thead><tr class="header">
+<th>Analysis</th>
+<th>Region in the argset</th>
+<th align="right">Monday visits</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>First</td>
+<td>North</td>
+<td align="right">8</td>
+</tr>
+<tr class="even">
+<td>Second</td>
+<td>South</td>
+<td align="right">16</td>
+</tr>
+<tr class="odd">
+<td>Third</td>
+<td>East</td>
+<td align="right">6</td>
+</tr>
+</tbody>
+</table>
 </div>
 <div class="section level2">
-<h2 id="reuse-a-dataset">Reuse a dataset<a class="anchor" aria-label="anchor" href="#reuse-a-dataset"></a>
+<h2 id="one-table-two-age-groups">One table, two age groups<a class="anchor" aria-label="anchor" href="#one-table-two-age-groups"></a>
 </h2>
-<p>Use <code>direct</code> for an existing dataset. For a file or
-database, give <code>add_data()</code> a function with <code>fn</code>
-or <code>fn_name</code>. A function without required arguments runs once
-per call to <code>run_all()</code>. Each call to <code>get_data()</code>
-or <code>run_one()</code> loads the data afresh.</p>
-<p>If you inspect the data first, pass that same list to
-<code>run_all_with_data()</code>. This keeps the inputs fixed even if
-the source changes.</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">snapshot</span> <span class="op">&lt;-</span> <span class="va">p</span><span class="op">$</span><span class="fu">get_data</span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="va">snapshot</span><span class="op">$</span><span class="va">visits</span><span class="op">$</span><span class="va">age</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">## [1] "0-17" "18+"</span></span></code></pre>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="va">results</span>, <span class="va">p</span><span class="op">$</span><span class="fu">run_all_with_data</span><span class="op">(</span><span class="va">snapshot</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">## [1] TRUE</span></span></code></pre>
-<p>If only the children’s total looks wrong, rerun that analysis on the
-extract you just inspected. The total should still be 20.</p>
-<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">checked</span> <span class="op">&lt;-</span> <span class="va">p</span><span class="op">$</span><span class="fu">run_one_with_data</span><span class="op">(</span><span class="st">"children"</span>, <span class="va">snapshot</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="va">checked</span> <span class="op">==</span> <span class="fl">20</span><span class="op">)</span></span>
-<span><span class="va">checked</span></span></code></pre></div>
-<pre><code><span><span class="co">## [1] 20</span></span></code></pre>
+<p>A clinic records both age groups in one table. It wants a total for
+each group over both days. This time the choice determines which records
+to keep within the table.</p>
+<table class="table">
+<thead><tr class="header">
+<th>Age</th>
+<th align="right">Monday</th>
+<th align="right">Tuesday</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>0–17</td>
+<td align="right">8</td>
+<td align="right">12</td>
+</tr>
+<tr class="even">
+<td>18 and over</td>
+<td align="right">15</td>
+<td align="right">18</td>
+</tr>
+</tbody>
+</table>
+<div class="plnr-trace" role="group" aria-label="How the plan gets the total for children">
+<div>
+<span><b>Data</b>One visits table</span><span><b>Argset</b>Age is
+0–17</span>
 </div>
-<div class="section level2">
-<h2 id="data-that-depends-on-the-argset">Data that depends on the argset<a class="anchor" aria-label="anchor" href="#data-that-depends-on-the-argset"></a>
-</h2>
-<p>Suppose a simulation compares two outcomes in the same participants.
-The scenario and replicate determine the dataset. The choice of outcome
-affects only the analysis.</p>
-<p>The required arguments of the data function, except <code>...</code>,
-are its key fields. Each argset MUST supply them. The plan compares
-their types and values exactly, so <code>1</code> and <code>1L</code>
-give different keys.</p>
-<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">n_calls</span> <span class="op">&lt;-</span> <span class="fl">0L</span></span>
-<span><span class="va">simulate_data</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">scenario</span>, <span class="va">sim</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="va">n_calls</span> <span class="op">&lt;&lt;-</span> <span class="va">n_calls</span> <span class="op">+</span> <span class="fl">1L</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="va">sim</span><span class="op">)</span></span>
-<span>  <span class="va">effect</span> <span class="op">&lt;-</span> <span class="kw">if</span> <span class="op">(</span><span class="va">scenario</span> <span class="op">==</span> <span class="st">"null"</span><span class="op">)</span> <span class="fl">0</span> <span class="kw">else</span> <span class="fl">0.5</span></span>
-<span>  <span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">100</span><span class="op">)</span></span>
-<span>  <span class="kw"><a href="https://rdrr.io/r/base/function.html" class="external-link">return</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">x</span>, a <span class="op">=</span> <span class="va">effect</span> <span class="op">*</span> <span class="va">x</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">100</span><span class="op">)</span>, b <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">100</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="op">}</span></span>
-<span></span>
-<span><span class="va">sim_plan</span> <span class="op">&lt;-</span> <span class="va"><a href="../reference/Plan.html">Plan</a></span><span class="op">$</span><span class="fu">new</span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="va">sim_plan</span><span class="op">$</span><span class="fu">add_data</span><span class="op">(</span><span class="st">"participants"</span>, fn <span class="op">=</span> <span class="va">simulate_data</span><span class="op">)</span></span>
-<span><span class="va">sim_plan</span><span class="op">$</span><span class="fu">add_argset_from_list</span><span class="op">(</span><span class="fu"><a href="../reference/expand_list.html">expand_list</a></span><span class="op">(</span></span>
-<span>  scenario <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"null"</span>, <span class="st">"real"</span><span class="op">)</span>,</span>
-<span>  sim <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">3</span>,</span>
-<span>  outcome <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"a"</span>, <span class="st">"b"</span><span class="op">)</span></span>
-<span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">sim_plan</span><span class="op">$</span><span class="fu">apply_action_fn_to_all_argsets</span><span class="op">(</span>fn <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="va">data</span>, <span class="va">argset</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="va">d</span> <span class="op">&lt;-</span> <span class="va">data</span><span class="op">$</span><span class="va">participants</span></span>
-<span>  <span class="kw"><a href="https://rdrr.io/r/base/function.html" class="external-link">return</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">d</span><span class="op">[[</span><span class="va">argset</span><span class="op">$</span><span class="va">outcome</span><span class="op">]</span><span class="op">]</span> <span class="op">~</span> <span class="va">d</span><span class="op">$</span><span class="va">x</span><span class="op">)</span><span class="op">)</span><span class="op">[[</span><span class="fl">2</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
-<span><span class="op">}</span><span class="op">)</span></span>
-<span><span class="va">estimates</span> <span class="op">&lt;-</span> <span class="va">sim_plan</span><span class="op">$</span><span class="fu">run_all</span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>analyses <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">estimates</span><span class="op">)</span>, datasets <span class="op">=</span> <span class="va">n_calls</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">## analyses datasets </span></span>
-<span><span class="co">##       12        6</span></span></code></pre>
-<p>Both outcomes share the dataset for each scenario and replicate. The
-same replicate uses the same random inputs across scenarios. The plan
-drops each cached dataset after its last use. The next run starts with
-an empty cache.</p>
-<p>For keyed data, give <code>get_data()</code> an analysis name or
-position. Use <code>run_all()</code> to load the appropriate dataset for
-each key. <code>run_all_with_data()</code> passes the same list to every
-analysis.</p>
-<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">sim_plan</span><span class="op">$</span><span class="fu">get_data</span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">$</span><span class="va">participants</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">##            x           a          b</span></span>
-<span><span class="co">## 1 -0.6264538 -0.62036668  0.4094018</span></span>
-<span><span class="co">## 2  0.1836433  0.04211587  1.6888733</span></span>
-<span><span class="co">## 3 -0.8356286 -0.91092165  1.5865884</span></span>
-<span><span class="co">## 4  1.5952808  0.15802877 -0.3309078</span></span>
-<span><span class="co">## 5  0.3295078 -0.65458464 -2.2852355</span></span>
-<span><span class="co">## 6 -0.8204684  1.76728727  2.4976616</span></span></code></pre>
+<p><i aria-hidden="true"></i> <span><b>Action function</b>Select the age
+group and add both days</span> <i aria-hidden="true"></i>
+<span><b>Result</b>20 visits</span></p>
 </div>
-<div class="section level2">
-<h2 id="debugging">Debugging<a class="anchor" aria-label="anchor" href="#debugging"></a>
-</h2>
-<p>Inspect the inputs of one analysis before you change its action
-function.</p>
-<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">p</span><span class="op">$</span><span class="fu">get_argset</span><span class="op">(</span><span class="st">"children"</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">## $age</span></span>
-<span><span class="co">## [1] "0-17"</span></span></code></pre>
-<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">p</span><span class="op">$</span><span class="fu">get_analysis</span><span class="op">(</span><span class="st">"children"</span><span class="op">)</span><span class="op">$</span><span class="va">argset</span></span></code></pre></div>
-<pre><code><span><span class="co">## $age</span></span>
-<span><span class="co">## [1] "0-17"</span></span>
-<span><span class="co">## </span></span>
-<span><span class="co">## $index_analysis</span></span>
-<span><span class="co">## [1] "children"</span></span></code></pre>
-<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">p</span><span class="op">$</span><span class="fu">get_data</span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="va">visits</span></span></code></pre></div>
-<pre><code><span><span class="co">##    age visits_n</span></span>
-<span><span class="co">## 1 0-17        8</span></span>
-<span><span class="co">## 2  18+       15</span></span>
-<span><span class="co">## 3 0-17       12</span></span>
-<span><span class="co">## 4  18+       18</span></span></code></pre>
-<p>To run the body line by line at the console, put
-<code><a href="../reference/is_run_directly.html">is_run_directly()</a></code> at the start of the function.</p>
-<div class="sourceCode" id="cb30"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">inspect_visits</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">data</span>, <span class="va">argset</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="kw">if</span> <span class="op">(</span><span class="fu">plnr</span><span class="fu">::</span><span class="fu"><a href="../reference/is_run_directly.html">is_run_directly</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
-<span>    <span class="va">data</span> <span class="op">&lt;-</span> <span class="va">p</span><span class="op">$</span><span class="fu">get_data</span><span class="op">(</span><span class="op">)</span></span>
-<span>    <span class="va">argset</span> <span class="op">&lt;-</span> <span class="va">p</span><span class="op">$</span><span class="fu">get_argset</span><span class="op">(</span><span class="st">"children"</span><span class="op">)</span></span>
-<span>  <span class="op">}</span></span>
-<span>  <span class="va">d</span> <span class="op">&lt;-</span> <span class="va">data</span><span class="op">$</span><span class="va">visits</span></span>
-<span>  <span class="kw"><a href="https://rdrr.io/r/base/function.html" class="external-link">return</a></span><span class="op">(</span><span class="va">d</span><span class="op">[</span><span class="va">d</span><span class="op">$</span><span class="va">age</span> <span class="op">==</span> <span class="va">argset</span><span class="op">$</span><span class="va">age</span>, <span class="op">]</span><span class="op">)</span></span>
-<span><span class="op">}</span></span>
-<span><span class="fu">inspect_visits</span><span class="op">(</span><span class="va">p</span><span class="op">$</span><span class="fu">get_data</span><span class="op">(</span><span class="op">)</span>, <span class="va">p</span><span class="op">$</span><span class="fu">get_argset</span><span class="op">(</span><span class="st">"children"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">##    age visits_n</span></span>
-<span><span class="co">## 1 0-17        8</span></span>
-<span><span class="co">## 3 0-17       12</span></span></code></pre>
-<p>The condition is true at the top level of the console. It is false
-inside a function or a knitr chunk.</p>
-<p>See <a href="https://www.rwhite.no/plnr/articles/adding_analyses.html">combinations
-of arguments</a> and the <a href="https://www.rwhite.no/plnr/articles/index.html">article index</a>
-for parallel runs.</p>
+<p>The second analysis uses the same table and function. Its argset
+selects adults, giving 33 visits.</p>
+<p>The clinic corrects the first count from 8 to 9. Which result
+changes?</p>
+<p>The children’s total rises to 21. The adult total stays at 33. Both
+analyses can run again without changing the instructions.</p>
+<p><a href="tutorials.html">Build this clinic plan in R</a> and check
+the correction yourself.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>
@@ -335,6 +291,36 @@ for parallel runs.</p>
 
 
 
+<script>
+(() => {
+  const lead = document.querySelector(".template-article main > .page-header + p");
+  const label = p => p?.querySelector(":scope > strong:first-child");
+  const goal = label(lead)?.textContent.trim().replace("’", "'");
+  if (goal !== "What you'll learn") return;
 
-  </body>
+  const table = document.createElement("table");
+  table.className = "rw-aim";
+  table.setAttribute("aria-label", "Article overview");
+  lead.before(table);
+  let p = lead;
+  do {
+    const next = p.nextElementSibling;
+    const heading = label(p);
+    const row = table.insertRow();
+    const th = document.createElement("th");
+    th.scope = "row";
+    th.textContent = p === lead ? "Aim of this article" : heading.textContent;
+    row.append(th);
+    heading.remove();
+    const cell = row.insertCell();
+    cell.append(...p.childNodes);
+    if (cell.firstChild?.nodeType === Node.TEXT_NODE) {
+      cell.firstChild.data = cell.firstChild.data.trimStart();
+    }
+    p.remove();
+    p = next;
+  } while (p?.matches("p") && label(p) && p.querySelector("strong + code"));
+})();
+</script>
+</body>
 </html>

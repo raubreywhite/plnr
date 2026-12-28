@@ -10,6 +10,14 @@ results against a sequential run and track progress.
 
 **Related variants** `Plan$set_progressor()`
 
+A simulation takes a mean and a median from each sample. Can you start
+the next sample while the first is still running?
+
+A worker is a separate R process. A task is a group of analyses that one
+worker runs together. Analyses that share a [data
+key](https://www.rwhite.no/plnr/articles/inputs.html#when-the-sample-must-change)
+stay in the same task.
+
 Do you get the same estimates when several R processes share the work?
 Run the plan sequentially with `run_all()` and save the results. Compare
 each parallel run with those results.
@@ -48,6 +56,38 @@ unlist(reference)
 
     ## [1]  0.10888737  0.11390916 -0.03069816 -0.14022391  0.01103557  0.03418798
     ## [7]  0.09652497 -0.01424227
+
+## How keys limit parallelism
+
+Four replicates give eight estimates. The key of `draw()` is `sim`. The
+mean and median for each replicate share a sample. How many tasks could
+run independently?
+
+Share a second input by measure
+![](data:image/svg+xml;base64,PHN2ZyB2aWV3Ym94PSIwIDAgMzA0IDI1MiIgYXJpYS1oaWRkZW49InRydWUiIHN0eWxlPSJkaXNwbGF5OmJsb2NrO21heC13aWR0aDozMHJlbTt3aWR0aDoxMDAlO21hcmdpbjoxcmVtIGF1dG87Zm9udC1zaXplOjE1cHgiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiMyMzFjMTYiIGRhdGEtbWVhbj0iMC4xMDksLTAuMDMxLDAuMDExLDAuMDk3IiBkYXRhLW1lZGlhbj0iMC4xMTQsLTAuMTQwLDAuMDM0LC0wLjAxNCI+PC9zdmc+)
+
+| Inputs that analyses share | Tasks | What runs together |
+|----|---:|----|
+| Sample by replicate | 4 | Each pair uses one sample. |
+| Sample by replicate and a second input by measure | 1 | All four pairs share data through the other analyses. |
+
+Follow the mean for sample 1. It shares a sample with its median. Now
+give all the means one common input and all the medians another. The
+mean for sample 1 connects to the mean for sample 2, which connects to
+its median. The same links reach every sample.
+
+Try adding labels as the second source. The labels change how plnr
+groups work. The estimates should stay in their original order with the
+same values.
+
+``` r
+linked <- p$clone()
+linked$add_data("label", fn = function(measure) toupper(measure))
+stopifnot(identical(linked$run_all(), reference))
+```
+
+With one task, extra workers cannot divide the work further. Use the
+original plan `p` below. Choose the method for your system.
 
 ## Forked processes
 
@@ -101,18 +141,6 @@ Registration alone leaves a default plan sequential. With
 `use_foreach = NULL`, plnr selects foreach when progressr is installed
 and the backend has multiple workers.
 
-## How keys limit parallelism
-
-The key of `draw()` is `sim`. Each replicate forms one task with both
-measures. Adding measures increases the work per task. Adding replicates
-creates more tasks.
-
-Analyses that share a key in any source stay together, even through
-other analyses. Suppose one source depends on replicate and another on
-measure. In the full grid, means for different replicates share a
-measure. Each mean also shares a replicate with a median. All analyses
-then form one task.
-
 ## Progress
 
 Use `verbose = TRUE` for a sequential progress bar. Forked runs use the
@@ -139,7 +167,23 @@ afterwards.
 set_opts(force_verbose = TRUE)
 batch <- Plan$new()
 set_opts(force_verbose = FALSE)
+quiet <- Plan$new()
+
+ticks <- function(plan) {
+  n <- 0L
+  plan$add_analysis("example", fn = function(data, argset) 1)
+  plan$set_progressor(function() n <<- n + 1L)
+  plan$run_all()
+  n
+}
+if (!interactive()) {
+  stopifnot(ticks(batch) == 1L, ticks(quiet) == 0L)
+}
 ```
+
+In a noninteractive R script the first plan signals progress once. The
+second stays quiet. In an interactive session, plans already report
+progress by default.
 
 If the report already has a progress bar, pass it to a copy of the
 sequential plan. Each analysis advances the bar once.
@@ -165,3 +209,6 @@ run_report <- function(p) {
 observed <- progressr::with_progress(run_report(p))
 stopifnot(identical(observed, reference))
 ```
+
+Continue to the [weekly surveillance case
+study](https://www.rwhite.no/plnr/articles/case-study.md).

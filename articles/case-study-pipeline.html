@@ -18,6 +18,9 @@
 <link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Case study, part 2: one pipeline over every registry">
+<meta name="description" content="Lesson 11. Estimate and interpret trends across the available series.">
+<meta property="og:description" content="Lesson 11. Estimate and interpret trends across the available series.">
+<meta property="og:image" content="https://www.rwhite.no/plnr/logo.png">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -43,8 +46,9 @@
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
 <li><a class="dropdown-item" href="../articles/functions.html">Find an article by function</a></li>
     <li><a class="dropdown-item" href="../articles/plnr.html">Introduction to plnr</a></li>
-    <li><a class="dropdown-item" href="../articles/tutorials.html">Tutorials</a></li>
-    <li><a class="dropdown-item" href="../articles/adding_analyses.html">Building plans from combinations of arguments</a></li>
+    <li><a class="dropdown-item" href="../articles/tutorials.html">Your first plan in R</a></li>
+    <li><a class="dropdown-item" href="../articles/adding_analyses.html">Adding analyses to a plan</a></li>
+    <li><a class="dropdown-item" href="../articles/inputs.html">Which analyses can share data?</a></li>
     <li><a class="dropdown-item" href="../articles/parallel.html">Running analyses in parallel</a></li>
     <li><a class="dropdown-item" href="../articles/case-study.html">Case study: weekly surveillance over many registries</a></li>
     <li><a class="dropdown-item" href="../articles/case-study-contract.html">Case study, part 1: a contract for each registry</a></li>
@@ -100,14 +104,45 @@ series.</p>
 <p><strong>Functions</strong> <code>Plan$add_data()</code>,
 <code>Plan$get_data()</code>, <code>Plan$add_argset_from_df()</code>,
 <code>Plan$run_all_with_data()</code></p>
-<p>Which indicators are increasing this week? One plan estimates growth
-in consultations, admissions and positive tests. The plan uses the
-latest available week for each series.</p>
-<p>Run <a href="https://github.com/raubreywhite/plnr/blob/main/vignettes/articles/case-study-registries.R" class="external-link">case-study-registries.R</a>
-first to reproduce the synthetic data and the <a href="case-study-contract.html">contract checks</a>. The script uses
-data.table and cstime. The analysis also uses plnr, csalert and
-ggplot2.</p>
-<figure style="margin: 1.5em 0;"><svg viewbox="0 0 680 250" role="img" aria-labelledby="fan-title" style="width: 100%; max-width: 680px; height: auto; display: block; margin: 0 auto; font-family: inherit;"><title id="fan-title">
+<p>Which indicators are increasing in the synthetic report? One plan
+estimates growth in consultations, admissions and positive tests. The
+plan uses the latest available week for each series.</p>
+<p>The analysis uses plnr, csalert and ggplot2. Review the <a href="case-study-contract.html">contract checks</a> before fitting the
+trends.(<a href="https://raw.githubusercontent.com/raubreywhite/plnr/main/vignettes/articles/case-study-registries.R" class="external-link uri">https://raw.githubusercontent.com/raubreywhite/plnr/main/vignettes/articles/case-study-registries.R</a>)
+in your working directory. The script uses data.table and cstime. Run
+this command first to create the example tables, readers and
+validator.</p>
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/source.html" class="external-link">source</a></span><span class="op">(</span><span class="st">"case-study-registries.R"</span><span class="op">)</span></span></code></pre></div>
+<p>The laboratory reports national totals only. Asking for every
+indicator in every district would create empty groups. Count the series
+in the extract instead. How many analyses should the plan run?</p>
+<figure style="margin: 1.5em 0;"><style>
+.registry-steps { display:none }
+@media (max-width: 767px) {
+  figure .registry-steps + svg { display:none !important }
+  .registry-steps { display:block; list-style:none; padding:0; text-align:center }
+  .registry-steps li + li::before { content:"↓"; display:block; color:#8a1c1c }
+}
+</style>
+<ol class="registry-steps">
+<li>
+GP, hospital and laboratory extracts
+</li>
+<li>
+Check the three tables
+</li>
+<li>
+List 4 GP, 4 hospital and 2 laboratory series
+</li>
+<li>
+Run the same function for each series
+</li>
+<li>
+Combine 10 results in one figure
+</li>
+</ol>
+<svg viewbox="0 0 680 250" role="img" aria-labelledby="fan-title" style="width: 100%; max-width: 680px; height: auto; display: block; margin: 0 auto; font-family: inherit;"><title id="fan-title">
 One plnr plan has one data source for each of three registries. It makes
 ten analyses, one for each pair of an indicator and a location. Each
 analysis runs the same action function, and the results form one table
@@ -122,7 +157,7 @@ the data.
 <p>Each reader checks its table before the plan constructs any argsets.
 Register an additional reader with <code>add_data()</code> to include
 another registry.</p>
-<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://niphr.github.io/csalert/" class="external-link">csalert</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://www.rwhite.no/plnr/">plnr</a></span><span class="op">)</span></span>
 <span></span>
@@ -141,7 +176,7 @@ stratified extract produces separate analyses for its strata.</p>
 denominators uses a percentage. A series without them uses counts. A
 report after the Monday of its reference week triggers a delay
 adjustment.</p>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">d</span> <span class="op">&lt;-</span> <span class="va">p</span><span class="op">$</span><span class="fu">get_data</span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="va">argsets</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/data.table/man/rbindlist.html" class="external-link">rbindlist</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sets.html" class="external-link">setdiff</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">d</span><span class="op">)</span>, <span class="st">"hash"</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">src</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">d</span><span class="op">[[</span><span class="va">src</span><span class="op">]</span><span class="op">]</span><span class="op">[</span>, <span class="fu">.</span><span class="op">(</span></span>
@@ -162,6 +197,10 @@ adjustment.</p>
 <p><code>p$get_data()</code> also returns an element <code>hash</code>,
 which the code above skips. A new indicator or location in a registry
 needs no change to the code.</p>
+<p>Four consultation series, four admission series and two national
+laboratory series give ten analyses. If the hospital adds a location,
+the next extract will give eleven. Keep the extract that defined the
+list. Reading the files again might give different data.</p>
 </div>
 <div class="section level2">
 <h2 id="one-action-function">One action function<a class="anchor" aria-label="anchor" href="#one-action-function"></a>
@@ -173,7 +212,7 @@ trend over the last six weeks.</p>
 <p>The function returns the median weekly growth and the 5th and 95th
 percentiles. The share of draws with a positive slope gives
 <code>p_increasing</code>.</p>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">trend_fn</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">data</span>, <span class="va">argset</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">x</span> <span class="op">&lt;-</span> <span class="va">data</span><span class="op">[[</span><span class="va">argset</span><span class="op">$</span><span class="va">source</span><span class="op">]</span><span class="op">]</span><span class="op">[</span><span class="va">indicator_tag</span> <span class="op">==</span> <span class="va">argset</span><span class="op">$</span><span class="va">indicator_tag</span> <span class="op">&amp;</span> <span class="va">location_code</span> <span class="op">==</span> <span class="va">argset</span><span class="op">$</span><span class="va">location_code</span> <span class="op">&amp;</span></span>
 <span>    <span class="va">age</span> <span class="op">==</span> <span class="va">argset</span><span class="op">$</span><span class="va">age</span> <span class="op">&amp;</span> <span class="va">sex</span> <span class="op">==</span> <span class="va">argset</span><span class="op">$</span><span class="va">sex</span><span class="op">]</span></span>
@@ -238,10 +277,61 @@ would read the registries again.</p>
 </h2>
 <p>Check the week for each estimate before comparing trends. Registries
 may report different weeks.</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<p>The table shows the national estimates for the synthetic report, with
+age and sex both set to total. The model estimates relative weekly
+growth over six weeks. The interval runs from the 5th to the 95th
+percentile.</p>
+<table class="table">
+<colgroup>
+<col width="57%">
+<col width="9%">
+<col width="16%">
+<col width="17%">
+</colgroup>
+<thead><tr class="header">
+<th align="left">Measure</th>
+<th align="left">Week</th>
+<th align="left">Median growth</th>
+<th align="left">90% interval</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="left">Share of consultations for influenza-like illness</td>
+<td align="left">2024-03</td>
+<td align="left">5.6%</td>
+<td align="left">3.2% to 8.3%</td>
+</tr>
+<tr class="even">
+<td align="left">Severe respiratory admissions (count)</td>
+<td align="left">2024-03</td>
+<td align="left">9.4%</td>
+<td align="left">-1.3% to 16.3%</td>
+</tr>
+<tr class="odd">
+<td align="left">Influenza test positivity</td>
+<td align="left">2024-03</td>
+<td align="left">9.3%</td>
+<td align="left">1.7% to 15.2%</td>
+</tr>
+<tr class="even">
+<td align="left">RSV test positivity</td>
+<td align="left">2024-03</td>
+<td align="left">-7.2%</td>
+<td align="left">-21.6% to 1.8%</td>
+</tr>
+</tbody>
+</table>
+<p>In ISO week 2024-03, the consultation share and influenza positivity
+both have intervals above zero. The admissions estimate is positive and
+the RSV estimate is negative. Both intervals include zero, so either
+series could have moved in the other direction.</p>
+<p>Doubling both positive tests and total tests would leave positivity
+unchanged. For admissions the report uses counts. Late reports can
+change the most recent estimates.</p>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ggplot2.tidyverse.org" class="external-link">ggplot2</a></span><span class="op">)</span></span>
 <span><span class="va">pd</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/data.table/man/copy.html" class="external-link">copy</a></span><span class="op">(</span><span class="va">res</span><span class="op">)</span></span>
-<span><span class="va">pd</span><span class="op">[</span>, <span class="va">label</span> <span class="op">:=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="va">indicator_tag</span>, <span class="va">location_code</span>, sep <span class="op">=</span> <span class="st">" / "</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="va">pd</span><span class="op">[</span>, <span class="va">label</span> <span class="op">:=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="va">indicator_tag</span>, <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">source</span> <span class="op">==</span> <span class="st">"hosp"</span>, <span class="st">"count"</span>, <span class="st">"share"</span><span class="op">)</span>, <span class="va">location_code</span>, sep <span class="op">=</span> <span class="st">" / "</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="va">pd</span><span class="op">[</span><span class="va">age</span> <span class="op">!=</span> <span class="st">"total"</span> <span class="op">|</span> <span class="va">sex</span> <span class="op">!=</span> <span class="st">"total"</span>, <span class="va">label</span> <span class="op">:=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="va">label</span>, <span class="va">age</span>, <span class="va">sex</span>, sep <span class="op">=</span> <span class="st">" / "</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="va">pd</span><span class="op">[</span>, <span class="va">analysis</span> <span class="op">:=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="va">label</span>, <span class="va">isoyearweek</span>, sep <span class="op">=</span> <span class="st">"  "</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="va">q</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">pd</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>y <span class="op">=</span> <span class="va">analysis</span>, x <span class="op">=</span> <span class="va">growth_pct</span>, xmin <span class="op">=</span> <span class="va">growth_pct_p05</span>, xmax <span class="op">=</span> <span class="va">growth_pct_p95</span>, colour <span class="op">=</span> <span class="va">p_increasing</span><span class="op">)</span><span class="op">)</span></span>
@@ -252,7 +342,7 @@ may report different weeks.</p>
 <span><span class="va">q</span> <span class="op">&lt;-</span> <span class="va">q</span> <span class="op">+</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_minimal</a></span><span class="op">(</span>base_size <span class="op">=</span> <span class="fl">11</span><span class="op">)</span></span>
 <span><span class="va">q</span> <span class="op">&lt;-</span> <span class="va">q</span> <span class="op">+</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span>axis.line <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_line</a></span><span class="op">(</span>colour <span class="op">=</span> <span class="st">"black"</span>, linewidth <span class="op">=</span> <span class="fl">0.6</span><span class="op">)</span>, axis.ticks <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_line</a></span><span class="op">(</span>colour <span class="op">=</span> <span class="st">"black"</span>, linewidth <span class="op">=</span> <span class="fl">0.6</span><span class="op">)</span>, axis.text <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_text</a></span><span class="op">(</span>colour <span class="op">=</span> <span class="st">"black"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">q</span></span></code></pre></div>
-<p><img src="case-study-pipeline_files/figure-html/unnamed-chunk-6-1.png" class="r-plt" alt="" width="672"></p>
+<p><img src="case-study-pipeline_files/figure-html/unnamed-chunk-9-1.png" class="r-plt" alt="Weekly growth with 90% intervals for ten synthetic series. National consultation share and influenza positivity have intervals above zero. National admissions and RSV intervals cross zero." width="672"></p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>
@@ -275,6 +365,36 @@ may report different weeks.</p>
 
 
 
+<script>
+(() => {
+  const lead = document.querySelector(".template-article main > .page-header + p");
+  const label = p => p?.querySelector(":scope > strong:first-child");
+  const goal = label(lead)?.textContent.trim().replace("’", "'");
+  if (goal !== "What you'll learn") return;
 
-  </body>
+  const table = document.createElement("table");
+  table.className = "rw-aim";
+  table.setAttribute("aria-label", "Article overview");
+  lead.before(table);
+  let p = lead;
+  do {
+    const next = p.nextElementSibling;
+    const heading = label(p);
+    const row = table.insertRow();
+    const th = document.createElement("th");
+    th.scope = "row";
+    th.textContent = p === lead ? "Aim of this article" : heading.textContent;
+    row.append(th);
+    heading.remove();
+    const cell = row.insertCell();
+    cell.append(...p.childNodes);
+    if (cell.firstChild?.nodeType === Node.TEXT_NODE) {
+      cell.firstChild.data = cell.firstChild.data.trimStart();
+    }
+    p.remove();
+    p = next;
+  } while (p?.matches("p") && label(p) && p.querySelector("strong + code"));
+})();
+</script>
+</body>
 </html>

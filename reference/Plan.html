@@ -23,8 +23,9 @@ An analysis is one argset plus one action function."><meta property="og:image" c
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/functions.html">Find an article by function</a></li>
     <li><a class="dropdown-item" href="../articles/plnr.html">Introduction to plnr</a></li>
-    <li><a class="dropdown-item" href="../articles/tutorials.html">Tutorials</a></li>
-    <li><a class="dropdown-item" href="../articles/adding_analyses.html">Building plans from combinations of arguments</a></li>
+    <li><a class="dropdown-item" href="../articles/tutorials.html">Your first plan in R</a></li>
+    <li><a class="dropdown-item" href="../articles/adding_analyses.html">Adding analyses to a plan</a></li>
+    <li><a class="dropdown-item" href="../articles/inputs.html">Which analyses can share data?</a></li>
     <li><a class="dropdown-item" href="../articles/parallel.html">Running analyses in parallel</a></li>
     <li><a class="dropdown-item" href="../articles/case-study.html">Case study: weekly surveillance over many registries</a></li>
     <li><a class="dropdown-item" href="../articles/case-study-contract.html">Case study, part 1: a contract for each registry</a></li>
@@ -1027,10 +1028,10 @@ of analysis <code>i</code> returns.</p>
 <span class="r-in"><span><span class="va">p</span><span class="op">$</span><span class="fu">get_argsets_as_dt</span><span class="op">(</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                           name_analysis index_analysis  var_1  var_2</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                                  &lt;char&gt;          &lt;int&gt; &lt;list&gt; &lt;list&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1: a60859b5-b14d-47bc-ac6b-9b95dea15239              1      1      i</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2: f211685e-7b39-4b46-948f-14342921e4f4              2      1      j</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3: c296b2f1-10cb-4a02-9411-df660654f92c              3      2      i</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4: ae87062b-3680-4a47-a8bf-ab9aae4a32e7              4      2      j</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1: 45d25731-6833-4796-9315-981f2c1bb8b4              1      1      i</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2: b1097856-65b9-41aa-8512-31111592a155              2      1      j</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3: 6c5cdaae-646b-4906-a384-bcc6d97c1568              3      2      i</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4: c9350f2c-8226-41a9-bafc-3afb47f5c845              4      2      j</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co">## ------------------------------------------------</span></span></span>
 <span class="r-in"><span><span class="co">## Method `Plan$add_analysis()`</span></span></span>
@@ -1321,6 +1322,35 @@ of analysis <code>i</code> returns.</p>
 
 
 
+<script>
+(() => {
+  const lead = document.querySelector(".template-article main > .page-header + p");
+  const label = p => p?.querySelector(":scope > strong:first-child");
+  const goal = label(lead)?.textContent.trim().replace("’", "'");
+  if (goal !== "What you'll learn") return;
 
-  </body></html>
+  const table = document.createElement("table");
+  table.className = "rw-aim";
+  table.setAttribute("aria-label", "Article overview");
+  lead.before(table);
+  let p = lead;
+  do {
+    const next = p.nextElementSibling;
+    const heading = label(p);
+    const row = table.insertRow();
+    const th = document.createElement("th");
+    th.scope = "row";
+    th.textContent = p === lead ? "Aim of this article" : heading.textContent;
+    row.append(th);
+    heading.remove();
+    const cell = row.insertCell();
+    cell.append(...p.childNodes);
+    if (cell.firstChild?.nodeType === Node.TEXT_NODE) {
+      cell.firstChild.data = cell.firstChild.data.trimStart();
+    }
+    p.remove();
+    p = next;
+  } while (p?.matches("p") && label(p) && p.querySelector("strong + code"));
+})();
+</script></body></html>
 

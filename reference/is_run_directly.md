@@ -23,8 +23,8 @@ function, it returns `FALSE`, so the lines do nothing.
 
 ## See also
 
-[Introduction to plnr](https://www.rwhite.no/plnr/articles/plnr.html),
-whose "Debugging" section shows the pattern.
+[Debugging a clinic
+plan](https://www.rwhite.no/plnr/articles/tutorials.html#debugging).
 
 Other plan helpers:
 [`Plan`](https://www.rwhite.no/plnr/reference/Plan.md),

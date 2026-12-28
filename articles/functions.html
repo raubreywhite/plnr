@@ -43,8 +43,9 @@
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
 <li><a class="dropdown-item" href="../articles/functions.html">Find an article by function</a></li>
     <li><a class="dropdown-item" href="../articles/plnr.html">Introduction to plnr</a></li>
-    <li><a class="dropdown-item" href="../articles/tutorials.html">Tutorials</a></li>
-    <li><a class="dropdown-item" href="../articles/adding_analyses.html">Building plans from combinations of arguments</a></li>
+    <li><a class="dropdown-item" href="../articles/tutorials.html">Your first plan in R</a></li>
+    <li><a class="dropdown-item" href="../articles/adding_analyses.html">Adding analyses to a plan</a></li>
+    <li><a class="dropdown-item" href="../articles/inputs.html">Which analyses can share data?</a></li>
     <li><a class="dropdown-item" href="../articles/parallel.html">Running analyses in parallel</a></li>
     <li><a class="dropdown-item" href="../articles/case-study.html">Case study: weekly surveillance over many registries</a></li>
     <li><a class="dropdown-item" href="../articles/case-study-contract.html">Case study, part 1: a contract for each registry</a></li>
@@ -98,8 +99,18 @@ for <code>Plan$run_one()</code> if your script uses
 <code>p$run_one()</code>.</p>
 <p>Variants use the same approach. The linked article explains what
 changes and checks each result.</p>
-<p>For a first plan, start with <a href="tutorials.html">the clinic
-tutorial</a>. For an older script, see <a href="deprecated.html">deprecated calls</a>.</p>
+<p>Start with <a href="plnr.html">why a plan helps</a>, then <a href="tutorials.html">build your first plan in R</a>. For an older
+script, see <a href="deprecated.html">deprecated calls</a>.</p>
+<style>
+@media (max-width: 767px) {
+  main table.table thead { position:absolute; clip-path:inset(50%); width:1px; height:1px; overflow:hidden }
+  main table.table :is(tbody,tr,td) { display:block; width:100% }
+  main table.table tr { padding:.65rem 0; border-bottom:1px solid #cfc4b5 }
+  main table.table td { padding:.15rem 0; border:none; hyphens:none }
+  main table.table td:empty { display:none }
+  main table.table td:nth-child(2):not(:empty)::before { content:"Variants "; color:#8a1c1c }
+}
+</style>
 <table class="table">
 <colgroup>
 <col width="25%">
@@ -115,18 +126,20 @@ tutorial</a>. For an older script, see <a href="deprecated.html">deprecated call
 <tr class="odd">
 <td align="left"><code><a href="../reference/expand_list.html">expand_list()</a></code></td>
 <td align="left"></td>
-<td align="left"><a href="adding_analyses.html">Building plans from
-combinations of arguments</a></td>
+<td align="left"><a href="adding_analyses.html#every-combination">Adding
+analyses to a plan</a></td>
 </tr>
 <tr class="even">
 <td align="left"><code><a href="../reference/get_anything.html">get_anything()</a></code></td>
 <td align="left"></td>
-<td align="left"><a href="plnr.html">Introduction to plnr</a></td>
+<td align="left"><a href="adding_analyses.html#function-names">Adding
+analyses to a plan</a></td>
 </tr>
 <tr class="odd">
 <td align="left"><code><a href="../reference/is_run_directly.html">is_run_directly()</a></code></td>
 <td align="left"></td>
-<td align="left"><a href="plnr.html">Introduction to plnr</a></td>
+<td align="left"><a href="tutorials.html#debugging">Your first plan in
+R</a></td>
 </tr>
 <tr class="even">
 <td align="left"><code>Plan$add_analysis()</code></td>
@@ -134,162 +147,175 @@ combinations of arguments</a></td>
 <code>Plan$add_analysis_from_list()</code>,
 <code>Plan$add_analysis_from_df()</code>
 </td>
-<td align="left"><a href="adding_analyses.html">Building plans from
-combinations of arguments</a></td>
-</tr>
-<tr class="odd">
-<td align="left"><code>Plan$add_analysis()</code></td>
-<td align="left"></td>
-<td align="left"><a href="plnr.html">Introduction to plnr</a></td>
-</tr>
-<tr class="even">
-<td align="left"><code>Plan$add_argset_from_df()</code></td>
-<td align="left"></td>
-<td align="left"><a href="adding_analyses.html">Building plans from
-combinations of arguments</a></td>
+<td align="left"><a href="adding_analyses.html#when-you-already-know-the-function">Adding
+analyses to a plan</a></td>
 </tr>
 <tr class="odd">
 <td align="left"><code>Plan$add_argset_from_df()</code></td>
 <td align="left"></td>
-<td align="left"><a href="case-study-pipeline.html">Case study, part 2:
-one pipeline over every registry</a></td>
+<td align="left"><a href="adding_analyses.html#selected-combinations">Adding analyses to a
+plan</a></td>
 </tr>
 <tr class="even">
+<td align="left"><code>Plan$add_argset_from_df()</code></td>
+<td align="left"></td>
+<td align="left"><a href="case-study-pipeline.html#derive-the-analyses-from-the-extract">Case
+study, part 2: one pipeline over every registry</a></td>
+</tr>
+<tr class="odd">
 <td align="left"><code>Plan$add_argset_from_list()</code></td>
 <td align="left"></td>
-<td align="left"><a href="adding_analyses.html">Building plans from
-combinations of arguments</a></td>
+<td align="left"><a href="adding_analyses.html#every-combination">Adding
+analyses to a plan</a></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left"><code>Plan$add_argset()</code></td>
 <td align="left"></td>
-<td align="left"><a href="tutorials.html">Tutorials</a></td>
-</tr>
-<tr class="even">
-<td align="left"><code>Plan$add_data()</code></td>
-<td align="left"></td>
-<td align="left"><a href="case-study-pipeline.html">Case study, part 2:
-one pipeline over every registry</a></td>
+<td align="left"><a href="tutorials.html#set-up-the-plan">Your first
+plan in R</a></td>
 </tr>
 <tr class="odd">
 <td align="left"><code>Plan$add_data()</code></td>
 <td align="left"></td>
-<td align="left"><a href="tutorials.html">Tutorials</a></td>
+<td align="left"><a href="case-study-pipeline.html#load-each-registry-once">Case study, part
+2: one pipeline over every registry</a></td>
 </tr>
 <tr class="even">
+<td align="left"><code>Plan$add_data()</code></td>
+<td align="left"></td>
+<td align="left"><a href="tutorials.html#set-up-the-plan">Your first
+plan in R</a></td>
+</tr>
+<tr class="odd">
 <td align="left"><code>Plan$apply_action_fn_to_all_argsets()</code></td>
 <td align="left"></td>
-<td align="left"><a href="tutorials.html">Tutorials</a></td>
+<td align="left"><a href="tutorials.html#check-the-calculation">Your
+first plan in R</a></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left"><code>Plan$clone()</code></td>
 <td align="left"></td>
-<td align="left"><a href="parallel.html">Running analyses in
+<td align="left"><a href="parallel.html#socket-workers-with-foreach">Running analyses in
 parallel</a></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left"><code>Plan$get_analysis()</code></td>
 <td align="left"></td>
-<td align="left"><a href="plnr.html">Introduction to plnr</a></td>
+<td align="left"><a href="tutorials.html#debugging">Your first plan in
+R</a></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left"><code>Plan$get_argset()</code></td>
 <td align="left"></td>
-<td align="left"><a href="plnr.html">Introduction to plnr</a></td>
+<td align="left"><a href="tutorials.html#debugging">Your first plan in
+R</a></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left"><code>Plan$get_argsets_as_dt()</code></td>
 <td align="left"></td>
-<td align="left"><a href="tutorials.html">Tutorials</a></td>
+<td align="left"><a href="tutorials.html#set-up-the-plan">Your first
+plan in R</a></td>
+</tr>
+<tr class="even">
+<td align="left"><code>Plan$get_data()</code></td>
+<td align="left"></td>
+<td align="left"><a href="case-study-pipeline.html#derive-the-analyses-from-the-extract">Case
+study, part 2: one pipeline over every registry</a></td>
 </tr>
 <tr class="odd">
 <td align="left"><code>Plan$get_data()</code></td>
 <td align="left"></td>
-<td align="left"><a href="case-study-pipeline.html">Case study, part 2:
-one pipeline over every registry</a></td>
+<td align="left"><a href="inputs.html#keep-the-data-you-checked">Which
+analyses can share data?</a></td>
 </tr>
 <tr class="even">
 <td align="left"><code>Plan$get_data()</code></td>
 <td align="left"></td>
-<td align="left"><a href="plnr.html">Introduction to plnr</a></td>
+<td align="left"><a href="tutorials.html#debugging">Your first plan in
+R</a></td>
 </tr>
 <tr class="odd">
 <td align="left"><code>Plan$new()</code></td>
 <td align="left"></td>
-<td align="left"><a href="tutorials.html">Tutorials</a></td>
+<td align="left"><a href="tutorials.html#set-up-the-plan">Your first
+plan in R</a></td>
 </tr>
 <tr class="even">
 <td align="left"><code>Plan$run_all_parallel()</code></td>
 <td align="left"></td>
-<td align="left"><a href="parallel.html">Running analyses in
-parallel</a></td>
+<td align="left"><a href="parallel.html#forked-processes">Running
+analyses in parallel</a></td>
 </tr>
 <tr class="odd">
 <td align="left"><code>Plan$run_all_progress()</code></td>
 <td align="left"></td>
-<td align="left"><a href="parallel.html">Running analyses in
+<td align="left"><a href="parallel.html#progress">Running analyses in
 parallel</a></td>
 </tr>
 <tr class="even">
 <td align="left"><code>Plan$run_all_with_data()</code></td>
 <td align="left"></td>
-<td align="left"><a href="case-study-pipeline.html">Case study, part 2:
+<td align="left"><a href="case-study-pipeline.html#one-action-function">Case study, part 2:
 one pipeline over every registry</a></td>
 </tr>
 <tr class="odd">
 <td align="left"><code>Plan$run_all_with_data()</code></td>
 <td align="left"><code>Plan$run_one_with_data()</code></td>
-<td align="left"><a href="plnr.html">Introduction to plnr</a></td>
+<td align="left"><a href="inputs.html#keep-the-data-you-checked">Which
+analyses can share data?</a></td>
 </tr>
 <tr class="even">
 <td align="left"><code>Plan$run_all_with_data()</code></td>
 <td align="left"></td>
-<td align="left"><a href="tutorials.html">Tutorials</a></td>
+<td align="left"><a href="tutorials.html#your-turn">Your first plan in
+R</a></td>
 </tr>
 <tr class="odd">
 <td align="left"><code>Plan$run_all()</code></td>
 <td align="left"></td>
-<td align="left"><a href="tutorials.html">Tutorials</a></td>
+<td align="left"><a href="tutorials.html#check-the-calculation">Your
+first plan in R</a></td>
 </tr>
 <tr class="even">
 <td align="left"><code>Plan$run_one()</code></td>
 <td align="left"></td>
-<td align="left"><a href="tutorials.html">Tutorials</a></td>
+<td align="left"><a href="tutorials.html#check-the-calculation">Your
+first plan in R</a></td>
 </tr>
 <tr class="odd">
 <td align="left"><code>Plan$set_progress()</code></td>
 <td align="left"><code>Plan$set_progressor()</code></td>
-<td align="left"><a href="parallel.html">Running analyses in
+<td align="left"><a href="parallel.html#choose-where-to-show-progress">Running analyses in
 parallel</a></td>
 </tr>
 <tr class="even">
 <td align="left"><code>Plan$set_use_foreach()</code></td>
 <td align="left"></td>
-<td align="left"><a href="parallel.html">Running analyses in
+<td align="left"><a href="parallel.html#socket-workers-with-foreach">Running analyses in
 parallel</a></td>
 </tr>
 <tr class="odd">
 <td align="left"><code>Plan$set_verbose()</code></td>
 <td align="left"></td>
-<td align="left"><a href="parallel.html">Running analyses in
+<td align="left"><a href="parallel.html#progress">Running analyses in
 parallel</a></td>
 </tr>
 <tr class="even">
 <td align="left"><code>Plan$x_length()</code></td>
 <td align="left"></td>
-<td align="left"><a href="adding_analyses.html">Building plans from
-combinations of arguments</a></td>
+<td align="left"><a href="adding_analyses.html#every-combination">Adding
+analyses to a plan</a></td>
 </tr>
 <tr class="odd">
 <td align="left"><code>Plan$x_seq_along()</code></td>
 <td align="left"></td>
-<td align="left"><a href="adding_analyses.html">Building plans from
-combinations of arguments</a></td>
+<td align="left"><a href="adding_analyses.html#every-combination">Adding
+analyses to a plan</a></td>
 </tr>
 <tr class="even">
 <td align="left"><code><a href="../reference/set_opts.html">set_opts()</a></code></td>
 <td align="left"></td>
-<td align="left"><a href="parallel.html">Running analyses in
+<td align="left"><a href="parallel.html#choose-where-to-show-progress">Running analyses in
 parallel</a></td>
 </tr>
 </tbody>
@@ -316,6 +342,36 @@ lists the example and test functions.</p>
 
 
 
+<script>
+(() => {
+  const lead = document.querySelector(".template-article main > .page-header + p");
+  const label = p => p?.querySelector(":scope > strong:first-child");
+  const goal = label(lead)?.textContent.trim().replace("’", "'");
+  if (goal !== "What you'll learn") return;
 
-  </body>
+  const table = document.createElement("table");
+  table.className = "rw-aim";
+  table.setAttribute("aria-label", "Article overview");
+  lead.before(table);
+  let p = lead;
+  do {
+    const next = p.nextElementSibling;
+    const heading = label(p);
+    const row = table.insertRow();
+    const th = document.createElement("th");
+    th.scope = "row";
+    th.textContent = p === lead ? "Aim of this article" : heading.textContent;
+    row.append(th);
+    heading.remove();
+    const cell = row.insertCell();
+    cell.append(...p.childNodes);
+    if (cell.firstChild?.nodeType === Node.TEXT_NODE) {
+      cell.firstChild.data = cell.firstChild.data.trimStart();
+    }
+    p.remove();
+    p = next;
+  } while (p?.matches("p") && label(p) && p.querySelector("strong + code"));
+})();
+</script>
+</body>
 </html>

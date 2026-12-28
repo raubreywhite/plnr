@@ -21,8 +21,9 @@
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/functions.html">Find an article by function</a></li>
     <li><a class="dropdown-item" href="../articles/plnr.html">Introduction to plnr</a></li>
-    <li><a class="dropdown-item" href="../articles/tutorials.html">Tutorials</a></li>
-    <li><a class="dropdown-item" href="../articles/adding_analyses.html">Building plans from combinations of arguments</a></li>
+    <li><a class="dropdown-item" href="../articles/tutorials.html">Your first plan in R</a></li>
+    <li><a class="dropdown-item" href="../articles/adding_analyses.html">Adding analyses to a plan</a></li>
+    <li><a class="dropdown-item" href="../articles/inputs.html">Which analyses can share data?</a></li>
     <li><a class="dropdown-item" href="../articles/parallel.html">Running analyses in parallel</a></li>
     <li><a class="dropdown-item" href="../articles/case-study.html">Case study: weekly surveillance over many registries</a></li>
     <li><a class="dropdown-item" href="../articles/case-study-contract.html">Case study, part 1: a contract for each registry</a></li>
@@ -61,24 +62,26 @@
       <dl><dt><a href="functions.html">Find an article by function</a></dt>
         <dd>
         </dd><dt><a href="plnr.html">Introduction to plnr</a></dt>
-        <dd>
-        </dd><dt><a href="tutorials.html">Tutorials</a></dt>
-        <dd>
-        </dd><dt><a href="adding_analyses.html">Building plans from combinations of arguments</a></dt>
-        <dd>
+        <dd><p>Lessons 1 and 2. Why use a plan? Which inputs determine the result?</p>
+        </dd><dt><a href="tutorials.html">Your first plan in R</a></dt>
+        <dd><p>Lessons 3 and 4. Build a clinic plan and diagnose a wrong total.</p>
+        </dd><dt><a href="adding_analyses.html">Adding analyses to a plan</a></dt>
+        <dd><p>Lessons 5 and 6. Use different calculations and choose combinations of arguments.</p>
+        </dd><dt><a href="inputs.html">Which analyses can share data?</a></dt>
+        <dd><p>Lesson 7. Reproduce a report and choose when to load a new sample.</p>
         </dd><dt><a href="parallel.html">Running analyses in parallel</a></dt>
-        <dd>
+        <dd><p>Lesson 8 (optional). Predict which analyses can run independently.</p>
       </dd></dl></div>
     <div class="section ">
       <h3>Case study: many registries</h3>
       <div class="section-desc"></div>
 
       <dl><dt><a href="case-study.html">Case study: weekly surveillance over many registries</a></dt>
-        <dd>
+        <dd><p>Lesson 9. Decide who fixes a changed registry or a changed method.</p>
         </dd><dt><a href="case-study-contract.html">Case study, part 1: a contract for each registry</a></dt>
-        <dd>
+        <dd><p>Lesson 10. Check the reporting dates and catch duplicate records.</p>
         </dd><dt><a href="case-study-pipeline.html">Case study, part 2: one pipeline over every registry</a></dt>
-        <dd>
+        <dd><p>Lesson 11. Estimate and interpret trends across the available series.</p>
       </dd></dl></div>
     <div class="section ">
       <h3>Maintaining older scripts</h3>
@@ -104,6 +107,35 @@
 
 
 
+<script>
+(() => {
+  const lead = document.querySelector(".template-article main > .page-header + p");
+  const label = p => p?.querySelector(":scope > strong:first-child");
+  const goal = label(lead)?.textContent.trim().replace("’", "'");
+  if (goal !== "What you'll learn") return;
 
-  </body></html>
+  const table = document.createElement("table");
+  table.className = "rw-aim";
+  table.setAttribute("aria-label", "Article overview");
+  lead.before(table);
+  let p = lead;
+  do {
+    const next = p.nextElementSibling;
+    const heading = label(p);
+    const row = table.insertRow();
+    const th = document.createElement("th");
+    th.scope = "row";
+    th.textContent = p === lead ? "Aim of this article" : heading.textContent;
+    row.append(th);
+    heading.remove();
+    const cell = row.insertCell();
+    cell.append(...p.childNodes);
+    if (cell.firstChild?.nodeType === Node.TEXT_NODE) {
+      cell.firstChild.data = cell.firstChild.data.trimStart();
+    }
+    p.remove();
+    p = next;
+  } while (p?.matches("p") && label(p) && p.querySelector("strong + code"));
+})();
+</script></body></html>
 

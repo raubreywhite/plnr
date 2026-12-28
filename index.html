@@ -46,8 +46,9 @@
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
 <li><a class="dropdown-item" href="articles/functions.html">Find an article by function</a></li>
     <li><a class="dropdown-item" href="articles/plnr.html">Introduction to plnr</a></li>
-    <li><a class="dropdown-item" href="articles/tutorials.html">Tutorials</a></li>
-    <li><a class="dropdown-item" href="articles/adding_analyses.html">Building plans from combinations of arguments</a></li>
+    <li><a class="dropdown-item" href="articles/tutorials.html">Your first plan in R</a></li>
+    <li><a class="dropdown-item" href="articles/adding_analyses.html">Adding analyses to a plan</a></li>
+    <li><a class="dropdown-item" href="articles/inputs.html">Which analyses can share data?</a></li>
     <li><a class="dropdown-item" href="articles/parallel.html">Running analyses in parallel</a></li>
     <li><a class="dropdown-item" href="articles/case-study.html">Case study: weekly surveillance over many registries</a></li>
     <li><a class="dropdown-item" href="articles/case-study-contract.html">Case study, part 1: a contract for each registry</a></li>
@@ -191,6 +192,36 @@ Run the analyses in sequence, or in parallel through a foreach backend. The resu
 
 
 
+<script>
+(() => {
+  const lead = document.querySelector(".template-article main > .page-header + p");
+  const label = p => p?.querySelector(":scope > strong:first-child");
+  const goal = label(lead)?.textContent.trim().replace("’", "'");
+  if (goal !== "What you'll learn") return;
 
-  </body>
+  const table = document.createElement("table");
+  table.className = "rw-aim";
+  table.setAttribute("aria-label", "Article overview");
+  lead.before(table);
+  let p = lead;
+  do {
+    const next = p.nextElementSibling;
+    const heading = label(p);
+    const row = table.insertRow();
+    const th = document.createElement("th");
+    th.scope = "row";
+    th.textContent = p === lead ? "Aim of this article" : heading.textContent;
+    row.append(th);
+    heading.remove();
+    const cell = row.insertCell();
+    cell.append(...p.childNodes);
+    if (cell.firstChild?.nodeType === Node.TEXT_NODE) {
+      cell.firstChild.data = cell.firstChild.data.trimStart();
+    }
+    p.remove();
+    p = next;
+  } while (p?.matches("p") && label(p) && p.querySelector("strong + code"));
+})();
+</script>
+</body>
 </html>
