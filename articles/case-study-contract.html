@@ -589,27 +589,16 @@ week had yet to start.</p>
 @media (prefers-reduced-motion: no-preference) {
   .plnr-figure .moving { transition: transform .45s, width .45s, x .45s }
 }
-.plnr-figure.report, .plnr-figure .grouping { max-width: 32rem }
+.plnr-figure .grouping { max-width: 32rem }
 .plnr-figure .grouping { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem }
 .plnr-figure .grouping button { padding: .65rem .15rem; display: grid; align-items: center; grid-template-rows: 1fr auto auto }
 .plnr-figure .grouping svg { max-width: 10rem; margin: .25rem auto }
-.plnr-figure.report table { display: table; margin: 1rem 0 0; width: 100%; table-layout: fixed; font: inherit }
-.plnr-figure.report :is(th,td) { text-align: center; padding: .25rem 0; border-bottom: 1px solid var(--rule) }
-.plnr-figure.report th { font-weight: 500 }
-.plnr-figure.report thead { background: #e9e3da }
-.plnr-figure.report tr.selected { background: #eee2d8 }
-.plnr-figure.report button { border: none; text-decoration: underline; text-underline-offset: .2em; padding: .4rem .2rem; width: 100% }
-.plnr-figure.report button[aria-pressed=true] { text-decoration: none }
-.plnr-figure.report input { width: 4rem; height: 44px; text-align: center; font: inherit; background: #fffaf3; border: 1px solid var(--accent); color: var(--accent) }
-.plnr-figure.report td.total { font-weight: 600 }
-.plnr-figure.report .excluded { text-decoration: line-through; color: #705e51 }
-.plnr-figure.report [role=status] { text-align: center }
-#plan-flow { max-width: 34rem; margin-inline: auto; container-type: inline-size }
+#plan-flow, #regional-plan { max-width: 34rem; margin-inline: auto; container-type: inline-size }
 #plan-flow .stages:not([hidden]) { display: grid; grid-template-columns: 4fr 1fr; margin-bottom: 1rem }
 #plan-flow .stages [role=group] { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)) }
 #plan-flow button { min-width: 0; font-size: clamp(.85rem, 4cqi, 1rem); padding: 0; border: 0; border-bottom: 2px solid var(--rule) }
 #plan-flow button[aria-pressed=true] { border-color: var(--accent) }
-#plan-flow .play { font-weight: 600 }
+#plan-flow .play, #regional-plan .play { font-weight: 600 }
 @container (max-width: 25rem) { #plan-flow button span { display: none } }
 #plan-flow svg { font: 17px var(--bs-body-font-family); text-anchor: middle; overflow: hidden }
 #plan-flow .term, #plan-flow .answer { font-size: 18px; font-weight: 650 }
@@ -622,6 +611,46 @@ week had yet to start.</p>
 #plan-flow .argset { fill: #dbe9cc; stroke: #82a071 }
 #plan-flow .link { fill: none; stroke: var(--accent); stroke-width: 2; marker-end: url(#plan-arrow) }
 #plan-flow figcaption { min-height: 5.6em; text-align: left; hyphens: none; text-wrap: pretty; font: inherit; color: inherit; margin: .65rem 0 0 }
+#clinic-plan[role=button] { cursor: pointer }
+#clinic-plan .edit { fill: #fffaf3; stroke: var(--accent) }
+#clinic-plan[role=button] text { fill: var(--accent); text-decoration: underline }
+#clinic-plan:focus-visible .edit { stroke-width: 3 }
+#plan-flow .changed { stroke: var(--accent); stroke-width: 2 }
+#regional-plan { --mon: #296463; --tue: #a64923; hyphens: none }
+#regional-plan .modes { display: grid; grid-template-columns: 2fr 2fr 1fr }
+#regional-plan button { font-size: clamp(.88rem, 4cqi, 1rem); padding: 0; border: 0; border-bottom: 2px solid var(--rule) }
+#regional-plan button[aria-pressed=true] { border-color: var(--accent) }
+#regional-plan .network { position: relative; margin-top: .8rem }
+#regional-plan svg { font: 18px var(--bs-body-font-family); text-anchor: middle }
+#regional-plan .name { font-weight: 650 }
+#regional-plan .visit-total { font: 600 30px var(--bs-body-font-family); fill: var(--mon) }
+#regional-plan .route { fill: none; stroke: #a48f7a; stroke-width: 2 }
+#regional-plan .mon { fill: var(--mon) }
+#regional-plan .tue { fill: var(--tue) }
+#regional-plan .rules button {
+  position: absolute; top: 27%; height: 18%; transform: translateX(-50%); line-height: 1.25;
+  border: 1px solid #a88e6d; background: #fff5da; color: #231c16; border-radius: 3px;
+}
+#regional-plan .rules button b { display: block; font-weight: 600 }
+#regional-plan .rules button span { text-decoration: underline; text-underline-offset: .2em; color: var(--accent) }
+#regional-plan .rules .shared { background: #d2e5e5; border-color: #709492 }
+#regional-plan .rules button:hover, #clinic-plan:hover .edit { background: white; fill: white }
+#regional-plan .key { display: flex; align-items: center; gap: 1rem; font-size: .95rem; border-block: 1px solid var(--rule) }
+#regional-plan .key span::before { content: ""; display: inline-block; width: .72em; height: .72em; background: var(--mon); margin-right: .3em; border-radius: 50% }
+#regional-plan .key span + span::before { background: var(--tue); border-radius: 1px }
+#regional-plan .west { margin-left: auto; border: none; text-decoration: underline; text-underline-offset: .2em }
+#regional-plan .west:disabled { visibility: hidden }
+#regional-plan figcaption { min-height: 5.6em; font: inherit; color: inherit; margin: .7rem 0; text-align: left }
+#regional-plan .input[role=button] { cursor: pointer }
+#regional-plan .input rect { fill: #fffaf3; stroke: #ac9182 }
+#regional-plan .input[role=button] .name { text-decoration: underline; fill: var(--accent) }
+#regional-plan .input[role=button]:hover rect { fill: white }
+#regional-plan .input[role=button]:focus-visible rect { stroke: var(--accent); stroke-width: 3 }
+#clinic-plan:focus { outline: none }
+#regional-plan .input:focus { outline: none }
+@media (prefers-reduced-motion: no-preference) {
+  #regional-plan .rules button { transition: left .33s ease, width .33s ease, background-color .33s }
+}
 </style>
 <script>
 /*

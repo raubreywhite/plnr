@@ -141,8 +141,7 @@ function receives the shared data and its argument set. The two calls
 return separate results.</desc><defs><marker id="plan-arrow" viewbox="0 0 10 10" refx="9" refy="5" markerwidth="5" markerheight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#8a1c1c"></path></marker></defs><g class="source"><rect x="68" y="2" width="304" height="50"></rect><text x="220" y="23" class="term">Data source</text><text x="220" y="43" class="example" data-role="A table or a function that reads it">Clinic
 visits by age and day</text></g><rect class="boundary" x="1" y="70" width="438" height="323" rx="5"></rect><text x="12" y="92" text-anchor="start" class="term">Plan</text><path class="link" d="M220 52V101"></path><text x="235" y="92" text-anchor="start" class="note" data-role="Load data">Load
 once</text><rect class="data" x="12" y="103" width="416" height="56" rx="3"></rect><text class="term" x="220" y="125">Data</text><text class="data-label" x="220" y="147" visibility="hidden">Named list
-of datasets</text><text class="counts" x="113" y="147">Ages 0–17 · 8,
-12</text><text class="counts" x="327" y="147">Ages 18+ · 15, 18</text><g class="lane" transform="translate(12 0)"><rect class="analysis" x="0" y="189" width="202" height="192" rx="4"></rect><text x="101" y="213" class="term">Analysis 1</text><path class="link shared" d="M20 159V313"></path><g class="inside"><rect class="argset" x="40" y="225" width="152" height="60" rx="3"></rect><text x="116" y="247" class="term">Argset</text><text x="116" y="271" data-role="Named arguments">Age 0–17</text><path class="link argument" d="M116 285V313"></path><rect class="action" x="10" y="315" width="182" height="56" rx="3"></rect><text x="101" y="337" class="term">Action function</text><text x="101" y="359" data-role="Calculation" data-task="Add visits">8 +
+of datasets</text><g id="clinic-plan"><rect x="13" y="103" width="179" height="56" fill="transparent"></rect><rect class="edit" x="24" y="127" width="178" height="30" rx="3" visibility="hidden"></rect><text class="counts" x="113" y="147">Ages 0–17 · 8, 12</text></g><text class="counts" x="327" y="147">Ages 18+ · 15, 18</text><g class="lane" transform="translate(12 0)"><rect class="analysis" x="0" y="189" width="202" height="192" rx="4"></rect><text x="101" y="213" class="term">Analysis 1</text><path class="link shared" d="M20 159V313"></path><g class="inside"><rect class="argset" x="40" y="225" width="152" height="60" rx="3"></rect><text x="116" y="247" class="term">Argset</text><text x="116" y="271" data-role="Named arguments">Age 0–17</text><path class="link argument" d="M116 285V313"></path><rect class="action" x="10" y="315" width="182" height="56" rx="3"></rect><text x="101" y="337" class="term">Action function</text><text x="101" y="359" data-role="Calculation" data-task="Add visits">8 +
 12</text></g><path class="link outgoing" d="M101 371V416"></path><text x="101" y="437" class="term">Result 1</text><text x="101" y="459" class="answer">20 visits</text></g><g class="lane" transform="translate(226 0)"><rect class="analysis" x="0" y="189" width="202" height="192" rx="4"></rect><text x="101" y="213" class="term">Analysis 2</text><path class="link shared" d="M20 159V313"></path><g class="inside"><rect class="argset" x="40" y="225" width="152" height="60" rx="3"></rect><text x="116" y="247" class="term">Argset</text><text x="116" y="271" data-role="Named arguments">Age 18+</text><path class="link argument" d="M116 285V313"></path><rect class="action" x="10" y="315" width="182" height="56" rx="3"></rect><text x="101" y="337" class="term">Action function</text><text x="101" y="359" data-role="Calculation" data-task="Add visits">15
 + 18</text></g><path class="link outgoing" d="M101 371V416"></path><text x="101" y="437" class="term">Result 2</text><text x="101" y="459" class="answer">33 visits</text></g></svg><figcaption>
 The function receives two named lists. The data contain the visits
@@ -221,6 +220,28 @@ dataset.</p>
 counted visits on Monday and Tuesday. The analyst copied it for South
 and East. When the report changed to Monday only, the analyst updated
 <code>north.R</code> and <code>south.R</code>.</p>
+<figure class="plnr-figure" id="regional-plan" hidden><div class="modes">
+<button type="button" class="scripts">
+Three scripts
+</button>
+<button type="button" class="common">
+One function
+</button>
+<button type="button" class="play">
+Replay
+</button>
+</div>
+<div class="network">
+<svg viewbox="0 0 440 408" role="group" aria-label="Regional files and visit counts"></svg><div class="rules">
+
+</div>
+</div>
+<div class="key">
+<span>Monday</span><span>Tuesday</span><button type="button" class="west">Add
+West</button>
+</div>
+<figcaption role="status"><span></span><span class="visually-hidden"></span>
+</figcaption></figure><div id="script-example">
 <table class="table">
 <thead><tr class="header">
 <th>Script</th>
@@ -249,34 +270,32 @@ and East. When the report changed to Monday only, the analyst updated
 </tr>
 </tbody>
 </table>
+</div>
 <p>East recorded 6 visits on Monday. Its script still includes the 4
-visits on Tuesday, so the report gives 10. A shared function would let
-the analyst change the reporting period in one place.</p>
+visits on Tuesday, so the report gives 10. A check that each script ran
+successfully would miss the discrepancy.</p>
 <div class="section level3">
-<h3 id="one-analysis-for-each-regional-file">One analysis for each regional file<a class="anchor" aria-label="anchor" href="#one-analysis-for-each-regional-file"></a>
+<h3 id="one-rule-for-the-reporting-period">One rule for the reporting period<a class="anchor" aria-label="anchor" href="#one-rule-for-the-reporting-period"></a>
 </h3>
-<p>The clinic used one table for both age groups. The regional plan has
-a separate table for each region. Each file reader supplies a table
-under its region’s name. Each argset specifies a region. The action
-function uses that name to select the table and counts visits over the
-reporting period.</p>
-<p>The plan supplies both inputs directly. If the function took the
-region from the R workspace, it could reuse the previous region by
-mistake. East could then report South’s 15 visits. Listing the analyses
-also makes it possible to spot an omitted region before running the
-report.</p>
+<p>The plan records a data source for each regional file. An argset
+identifies the region for each analysis. All three analyses call the
+same action function. It selects the regional table by name and adds
+visits for the days in the report.</p>
+<p>The reporting period belongs in the shared calculation here because
+every region uses the same dates. Switching to Monday changes every
+result. If regions reported over different periods, the dates could go
+in each region’s argset.</p>
+<p>A fourth region, West, reports 11 visits on Monday and 8 on Tuesday.
+Copying the old East script would give West 19 visits in a Monday
+report. In the plan, West needs a data source and another argset. The
+function set to Monday gives 11.</p>
 </div>
 <div class="section level3">
-<h3 id="changing-the-region-or-the-data">Changing the region or the data<a class="anchor" aria-label="anchor" href="#changing-the-region-or-the-data"></a>
+<h3 id="a-correction-to-the-source">A correction to the source<a class="anchor" aria-label="anchor" href="#a-correction-to-the-source"></a>
 </h3>
-<p>To run the analysis for South, use the South argset with the same
-data. If South corrects its count from 15 to 16, update the South table.
-The list of analyses stays the same.</p>
-<figure class="plnr-figure report" id="regional-plan" hidden><figcaption>
-Select a region and the last day to include. Change Monday’s count for
-South from 15 to 16.
-</figcaption></figure><p>Changing 15 to 16 adds one visit to either report for South. The
-figures for North and East stay the same.</p>
+<p>Changing a count has a different effect. If South corrects Monday’s
+count from 15 to 16, update its table and rerun the plan. The function
+and the argsets stay the same. Only South’s result changes.</p>
 <details><summary>
 Compare the reports before and after the correction
 </summary><table class="table">
@@ -318,38 +337,13 @@ Compare the reports before and after the correction
 <div class="section level2">
 <h2 id="one-table-two-age-groups">One table, two age groups<a class="anchor" aria-label="anchor" href="#one-table-two-age-groups"></a>
 </h2>
-<p>Return to the clinic in the diagram. The report covers both days. The
-clinic has corrected Monday’s count for children.</p>
-<div id="clinic-source">
-<table class="table">
-<thead><tr class="header">
-<th>Age</th>
-<th align="right">Monday</th>
-<th align="right">Tuesday</th>
-<th align="right">Total visits</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td>0-17</td>
-<td align="right">8</td>
-<td align="right">12</td>
-<td align="right">20</td>
-</tr>
-<tr class="even">
-<td>18 and over</td>
-<td align="right">15</td>
-<td align="right">18</td>
-<td align="right">33</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>Here the argset specifies an age group. The action function selects
-the records for that group and adds the counts for both days.</p>
-<figure class="plnr-figure report" id="clinic-plan" hidden><figcaption>
-Select an age group to trace its visits. Change Monday’s count for
-children from 8 to 9.
-</figcaption></figure><style>
+<p>In the <a href="#plan-flow">clinic plan</a>, the records for both age
+groups come from the same table. The clinic corrects Monday’s count for
+children from 8 to 9. Both calls receive the corrected table.</p>
+<p>The children’s argset selects the corrected record, so their total
+rises from 20 to 21. The adult total stays at 33. If the report also
+included a total for all ages, that result would rise from 53 to 54.</p>
+<style>
 .plnr-figure {
   --accent: #8a1c1c;
   --rule: #cfc4b5;
@@ -373,27 +367,16 @@ children from 8 to 9.
 @media (prefers-reduced-motion: no-preference) {
   .plnr-figure .moving { transition: transform .45s, width .45s, x .45s }
 }
-.plnr-figure.report, .plnr-figure .grouping { max-width: 32rem }
+.plnr-figure .grouping { max-width: 32rem }
 .plnr-figure .grouping { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem }
 .plnr-figure .grouping button { padding: .65rem .15rem; display: grid; align-items: center; grid-template-rows: 1fr auto auto }
 .plnr-figure .grouping svg { max-width: 10rem; margin: .25rem auto }
-.plnr-figure.report table { display: table; margin: 1rem 0 0; width: 100%; table-layout: fixed; font: inherit }
-.plnr-figure.report :is(th,td) { text-align: center; padding: .25rem 0; border-bottom: 1px solid var(--rule) }
-.plnr-figure.report th { font-weight: 500 }
-.plnr-figure.report thead { background: #e9e3da }
-.plnr-figure.report tr.selected { background: #eee2d8 }
-.plnr-figure.report button { border: none; text-decoration: underline; text-underline-offset: .2em; padding: .4rem .2rem; width: 100% }
-.plnr-figure.report button[aria-pressed=true] { text-decoration: none }
-.plnr-figure.report input { width: 4rem; height: 44px; text-align: center; font: inherit; background: #fffaf3; border: 1px solid var(--accent); color: var(--accent) }
-.plnr-figure.report td.total { font-weight: 600 }
-.plnr-figure.report .excluded { text-decoration: line-through; color: #705e51 }
-.plnr-figure.report [role=status] { text-align: center }
-#plan-flow { max-width: 34rem; margin-inline: auto; container-type: inline-size }
+#plan-flow, #regional-plan { max-width: 34rem; margin-inline: auto; container-type: inline-size }
 #plan-flow .stages:not([hidden]) { display: grid; grid-template-columns: 4fr 1fr; margin-bottom: 1rem }
 #plan-flow .stages [role=group] { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)) }
 #plan-flow button { min-width: 0; font-size: clamp(.85rem, 4cqi, 1rem); padding: 0; border: 0; border-bottom: 2px solid var(--rule) }
 #plan-flow button[aria-pressed=true] { border-color: var(--accent) }
-#plan-flow .play { font-weight: 600 }
+#plan-flow .play, #regional-plan .play { font-weight: 600 }
 @container (max-width: 25rem) { #plan-flow button span { display: none } }
 #plan-flow svg { font: 17px var(--bs-body-font-family); text-anchor: middle; overflow: hidden }
 #plan-flow .term, #plan-flow .answer { font-size: 18px; font-weight: 650 }
@@ -406,6 +389,46 @@ children from 8 to 9.
 #plan-flow .argset { fill: #dbe9cc; stroke: #82a071 }
 #plan-flow .link { fill: none; stroke: var(--accent); stroke-width: 2; marker-end: url(#plan-arrow) }
 #plan-flow figcaption { min-height: 5.6em; text-align: left; hyphens: none; text-wrap: pretty; font: inherit; color: inherit; margin: .65rem 0 0 }
+#clinic-plan[role=button] { cursor: pointer }
+#clinic-plan .edit { fill: #fffaf3; stroke: var(--accent) }
+#clinic-plan[role=button] text { fill: var(--accent); text-decoration: underline }
+#clinic-plan:focus-visible .edit { stroke-width: 3 }
+#plan-flow .changed { stroke: var(--accent); stroke-width: 2 }
+#regional-plan { --mon: #296463; --tue: #a64923; hyphens: none }
+#regional-plan .modes { display: grid; grid-template-columns: 2fr 2fr 1fr }
+#regional-plan button { font-size: clamp(.88rem, 4cqi, 1rem); padding: 0; border: 0; border-bottom: 2px solid var(--rule) }
+#regional-plan button[aria-pressed=true] { border-color: var(--accent) }
+#regional-plan .network { position: relative; margin-top: .8rem }
+#regional-plan svg { font: 18px var(--bs-body-font-family); text-anchor: middle }
+#regional-plan .name { font-weight: 650 }
+#regional-plan .visit-total { font: 600 30px var(--bs-body-font-family); fill: var(--mon) }
+#regional-plan .route { fill: none; stroke: #a48f7a; stroke-width: 2 }
+#regional-plan .mon { fill: var(--mon) }
+#regional-plan .tue { fill: var(--tue) }
+#regional-plan .rules button {
+  position: absolute; top: 27%; height: 18%; transform: translateX(-50%); line-height: 1.25;
+  border: 1px solid #a88e6d; background: #fff5da; color: #231c16; border-radius: 3px;
+}
+#regional-plan .rules button b { display: block; font-weight: 600 }
+#regional-plan .rules button span { text-decoration: underline; text-underline-offset: .2em; color: var(--accent) }
+#regional-plan .rules .shared { background: #d2e5e5; border-color: #709492 }
+#regional-plan .rules button:hover, #clinic-plan:hover .edit { background: white; fill: white }
+#regional-plan .key { display: flex; align-items: center; gap: 1rem; font-size: .95rem; border-block: 1px solid var(--rule) }
+#regional-plan .key span::before { content: ""; display: inline-block; width: .72em; height: .72em; background: var(--mon); margin-right: .3em; border-radius: 50% }
+#regional-plan .key span + span::before { background: var(--tue); border-radius: 1px }
+#regional-plan .west { margin-left: auto; border: none; text-decoration: underline; text-underline-offset: .2em }
+#regional-plan .west:disabled { visibility: hidden }
+#regional-plan figcaption { min-height: 5.6em; font: inherit; color: inherit; margin: .7rem 0; text-align: left }
+#regional-plan .input[role=button] { cursor: pointer }
+#regional-plan .input rect { fill: #fffaf3; stroke: #ac9182 }
+#regional-plan .input[role=button] .name { text-decoration: underline; fill: var(--accent) }
+#regional-plan .input[role=button]:hover rect { fill: white }
+#regional-plan .input[role=button]:focus-visible rect { stroke: var(--accent); stroke-width: 3 }
+#clinic-plan:focus { outline: none }
+#regional-plan .input:focus { outline: none }
+@media (prefers-reduced-motion: no-preference) {
+  #regional-plan .rules button { transition: left .33s ease, width .33s ease, background-color .33s }
+}
 </style>
 <script>
 /*
@@ -440,6 +463,44 @@ THIS SOFTWARE.
   const labels = flow.selectAll("[data-role]").each(function() {
     this.dataset.value = this.textContent;
   });
+  const clinic = flow.select("#clinic-plan");
+  const child = flow.select(".lane");
+  const original = captions[3];
+  let corrected = false;
+  flow.select("svg").attr("role", "group");
+  function correction() {
+    const monday = corrected ? 9 : 8;
+    clinic.select("text").text("Ages 0–17 · " + monday + ", 12");
+    child.select("[data-task]").attr("data-value", monday + " + 12").text(monday + " + 12");
+    child.select(".answer").text((monday + 12) + " visits");
+    child.select(".action").classed("changed", corrected);
+    clinic.attr("aria-label", corrected ? "Restore Monday’s count from 9 to 8" : "Correct Monday’s count from 8 to 9");
+    captions[3] = corrected ?
+      "Monday’s extra visit belongs to a child. Both calls receive the new table. Only the children’s total changes, from 20 to 21. Select the counts again to undo." :
+      original + " Select the children’s counts to correct Monday from 8 to 9.";
+    flow.select("figcaption").attr("role", "status").text(captions[3]);
+    flow.select("#plan-desc").text(captions[3]);
+  }
+  function toggleCount() {
+    corrected = !corrected;
+    correction();
+    if (reduced.matches) return;
+    flow.node().getAnimations({subtree: true}).forEach(a => a.cancel());
+    flow.selectAll(".shared").each(function() {
+      this.animate([{strokeDasharray: 154, strokeDashoffset: 154}, {strokeDasharray: 154, strokeDashoffset: 0}],
+        {duration: 550});
+    });
+    child.selectAll("[data-task], .answer").each(function(_, i) {
+      this.animate([{opacity: 0}, {opacity: 1}], {duration: 350, delay: 550 + 350 * i, fill: "backwards"});
+    });
+  }
+  clinic.on("click", () => { if (step === 3) toggleCount(); })
+    .on("keydown", event => {
+      if (step === 3 && ["Enter", " "].includes(event.key)) {
+        event.preventDefault();
+        toggleCount();
+      }
+    });
   let step = 0;
   let timer;
   let playing = false;
@@ -448,6 +509,10 @@ THIS SOFTWARE.
   function show(next) {
     step = next;
     const simple = step === 0;
+    clinic.attr("role", step === 3 ? "button" : null).attr("tabindex", step === 3 ? 0 : null);
+    if (step !== 3) clinic.attr("aria-label", null);
+    clinic.select(".edit").attr("visibility", step === 3 ? null : "hidden");
+    if (step === 3) correction();
     buttons.attr("aria-pressed", (_, i) => i === step);
     flow.select("figcaption").text(captions[step]);
     flow.select("#plan-desc").text(captions[step]);
@@ -502,82 +567,228 @@ THIS SOFTWARE.
     d3.select(this).on("click", () => { show(i); playback(false); });
   });
   play.on("click", () => {
-    if (step === 3) show(0);
+    if (step === 3) { corrected = false; correction(); show(0); }
     playback(!playing);
   });
   stages.property("hidden", false);
   show(reduced.matches ? 3 : 0);
   playback(!reduced.matches);
-  const observer = new IntersectionObserver(([entry]) => {
-    visible = entry.intersectionRatio >= 0.55;
+  function watchFigure(figure, update) {
+    const observer = new IntersectionObserver(([entry]) => update(entry.isIntersecting),
+      {rootMargin: "-64px 0px"});
+    observer.observe(figure.select("svg").node());
+  }
+  watchFigure(flow, on => {
+    visible = on;
     playback(playing);
-  }, {threshold: 0.55});
-  observer.observe(flow.select("svg").node());
+  });
+  d3.select('main a[href="#plan-flow"]').on("click", () => {
+    show(3);
+    playback(false);
+  });
 
   reduced.addEventListener("change", () => {
     if (reduced.matches) { show(3); playback(false); }
   });
 
-  function report(id, groups, initial, editable, clinic) {
-    const figure = d3.select(id);
-    const table = figure.append("table").attr("aria-label", clinic ? "Visits by age" : "Visits by region");
-    const header = table.append("thead").append("tr");
-    header.append("th").text(clinic ? "Age" : "Region");
-    const days = header.selectAll("th.day").data(["Monday", "Tuesday"]).join("th");
-    let both = clinic;
-    let current = initial;
-    if (clinic) {
-      days.text(d => d);
-    } else {
-      days.append("button").attr("type", "button").text(d => d)
-        .on("click", (_, day) => { both = day === "Tuesday"; draw(); });
-    }
-    header.append("th").text("Total");
-    const rows = table.append("tbody").selectAll("tr").data(groups).join("tr");
-    const names = rows.append("th").attr("scope", "row").append("button")
-      .attr("type", "button").text(d => d.name)
-      .on("click", (_, d) => { current = d; draw(); });
-    const mon = rows.append("td");
-    mon.filter(d => d !== editable).text(d => d.mon);
-    const input = mon.filter(d => d === editable).append("input").attr("type", "number")
-      .attr("inputmode", "numeric").attr("min", 0).attr("max", 99).attr("required", "")
-      .attr("aria-label", "Monday visits for " + editable.name + ", 0 to 99")
-      .property("value", editable.mon);
-    const tue = rows.append("td").text(d => d.tue);
-    const totals = rows.append("td").attr("class", "total");
-    const status = figure.append("div").attr("role", "status");
-    const count = d => d.mon + (both ? d.tue : 0);
-    function draw() {
-      rows.classed("selected", d => d === current);
-      names.attr("aria-pressed", d => d === current);
-      days.select("button").attr("aria-pressed", day => (day === "Tuesday") === both);
-      tue.classed("excluded", !both);
-      totals.text(count);
-      status.text(current.name + (clinic ? " years" : "") + " · " + (both ?
-        current.mon + " + " + current.tue + " = " : "Monday only · ") + count(current) + " visits");
-    }
-    input.on("input", function() {
-      if (!this.validity.valid) {
-        status.text("Enter a whole number of visits from 0 to 99.");
-        return;
-      }
-      editable.mon = this.valueAsNumber;
-      draw();
-    }).on("change", function() { this.value = editable.mon; draw(); });
-    draw();
-    figure.property("hidden", false);
+  const report = d3.select("#regional-plan");
+  const svg = report.select("svg");
+  const rules = report.select(".rules");
+  const regions = [
+    {name: "North", mon: 8, tue: 12},
+    {name: "South", mon: 15, tue: 18},
+    {name: "East", mon: 6, tue: 4},
+    {name: "West", mon: 11, tue: 8}
+  ];
+  const scenes = [
+    "North counts visits on both days. Each mark represents one visit.",
+    "South needs its own report. The analyst copies north.R and changes the file it reads.",
+    "East gets another copy. All three scripts include Monday and Tuesday.",
+    "The report changes to Monday only. East still includes four Tuesday visits. Select a script’s period to change just that script.",
+    "Each region has its own argset. Change the period for all regions, or select South to correct one file."
+  ];
+  let scene, shared, commonPeriod, active;
+  let running = false;
+  let inView = false;
+  let timeout;
+
+  function correctSouth() {
+    stopReport();
+    const south = regions[1];
+    south.mon = south.mon === 15 ? 16 : 15;
+    drawReport("South now has " + south.mon + " visits on Monday. Its file changed. The reporting period and the other totals stay the same.");
   }
-  const regions = [{name: "North", mon: 8, tue: 12}, {name: "South", mon: 15, tue: 18},
-    {name: "East", mon: 6, tue: 4}];
-  report("#regional-plan", regions, regions[2], regions[1], false);
-  const ages = [{name: "0-17", mon: 8, tue: 12}, {name: "18+", mon: 15, tue: 18}];
-  report("#clinic-plan", ages, ages[0], ages[0], true);
-  d3.select("#clinic-source").property("hidden", true);
+
+  function drawReport(explanation) {
+    const n = active.length;
+    const x = i => 440 * (i + 0.5) / n;
+    const both = d => shared ? commonPeriod : d.both;
+    const total = d => d.mon + (both(d) ? d.tue : 0);
+    const files = svg.selectAll(".file").data(active, d => d.name).join(enter => {
+      const file = enter.append("g").attr("class", "file");
+      file.append("path").attr("class", "route");
+      const source = file.append("g").attr("class", "input");
+      const south = source.filter(d => d.name === "South")
+        .attr("role", "button").attr("tabindex", 0).on("click", correctSouth)
+        .on("keydown", event => {
+          if (["Enter", " "].includes(event.key)) { event.preventDefault(); correctSouth(); }
+        });
+      south.append("rect").attr("x", -51).attr("y", 1).attr("width", 102).attr("height", 62).attr("rx", 3);
+      source.append("text").attr("class", "name").attr("y", 24);
+      source.append("text").attr("class", "mon").attr("x", -23).attr("y", 52);
+      source.append("text").attr("class", "tue").attr("x", 23).attr("y", 52);
+      file.append("text").attr("class", "visit-total").attr("y", 377);
+      file.append("text").attr("y", 399).text("visits");
+      return file;
+    });
+    files.each(function(d, i) {
+      const file = d3.select(this);
+      const center = x(i);
+      const bend = shared ? 220 - center : 0;
+      const path = "M0,65 C0,91 " + bend + ",81 " + bend + ",111 V183 C" +
+        bend + ",212 0,202 0,232";
+      const previous = this.center;
+      const changed = previous !== center || this.bend !== bend || this.count !== total(d) || this.shared !== shared;
+      file.attr("transform", "translate(" + center + ",0)");
+      const route = file.select(".route");
+      const oldPath = route.attr("d");
+      route.attr("d", path);
+      file.select(".input[role=button]").attr("aria-label", d.mon === 15 ?
+        "Correct South on Monday from 15 to 16 visits" : "Restore South on Monday to 15 visits");
+      file.select(".name").text(d.name);
+      file.select(".mon").text("● " + d.mon);
+      file.select(".tue").text("■ " + d.tue);
+      file.select(".visit-total").text(total(d));
+      if (!changed) return;
+      this.center = center;
+      this.bend = bend;
+      this.count = total(d);
+      this.shared = shared;
+      this.getAnimations({subtree: true}).forEach(a => a.cancel());
+      const visits = file.selectAll(".visit").data(
+        Array.from({length: total(d)}, (_, j) => j)).join("rect")
+        .attr("class", j => j < d.mon ? "visit mon" : "visit tue")
+        .attr("width", 10).attr("height", 10).attr("rx", j => j < d.mon ? 5 : 1);
+      visits.each(function(j) {
+        const dx = (j % 5 - 2) * 15;
+        const dy = 340 - Math.floor(j / 5) * 15;
+        const mark = d3.select(this).attr("x", dx - 5).attr("y", dy - 5);
+        if (reduced.matches) return;
+        const start = j < d.mon ? -23 : 23;
+        const points = [[start, 64], [0, 82], [bend, 119], [bend, 178], [0, 223], [dx, dy]];
+        mark.node().animate(points.map(([a,b]) => ({
+          transform: "translate(" + (a - dx) + "px," + (b - dy) + "px)"
+        })), {duration: 1000, delay: 330 + j * 24, fill: "backwards", easing: "ease-in-out"});
+      });
+      if (reduced.matches) return;
+      if (oldPath && oldPath !== path) {
+        route.node().animate([{d: 'path("' + oldPath + '")'}, {d: 'path("' + path + '")'}],
+          {duration: 330, easing: "ease-in-out"});
+      }
+      this.animate(previous == null ? [{opacity: 0}, {opacity: 1}] :
+        [{transform: "translateX(" + previous + "px)"}, {transform: "translateX(" + center + "px)"}],
+        {duration: 330, easing: "ease-out"});
+      file.select(".visit-total").node().animate([{opacity: 0}, {opacity: 1}],
+        {duration: 350, delay: 1300, fill: "backwards"});
+    });
+
+    const choices = rules.selectAll("button").data(shared ? [regions[0]] : active).join(enter => {
+      const button = enter.append("button").attr("type", "button");
+      button.append("b");
+      button.append("span");
+      return button;
+    });
+    choices.style("left", (_, i) => (shared ? 50 : x(i) / 4.4) + "%")
+      .style("width", (shared ? 54 : Math.min(32, 94 / n)) + "%")
+      .classed("shared", shared)
+      .on("click", (_, d) => {
+        stopReport();
+        if (shared) commonPeriod = !commonPeriod;
+        else d.both = !d.both;
+        drawReport(shared ? "One edit changes the period for every region." :
+          "Only " + d.name + " changed. Each other script still uses its own reporting period.");
+      });
+    choices.select("b").text(d => shared ? "Action function" : d.name.toLowerCase() + ".R");
+    choices.select("span").text(d => both(d) ? "Both days" : "Monday");
+    report.select(".scripts").text(["", "One script", "Two scripts", "Three scripts", "Four scripts"][n]).attr("aria-pressed", !shared);
+    report.select(".common").attr("aria-pressed", shared);
+    report.select(".west").property("disabled", n < 3).text(n === 4 ? "Remove West" : "Add West");
+    report.select("figcaption span").text(explanation);
+    report.select(".visually-hidden").text(" " + active.map(d => d.name + " " + total(d) + " visits").join(", "));
+  }
+
+  function stopReport() {
+    running = false;
+    clearTimeout(timeout);
+    report.select(".play").text("Replay");
+  }
+  function schedule() {
+    clearTimeout(timeout);
+    if (running && inView) timeout = setTimeout(() => present(scene + 1), scene === 3 ? 5400 : 3300);
+  }
+  function present(i) {
+    scene = i;
+    shared = i === 4;
+    commonPeriod = false;
+    active = regions.slice(0, Math.min(i + 1, 3));
+    active.forEach(d => { d.both = i < 3 || d.name === "East"; });
+    if (shared) stopReport();
+    drawReport(scenes[i]);
+    schedule();
+  }
+  report.selectAll(".scripts, .common").on("click", function() {
+    stopReport();
+    shared = this.classList.contains("common");
+    if (active.length < 3) present(shared ? 4 : 3);
+    else drawReport(shared ? "The plan calls one function with each region’s argset. Select its period to change every report." :
+      "Each script controls its own reporting period. Select a period to edit one script.");
+  });
+  report.select(".west").on("click", () => {
+    stopReport();
+    if (active.length === 4) {
+      active.pop();
+      drawReport("West is out of the report. The other three results stay the same.");
+    } else {
+      regions[3].both = regions[2].both;
+      active.push(regions[3]);
+      drawReport(shared ? "West needs a file and another argset. The shared function already knows which days to count." :
+        "The analyst copied east.R for West. West inherits East’s period. Edit either copy and the other stays unchanged.");
+    }
+  });
+  function pauseReport() {
+    stopReport();
+    report.select(".play").text("Play");
+  }
+  report.on("focusin", event => {
+    if (running && !event.target.matches(".play")) pauseReport();
+  });
+  report.select(".play").on("click", () => {
+    if (running) return pauseReport();
+    running = true;
+    if (report.select(".play").text() === "Replay") { regions[1].mon = 15; present(0); }
+    else schedule();
+    report.select(".play").text("Pause");
+  });
+  report.property("hidden", false);
+  d3.select("#script-example").property("hidden", true);
+  if (reduced.matches) present(3);
+  else {
+    running = true;
+    report.select(".play").text("Pause");
+    present(0);
+  }
+  watchFigure(report, on => {
+    inView = on;
+    schedule();
+  });
+  reduced.addEventListener("change", () => {
+    if (reduced.matches) {
+      stopReport();
+      report.node().getAnimations({subtree: true}).forEach(a => a.cancel());
+    }
+  });
 })();
-</script><p>Changing 8 to 9 brings the total for children to 21 visits. Both
-analyses use the same table, but the adult total stays at 33 because the
-function selects only adult records.</p>
-<p><a href="tutorials.html">Build this clinic plan in R</a>.</p>
+</script><p><a href="tutorials.html">Build this clinic plan in R</a>.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

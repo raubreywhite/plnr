@@ -248,8 +248,8 @@ mismatches(swapped)
 
     ##                           name_analysis index_analysis    sim measure
     ##                                  <char>          <int> <list>  <list>
-    ## 1: d75a2a25-87b0-49c9-893b-24cd04820299              1      1    mean
-    ## 2: 6079a34e-91cb-46bb-9ef0-1ee1ef78e7e9              2      1  median
+    ## 1: c7bdb788-d57f-4614-a0d5-fe4e3867db48              1      1    mean
+    ## 2: fe54e466-e352-4aab-9e6d-219a88bf70b5              2      1  median
 
 ``` r
 stopifnot(nrow(mismatches(swapped)) == 2L,

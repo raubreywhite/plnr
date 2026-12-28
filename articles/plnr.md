@@ -28,7 +28,7 @@ arguments or perform different calculations on the same data.
 
 Pause
 
-![](data:image/svg+xml;base64,PHN2ZyB2aWV3Ym94PSIwIDAgNDQwIDQ3NiIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsbGVkYnk9InBsYW4tdGl0bGUgcGxhbi1kZXNjIj48dGl0bGUgaWQ9InBsYW4tdGl0bGUiPgpIb3cgYSBwbGFuIHJ1bnMgdHdvIGFuYWx5c2VzCjwvdGl0bGU+CjxkZXNjIGlkPSJwbGFuLWRlc2MiPlRoZSBwbGFuIGxvYWRzIGEgdGFibGUgaW50byBhIG5hbWVkIGxpc3QuIEVhY2gKYW5hbHlzaXMgcGFpcnMgaXRzIG93biBhcmd1bWVudCBzZXQgd2l0aCBhbiBhY3Rpb24gZnVuY3Rpb24uIFRoZQpmdW5jdGlvbiByZWNlaXZlcyB0aGUgc2hhcmVkIGRhdGEgYW5kIGl0cyBhcmd1bWVudCBzZXQuIFRoZSB0d28gY2FsbHMKcmV0dXJuIHNlcGFyYXRlIHJlc3VsdHMuPC9kZXNjPjxkZWZzPjxtYXJrZXIgaWQ9InBsYW4tYXJyb3ciIHZpZXdib3g9IjAgMCAxMCAxMCIgcmVmeD0iOSIgcmVmeT0iNSIgbWFya2Vyd2lkdGg9IjUiIG1hcmtlcmhlaWdodD0iNSIgb3JpZW50PSJhdXRvLXN0YXJ0LXJldmVyc2UiPjxwYXRoIGQ9Ik0wIDBMMTAgNUwwIDEwWiIgZmlsbD0iIzhhMWMxYyIgLz48L21hcmtlcj48L2RlZnM+PGcgY2xhc3M9InNvdXJjZSI+PHJlY3QgeD0iNjgiIHk9IjIiIHdpZHRoPSIzMDQiIGhlaWdodD0iNTAiIC8+PHRleHQgeD0iMjIwIiB5PSIyMyIgY2xhc3M9InRlcm0iPkRhdGEgc291cmNlPC90ZXh0Pjx0ZXh0IHg9IjIyMCIgeT0iNDMiIGNsYXNzPSJleGFtcGxlIiBkYXRhLXJvbGU9IkEgdGFibGUgb3IgYSBmdW5jdGlvbiB0aGF0IHJlYWRzIGl0Ij5DbGluaWMKdmlzaXRzIGJ5IGFnZSBhbmQgZGF5PC90ZXh0PjwvZz48cmVjdCBjbGFzcz0iYm91bmRhcnkiIHg9IjEiIHk9IjcwIiB3aWR0aD0iNDM4IiBoZWlnaHQ9IjMyMyIgcng9IjUiIC8+PHRleHQgeD0iMTIiIHk9IjkyIiB0ZXh0LWFuY2hvcj0ic3RhcnQiIGNsYXNzPSJ0ZXJtIj5QbGFuPC90ZXh0PjxwYXRoIGNsYXNzPSJsaW5rIiBkPSJNMjIwIDUyVjEwMSIgLz48dGV4dCB4PSIyMzUiIHk9IjkyIiB0ZXh0LWFuY2hvcj0ic3RhcnQiIGNsYXNzPSJub3RlIiBkYXRhLXJvbGU9IkxvYWQgZGF0YSI+TG9hZApvbmNlPC90ZXh0PjxyZWN0IGNsYXNzPSJkYXRhIiB4PSIxMiIgeT0iMTAzIiB3aWR0aD0iNDE2IiBoZWlnaHQ9IjU2IiByeD0iMyIgLz48dGV4dCBjbGFzcz0idGVybSIgeD0iMjIwIiB5PSIxMjUiPkRhdGE8L3RleHQ+PHRleHQgY2xhc3M9ImRhdGEtbGFiZWwiIHg9IjIyMCIgeT0iMTQ3IiB2aXNpYmlsaXR5PSJoaWRkZW4iPk5hbWVkIGxpc3QKb2YgZGF0YXNldHM8L3RleHQ+PHRleHQgY2xhc3M9ImNvdW50cyIgeD0iMTEzIiB5PSIxNDciPkFnZXMgMOKAkzE3IMK3IDgsCjEyPC90ZXh0Pjx0ZXh0IGNsYXNzPSJjb3VudHMiIHg9IjMyNyIgeT0iMTQ3Ij5BZ2VzIDE4KyDCtyAxNSwgMTg8L3RleHQ+PGcgY2xhc3M9ImxhbmUiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDEyIDApIj48cmVjdCBjbGFzcz0iYW5hbHlzaXMiIHg9IjAiIHk9IjE4OSIgd2lkdGg9IjIwMiIgaGVpZ2h0PSIxOTIiIHJ4PSI0IiAvPjx0ZXh0IHg9IjEwMSIgeT0iMjEzIiBjbGFzcz0idGVybSI+QW5hbHlzaXMgMTwvdGV4dD48cGF0aCBjbGFzcz0ibGluayBzaGFyZWQiIGQ9Ik0yMCAxNTlWMzEzIiAvPjxnIGNsYXNzPSJpbnNpZGUiPjxyZWN0IGNsYXNzPSJhcmdzZXQiIHg9IjQwIiB5PSIyMjUiIHdpZHRoPSIxNTIiIGhlaWdodD0iNjAiIHJ4PSIzIiAvPjx0ZXh0IHg9IjExNiIgeT0iMjQ3IiBjbGFzcz0idGVybSI+QXJnc2V0PC90ZXh0Pjx0ZXh0IHg9IjExNiIgeT0iMjcxIiBkYXRhLXJvbGU9Ik5hbWVkIGFyZ3VtZW50cyI+QWdlIDDigJMxNzwvdGV4dD48cGF0aCBjbGFzcz0ibGluayBhcmd1bWVudCIgZD0iTTExNiAyODVWMzEzIiAvPjxyZWN0IGNsYXNzPSJhY3Rpb24iIHg9IjEwIiB5PSIzMTUiIHdpZHRoPSIxODIiIGhlaWdodD0iNTYiIHJ4PSIzIiAvPjx0ZXh0IHg9IjEwMSIgeT0iMzM3IiBjbGFzcz0idGVybSI+QWN0aW9uIGZ1bmN0aW9uPC90ZXh0Pjx0ZXh0IHg9IjEwMSIgeT0iMzU5IiBkYXRhLXJvbGU9IkNhbGN1bGF0aW9uIiBkYXRhLXRhc2s9IkFkZCB2aXNpdHMiPjggKwoxMjwvdGV4dD48L2c+PHBhdGggY2xhc3M9Imxpbmsgb3V0Z29pbmciIGQ9Ik0xMDEgMzcxVjQxNiIgLz48dGV4dCB4PSIxMDEiIHk9IjQzNyIgY2xhc3M9InRlcm0iPlJlc3VsdCAxPC90ZXh0Pjx0ZXh0IHg9IjEwMSIgeT0iNDU5IiBjbGFzcz0iYW5zd2VyIj4yMCB2aXNpdHM8L3RleHQ+PC9nPjxnIGNsYXNzPSJsYW5lIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgyMjYgMCkiPjxyZWN0IGNsYXNzPSJhbmFseXNpcyIgeD0iMCIgeT0iMTg5IiB3aWR0aD0iMjAyIiBoZWlnaHQ9IjE5MiIgcng9IjQiIC8+PHRleHQgeD0iMTAxIiB5PSIyMTMiIGNsYXNzPSJ0ZXJtIj5BbmFseXNpcyAyPC90ZXh0PjxwYXRoIGNsYXNzPSJsaW5rIHNoYXJlZCIgZD0iTTIwIDE1OVYzMTMiIC8+PGcgY2xhc3M9Imluc2lkZSI+PHJlY3QgY2xhc3M9ImFyZ3NldCIgeD0iNDAiIHk9IjIyNSIgd2lkdGg9IjE1MiIgaGVpZ2h0PSI2MCIgcng9IjMiIC8+PHRleHQgeD0iMTE2IiB5PSIyNDciIGNsYXNzPSJ0ZXJtIj5BcmdzZXQ8L3RleHQ+PHRleHQgeD0iMTE2IiB5PSIyNzEiIGRhdGEtcm9sZT0iTmFtZWQgYXJndW1lbnRzIj5BZ2UgMTgrPC90ZXh0PjxwYXRoIGNsYXNzPSJsaW5rIGFyZ3VtZW50IiBkPSJNMTE2IDI4NVYzMTMiIC8+PHJlY3QgY2xhc3M9ImFjdGlvbiIgeD0iMTAiIHk9IjMxNSIgd2lkdGg9IjE4MiIgaGVpZ2h0PSI1NiIgcng9IjMiIC8+PHRleHQgeD0iMTAxIiB5PSIzMzciIGNsYXNzPSJ0ZXJtIj5BY3Rpb24gZnVuY3Rpb248L3RleHQ+PHRleHQgeD0iMTAxIiB5PSIzNTkiIGRhdGEtcm9sZT0iQ2FsY3VsYXRpb24iIGRhdGEtdGFzaz0iQWRkIHZpc2l0cyI+MTUKKyAxODwvdGV4dD48L2c+PHBhdGggY2xhc3M9Imxpbmsgb3V0Z29pbmciIGQ9Ik0xMDEgMzcxVjQxNiIgLz48dGV4dCB4PSIxMDEiIHk9IjQzNyIgY2xhc3M9InRlcm0iPlJlc3VsdCAyPC90ZXh0Pjx0ZXh0IHg9IjEwMSIgeT0iNDU5IiBjbGFzcz0iYW5zd2VyIj4zMyB2aXNpdHM8L3RleHQ+PC9nPjwvc3ZnPg==)
+![](data:image/svg+xml;base64,PHN2ZyB2aWV3Ym94PSIwIDAgNDQwIDQ3NiIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsbGVkYnk9InBsYW4tdGl0bGUgcGxhbi1kZXNjIj48dGl0bGUgaWQ9InBsYW4tdGl0bGUiPgpIb3cgYSBwbGFuIHJ1bnMgdHdvIGFuYWx5c2VzCjwvdGl0bGU+CjxkZXNjIGlkPSJwbGFuLWRlc2MiPlRoZSBwbGFuIGxvYWRzIGEgdGFibGUgaW50byBhIG5hbWVkIGxpc3QuIEVhY2gKYW5hbHlzaXMgcGFpcnMgaXRzIG93biBhcmd1bWVudCBzZXQgd2l0aCBhbiBhY3Rpb24gZnVuY3Rpb24uIFRoZQpmdW5jdGlvbiByZWNlaXZlcyB0aGUgc2hhcmVkIGRhdGEgYW5kIGl0cyBhcmd1bWVudCBzZXQuIFRoZSB0d28gY2FsbHMKcmV0dXJuIHNlcGFyYXRlIHJlc3VsdHMuPC9kZXNjPjxkZWZzPjxtYXJrZXIgaWQ9InBsYW4tYXJyb3ciIHZpZXdib3g9IjAgMCAxMCAxMCIgcmVmeD0iOSIgcmVmeT0iNSIgbWFya2Vyd2lkdGg9IjUiIG1hcmtlcmhlaWdodD0iNSIgb3JpZW50PSJhdXRvLXN0YXJ0LXJldmVyc2UiPjxwYXRoIGQ9Ik0wIDBMMTAgNUwwIDEwWiIgZmlsbD0iIzhhMWMxYyIgLz48L21hcmtlcj48L2RlZnM+PGcgY2xhc3M9InNvdXJjZSI+PHJlY3QgeD0iNjgiIHk9IjIiIHdpZHRoPSIzMDQiIGhlaWdodD0iNTAiIC8+PHRleHQgeD0iMjIwIiB5PSIyMyIgY2xhc3M9InRlcm0iPkRhdGEgc291cmNlPC90ZXh0Pjx0ZXh0IHg9IjIyMCIgeT0iNDMiIGNsYXNzPSJleGFtcGxlIiBkYXRhLXJvbGU9IkEgdGFibGUgb3IgYSBmdW5jdGlvbiB0aGF0IHJlYWRzIGl0Ij5DbGluaWMKdmlzaXRzIGJ5IGFnZSBhbmQgZGF5PC90ZXh0PjwvZz48cmVjdCBjbGFzcz0iYm91bmRhcnkiIHg9IjEiIHk9IjcwIiB3aWR0aD0iNDM4IiBoZWlnaHQ9IjMyMyIgcng9IjUiIC8+PHRleHQgeD0iMTIiIHk9IjkyIiB0ZXh0LWFuY2hvcj0ic3RhcnQiIGNsYXNzPSJ0ZXJtIj5QbGFuPC90ZXh0PjxwYXRoIGNsYXNzPSJsaW5rIiBkPSJNMjIwIDUyVjEwMSIgLz48dGV4dCB4PSIyMzUiIHk9IjkyIiB0ZXh0LWFuY2hvcj0ic3RhcnQiIGNsYXNzPSJub3RlIiBkYXRhLXJvbGU9IkxvYWQgZGF0YSI+TG9hZApvbmNlPC90ZXh0PjxyZWN0IGNsYXNzPSJkYXRhIiB4PSIxMiIgeT0iMTAzIiB3aWR0aD0iNDE2IiBoZWlnaHQ9IjU2IiByeD0iMyIgLz48dGV4dCBjbGFzcz0idGVybSIgeD0iMjIwIiB5PSIxMjUiPkRhdGE8L3RleHQ+PHRleHQgY2xhc3M9ImRhdGEtbGFiZWwiIHg9IjIyMCIgeT0iMTQ3IiB2aXNpYmlsaXR5PSJoaWRkZW4iPk5hbWVkIGxpc3QKb2YgZGF0YXNldHM8L3RleHQ+PGcgaWQ9ImNsaW5pYy1wbGFuIj48cmVjdCB4PSIxMyIgeT0iMTAzIiB3aWR0aD0iMTc5IiBoZWlnaHQ9IjU2IiBmaWxsPSJ0cmFuc3BhcmVudCIgLz48cmVjdCBjbGFzcz0iZWRpdCIgeD0iMjQiIHk9IjEyNyIgd2lkdGg9IjE3OCIgaGVpZ2h0PSIzMCIgcng9IjMiIHZpc2liaWxpdHk9ImhpZGRlbiIgLz48dGV4dCBjbGFzcz0iY291bnRzIiB4PSIxMTMiIHk9IjE0NyI+QWdlcyAw4oCTMTcgwrcgOCwgMTI8L3RleHQ+PC9nPjx0ZXh0IGNsYXNzPSJjb3VudHMiIHg9IjMyNyIgeT0iMTQ3Ij5BZ2VzIDE4KyDCtyAxNSwgMTg8L3RleHQ+PGcgY2xhc3M9ImxhbmUiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDEyIDApIj48cmVjdCBjbGFzcz0iYW5hbHlzaXMiIHg9IjAiIHk9IjE4OSIgd2lkdGg9IjIwMiIgaGVpZ2h0PSIxOTIiIHJ4PSI0IiAvPjx0ZXh0IHg9IjEwMSIgeT0iMjEzIiBjbGFzcz0idGVybSI+QW5hbHlzaXMgMTwvdGV4dD48cGF0aCBjbGFzcz0ibGluayBzaGFyZWQiIGQ9Ik0yMCAxNTlWMzEzIiAvPjxnIGNsYXNzPSJpbnNpZGUiPjxyZWN0IGNsYXNzPSJhcmdzZXQiIHg9IjQwIiB5PSIyMjUiIHdpZHRoPSIxNTIiIGhlaWdodD0iNjAiIHJ4PSIzIiAvPjx0ZXh0IHg9IjExNiIgeT0iMjQ3IiBjbGFzcz0idGVybSI+QXJnc2V0PC90ZXh0Pjx0ZXh0IHg9IjExNiIgeT0iMjcxIiBkYXRhLXJvbGU9Ik5hbWVkIGFyZ3VtZW50cyI+QWdlIDDigJMxNzwvdGV4dD48cGF0aCBjbGFzcz0ibGluayBhcmd1bWVudCIgZD0iTTExNiAyODVWMzEzIiAvPjxyZWN0IGNsYXNzPSJhY3Rpb24iIHg9IjEwIiB5PSIzMTUiIHdpZHRoPSIxODIiIGhlaWdodD0iNTYiIHJ4PSIzIiAvPjx0ZXh0IHg9IjEwMSIgeT0iMzM3IiBjbGFzcz0idGVybSI+QWN0aW9uIGZ1bmN0aW9uPC90ZXh0Pjx0ZXh0IHg9IjEwMSIgeT0iMzU5IiBkYXRhLXJvbGU9IkNhbGN1bGF0aW9uIiBkYXRhLXRhc2s9IkFkZCB2aXNpdHMiPjggKwoxMjwvdGV4dD48L2c+PHBhdGggY2xhc3M9Imxpbmsgb3V0Z29pbmciIGQ9Ik0xMDEgMzcxVjQxNiIgLz48dGV4dCB4PSIxMDEiIHk9IjQzNyIgY2xhc3M9InRlcm0iPlJlc3VsdCAxPC90ZXh0Pjx0ZXh0IHg9IjEwMSIgeT0iNDU5IiBjbGFzcz0iYW5zd2VyIj4yMCB2aXNpdHM8L3RleHQ+PC9nPjxnIGNsYXNzPSJsYW5lIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgyMjYgMCkiPjxyZWN0IGNsYXNzPSJhbmFseXNpcyIgeD0iMCIgeT0iMTg5IiB3aWR0aD0iMjAyIiBoZWlnaHQ9IjE5MiIgcng9IjQiIC8+PHRleHQgeD0iMTAxIiB5PSIyMTMiIGNsYXNzPSJ0ZXJtIj5BbmFseXNpcyAyPC90ZXh0PjxwYXRoIGNsYXNzPSJsaW5rIHNoYXJlZCIgZD0iTTIwIDE1OVYzMTMiIC8+PGcgY2xhc3M9Imluc2lkZSI+PHJlY3QgY2xhc3M9ImFyZ3NldCIgeD0iNDAiIHk9IjIyNSIgd2lkdGg9IjE1MiIgaGVpZ2h0PSI2MCIgcng9IjMiIC8+PHRleHQgeD0iMTE2IiB5PSIyNDciIGNsYXNzPSJ0ZXJtIj5BcmdzZXQ8L3RleHQ+PHRleHQgeD0iMTE2IiB5PSIyNzEiIGRhdGEtcm9sZT0iTmFtZWQgYXJndW1lbnRzIj5BZ2UgMTgrPC90ZXh0PjxwYXRoIGNsYXNzPSJsaW5rIGFyZ3VtZW50IiBkPSJNMTE2IDI4NVYzMTMiIC8+PHJlY3QgY2xhc3M9ImFjdGlvbiIgeD0iMTAiIHk9IjMxNSIgd2lkdGg9IjE4MiIgaGVpZ2h0PSI1NiIgcng9IjMiIC8+PHRleHQgeD0iMTAxIiB5PSIzMzciIGNsYXNzPSJ0ZXJtIj5BY3Rpb24gZnVuY3Rpb248L3RleHQ+PHRleHQgeD0iMTAxIiB5PSIzNTkiIGRhdGEtcm9sZT0iQ2FsY3VsYXRpb24iIGRhdGEtdGFzaz0iQWRkIHZpc2l0cyI+MTUKKyAxODwvdGV4dD48L2c+PHBhdGggY2xhc3M9Imxpbmsgb3V0Z29pbmciIGQ9Ik0xMDEgMzcxVjQxNiIgLz48dGV4dCB4PSIxMDEiIHk9IjQzNyIgY2xhc3M9InRlcm0iPlJlc3VsdCAyPC90ZXh0Pjx0ZXh0IHg9IjEwMSIgeT0iNDU5IiBjbGFzcz0iYW5zd2VyIj4zMyB2aXNpdHM8L3RleHQ+PC9nPjwvc3ZnPg==)
 
 The function receives two named lists. The data contain the visits
 table. The argset selects an age group. Adding the daily counts gives 20
@@ -92,6 +92,18 @@ on Monday and Tuesday. The analyst copied it for South and East. When
 the report changed to Monday only, the analyst updated `north.R` and
 `south.R`.
 
+Three scripts
+
+One function
+
+Replay
+
+![](data:image/svg+xml;base64,PHN2ZyB2aWV3Ym94PSIwIDAgNDQwIDQwOCIgcm9sZT0iZ3JvdXAiIGFyaWEtbGFiZWw9IlJlZ2lvbmFsIGZpbGVzIGFuZCB2aXNpdCBjb3VudHMiPjwvc3ZnPg==)
+
+MondayTuesday
+
+Add West
+
 | Script    | Monday | Tuesday | Reported |
 |-----------|-------:|--------:|---------:|
 | `north.R` |      8 |      12 |        8 |
@@ -99,33 +111,31 @@ the report changed to Monday only, the analyst updated `north.R` and
 | `east.R`  |      6 |       4 |       10 |
 
 East recorded 6 visits on Monday. Its script still includes the 4 visits
-on Tuesday, so the report gives 10. A shared function would let the
-analyst change the reporting period in one place.
+on Tuesday, so the report gives 10. A check that each script ran
+successfully would miss the discrepancy.
 
-### One analysis for each regional file
+### One rule for the reporting period
 
-The clinic used one table for both age groups. The regional plan has a
-separate table for each region. Each file reader supplies a table under
-its region’s name. Each argset specifies a region. The action function
-uses that name to select the table and counts visits over the reporting
-period.
+The plan records a data source for each regional file. An argset
+identifies the region for each analysis. All three analyses call the
+same action function. It selects the regional table by name and adds
+visits for the days in the report.
 
-The plan supplies both inputs directly. If the function took the region
-from the R workspace, it could reuse the previous region by mistake.
-East could then report South’s 15 visits. Listing the analyses also
-makes it possible to spot an omitted region before running the report.
+The reporting period belongs in the shared calculation here because
+every region uses the same dates. Switching to Monday changes every
+result. If regions reported over different periods, the dates could go
+in each region’s argset.
 
-### Changing the region or the data
+A fourth region, West, reports 11 visits on Monday and 8 on Tuesday.
+Copying the old East script would give West 19 visits in a Monday
+report. In the plan, West needs a data source and another argset. The
+function set to Monday gives 11.
 
-To run the analysis for South, use the South argset with the same data.
-If South corrects its count from 15 to 16, update the South table. The
-list of analyses stays the same.
+### A correction to the source
 
-Select a region and the last day to include. Change Monday’s count for
-South from 15 to 16.
-
-Changing 15 to 16 adds one visit to either report for South. The figures
-for North and East stay the same.
+Changing a count has a different effect. If South corrects Monday’s
+count from 15 to 16, update its table and rerun the plan. The function
+and the argsets stay the same. Only South’s result changes.
 
 Compare the reports before and after the correction
 
@@ -138,23 +148,13 @@ Compare the reports before and after the correction
 
 ## One table, two age groups
 
-Return to the clinic in the diagram. The report covers both days. The
-clinic has corrected Monday’s count for children.
+In the [clinic plan](#plan-flow), the records for both age groups come
+from the same table. The clinic corrects Monday’s count for children
+from 8 to 9. Both calls receive the corrected table.
 
-| Age         | Monday | Tuesday | Total visits |
-|-------------|-------:|--------:|-------------:|
-| 0-17        |      8 |      12 |           20 |
-| 18 and over |     15 |      18 |           33 |
-
-Here the argset specifies an age group. The action function selects the
-records for that group and adds the counts for both days.
-
-Select an age group to trace its visits. Change Monday’s count for
-children from 8 to 9.
-
-Changing 8 to 9 brings the total for children to 21 visits. Both
-analyses use the same table, but the adult total stays at 33 because the
-function selects only adult records.
+The children’s argset selects the corrected record, so their total rises
+from 20 to 21. The adult total stays at 33. If the report also included
+a total for all ages, that result would rise from 53 to 54.
 
 [Build this clinic plan in
 R](https://www.rwhite.no/plnr/articles/tutorials.md).
