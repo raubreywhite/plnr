@@ -44,11 +44,11 @@ unique(snapshot$visits$age)
 identical(results, p$run_all_with_data(snapshot))
 ```
 
-Change Monday's count for children from 8 to 9 in a copy of the extract.
+The clinic sends a corrected extract. To reproduce that change here, select the record by day and age group.
 
 ```{r}
-updated <- snapshot
-updated$visits$visits_n[1] <- 9
+visits$visits_n[visits$day == "Monday" & visits$age == "0-17"] <- 9
+updated <- list(visits = visits)
 revised <- p$run_all_with_data(updated)
 data.frame(group = c("Children", "Adults"),
            saved = unlist(results), corrected = unlist(revised))

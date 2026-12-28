@@ -4,6 +4,7 @@
 # install.packages("plnr")
 library(plnr)
 visits <- data.frame(
+  day = rep(c("Monday", "Tuesday"), each = 2),
   age = c("0-17", "18+", "0-17", "18+"),
   visits_n = c(8, 15, 12, 18)
 )
@@ -28,7 +29,7 @@ count_visits <- function(data, argset) {
   return(sum(d$visits_n[keep]))
 }
 
-# ---- inspect | Try the function by hand
+# ---- inspect | Check the 20 visits by children
 data <- p$get_data()
 argset <- p$get_argset("children")
 count_visits(data, argset)
@@ -50,9 +51,18 @@ totals <- p$get_argsets_as_dt()
 totals$visits_n <- unlist(results)
 totals
 
-# ---- exercise | Your turn
-updated <- p$get_data()
-updated$visits$visits_n[1] <- 9
-revised <- p$run_all_with_data(updated)
-totals$visits_n <- unlist(revised)
+# ---- exercise | Correct Monday's count for children
+monday <- visits$day == "Monday"
+children <- visits$age == "0-17"
+visits$visits_n[monday & children] <- 9
+visits
+
+# ---- rebuild | Run the plan with the corrected table
+revised <- Plan$new()
+revised$add_data("visits", direct = visits)
+revised$add_argset("children", age = "0-17")
+revised$add_argset("adults", age = "18+")
+revised$apply_action_fn_to_all_argsets(fn = count_visits)
+totals <- revised$get_argsets_as_dt()
+totals$visits_n <- unlist(revised$run_all())
 totals

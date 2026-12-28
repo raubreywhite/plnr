@@ -2,6 +2,7 @@
 
 ## Documentation
 
+- Added interactive counts by age and kept console debugging inside the action function.
 - Revised the article examples and added interactive figures for regional counts, reporting delays and parallel tasks.
 - Made the introduction conceptual. Moved the R examples to the clinic and combinations articles and a new article on data reuse.
 - Linked the function index to article sections. Added an interactive parallel example and checks for the surveillance examples.

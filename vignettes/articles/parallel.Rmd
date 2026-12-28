@@ -71,14 +71,14 @@ stopifnot(length(reference) == 8L)
 A second data source can tie those tasks together. Suppose it supplies one label for all means and another for all medians. The means now share a key across samples. Each mean also shares its sample with the corresponding median. All eight analyses belong to one task.
 
 <figure class="plnr-figure" id="sample-tasks" hidden>
+<div class="grouping" role="group" aria-label="Select the inputs the analyses share"></div>
 <div class="controls">
 <label>Workers <select><option>1</option><option>2</option><option selected>4</option></select></label>
 <button type="button">Replay</button>
-<label><input type="checkbox"> Share labels by measure</label>
 </div>
 <svg aria-hidden="true" data-mean="`r values('mean')`" data-median="`r values('median')`"></svg>
 <div role="status"></div>
-<figcaption>Each block represents the mean and median of one sample. The schedule assumes equal work per sample. Worker assignments and timings are illustrative.</figcaption>
+<figcaption>Each pair of dots represents the mean and median of one sample. A line joins estimates that share an input. Each block shows where the pair runs. The schedule assumes equal work per sample. Worker assignments and timings are illustrative.</figcaption>
 </figure>
 
 `r local({ source("figures/draw.R", local = TRUE); draw_figure("parallel/tasks.js") })`
