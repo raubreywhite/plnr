@@ -27,7 +27,7 @@ An **analysis** specifies one calculation and the arguments for that calculation
 </div>
 <button type="button" class="play">Pause</button>
 </div>
-<svg viewBox="0 0 440 464" role="img" aria-labelledby="plan-title plan-desc">
+<svg viewBox="0 0 440 476" role="img" aria-labelledby="plan-title plan-desc">
 <title id="plan-title">How a plan runs two analyses</title>
 <desc id="plan-desc">The plan loads a table into a named list. Each analysis pairs its own argument set with an action function. The function receives the shared data and its argument set. The two calls return separate results.</desc>
 <defs>
