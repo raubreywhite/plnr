@@ -102,34 +102,33 @@ Replay
 
 MondayTuesday
 
-Add West
-
 | Script    | Monday | Tuesday | Reported |
 |-----------|-------:|--------:|---------:|
 | `north.R` |      8 |      12 |        8 |
 | `south.R` |     15 |      18 |       15 |
 | `east.R`  |      6 |       4 |       10 |
+| `west.R`  |     11 |       8 |       19 |
 
 East recorded 6 visits on Monday. Its script still includes the 4 visits
-on Tuesday, so the report gives 10. A check that each script ran
-successfully would miss the discrepancy.
+on Tuesday, so the report gives 10. When West joins, the analyst copies
+`east.R`. West’s report now includes 8 Tuesday visits too. All four
+scripts run successfully.
 
 ### One rule for the reporting period
 
 The plan records a data source for each regional file. An argset
-identifies the region for each analysis. All three analyses call the
-same action function. It selects the regional table by name and adds
-visits for the days in the report.
+identifies the region for each analysis. All four analyses call the same
+action function. It selects the regional table by name and adds visits
+for the days in the report.
 
 The reporting period belongs in the shared calculation here because
-every region uses the same dates. Switching to Monday changes every
-result. If regions reported over different periods, the dates could go
-in each region’s argset.
+every region uses the same dates. If regions reported over different
+periods, the dates could go in each region’s argset.
 
-A fourth region, West, reports 11 visits on Monday and 8 on Tuesday.
-Copying the old East script would give West 19 visits in a Monday
-report. In the plan, West needs a data source and another argset. The
-function set to Monday gives 11.
+With the function set to Monday, East reports 6 visits and West reports
+11. North and South keep their original Monday totals. A new region
+needs a data source and another argset. It uses the same rule from the
+start.
 
 ### A correction to the source
 
@@ -139,12 +138,12 @@ and the argsets stay the same. Only South’s result changes.
 
 Compare the reports before and after the correction
 
-| Visits               | North | South | East |
-|----------------------|------:|------:|-----:|
-| Monday               |     8 |    15 |    6 |
-| Monday, corrected    |     8 |    16 |    6 |
-| Both days            |    20 |    33 |   10 |
-| Both days, corrected |    20 |    34 |   10 |
+| Visits               | North | South | East | West |
+|----------------------|------:|------:|-----:|-----:|
+| Monday               |     8 |    15 |    6 |   11 |
+| Monday, corrected    |     8 |    16 |    6 |   11 |
+| Both days            |    20 |    33 |   10 |   19 |
+| Both days, corrected |    20 |    34 |   10 |   19 |
 
 ## One table, two age groups
 

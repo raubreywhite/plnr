@@ -237,8 +237,7 @@ Replay
 </div>
 </div>
 <div class="key">
-<span>Monday</span><span>Tuesday</span><button type="button" class="west">Add
-West</button>
+<span>Monday</span><span>Tuesday</span>
 </div>
 <figcaption role="status"><span></span><span class="visually-hidden"></span>
 </figcaption></figure><div id="script-example">
@@ -268,27 +267,33 @@ West</button>
 <td align="right">4</td>
 <td align="right">10</td>
 </tr>
+<tr class="even">
+<td><code>west.R</code></td>
+<td align="right">11</td>
+<td align="right">8</td>
+<td align="right">19</td>
+</tr>
 </tbody>
 </table>
 </div>
 <p>East recorded 6 visits on Monday. Its script still includes the 4
-visits on Tuesday, so the report gives 10. A check that each script ran
-successfully would miss the discrepancy.</p>
+visits on Tuesday, so the report gives 10. When West joins, the analyst
+copies <code>east.R</code>. West’s report now includes 8 Tuesday visits
+too. All four scripts run successfully.</p>
 <div class="section level3">
 <h3 id="one-rule-for-the-reporting-period">One rule for the reporting period<a class="anchor" aria-label="anchor" href="#one-rule-for-the-reporting-period"></a>
 </h3>
 <p>The plan records a data source for each regional file. An argset
-identifies the region for each analysis. All three analyses call the
-same action function. It selects the regional table by name and adds
-visits for the days in the report.</p>
+identifies the region for each analysis. All four analyses call the same
+action function. It selects the regional table by name and adds visits
+for the days in the report.</p>
 <p>The reporting period belongs in the shared calculation here because
-every region uses the same dates. Switching to Monday changes every
-result. If regions reported over different periods, the dates could go
-in each region’s argset.</p>
-<p>A fourth region, West, reports 11 visits on Monday and 8 on Tuesday.
-Copying the old East script would give West 19 visits in a Monday
-report. In the plan, West needs a data source and another argset. The
-function set to Monday gives 11.</p>
+every region uses the same dates. If regions reported over different
+periods, the dates could go in each region’s argset.</p>
+<p>With the function set to Monday, East reports 6 visits and West
+reports 11. North and South keep their original Monday totals. A new
+region needs a data source and another argset. It uses the same rule
+from the start.</p>
 </div>
 <div class="section level3">
 <h3 id="a-correction-to-the-source">A correction to the source<a class="anchor" aria-label="anchor" href="#a-correction-to-the-source"></a>
@@ -304,6 +309,7 @@ Compare the reports before and after the correction
 <th align="right">North</th>
 <th align="right">South</th>
 <th align="right">East</th>
+<th align="right">West</th>
 </tr></thead>
 <tbody>
 <tr class="odd">
@@ -311,24 +317,28 @@ Compare the reports before and after the correction
 <td align="right">8</td>
 <td align="right">15</td>
 <td align="right">6</td>
+<td align="right">11</td>
 </tr>
 <tr class="even">
 <td>Monday, corrected</td>
 <td align="right">8</td>
 <td align="right">16</td>
 <td align="right">6</td>
+<td align="right">11</td>
 </tr>
 <tr class="odd">
 <td>Both days</td>
 <td align="right">20</td>
 <td align="right">33</td>
 <td align="right">10</td>
+<td align="right">19</td>
 </tr>
 <tr class="even">
 <td>Both days, corrected</td>
 <td align="right">20</td>
 <td align="right">34</td>
 <td align="right">10</td>
+<td align="right">19</td>
 </tr>
 </tbody>
 </table></details>
@@ -372,7 +382,7 @@ included a total for all ages, that result would rise from 53 to 54.</p>
 .plnr-figure .grouping button { padding: .65rem .15rem; display: grid; align-items: center; grid-template-rows: 1fr auto auto }
 .plnr-figure .grouping svg { max-width: 10rem; margin: .25rem auto }
 #plan-flow, #regional-plan { max-width: 34rem; margin-inline: auto; container-type: inline-size }
-#plan-flow .stages:not([hidden]) { display: grid; grid-template-columns: 4fr 1fr; margin-bottom: 1rem }
+#plan-flow .stages:not([hidden]) { display: grid; grid-template-columns: 4fr 1fr }
 #plan-flow .stages [role=group] { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)) }
 #plan-flow button { min-width: 0; font-size: clamp(.85rem, 4cqi, 1rem); padding: 0; border: 0; border-bottom: 2px solid var(--rule) }
 #plan-flow button[aria-pressed=true] { border-color: var(--accent) }
@@ -398,7 +408,7 @@ included a total for all ages, that result would rise from 53 to 54.</p>
 #regional-plan .modes { display: grid; grid-template-columns: 2fr 2fr 1fr }
 #regional-plan button { font-size: clamp(.88rem, 4cqi, 1rem); padding: 0; border: 0; border-bottom: 2px solid var(--rule) }
 #regional-plan button[aria-pressed=true] { border-color: var(--accent) }
-#regional-plan .network { position: relative; margin-top: .8rem }
+#regional-plan .network { position: relative; isolation: isolate }
 #regional-plan svg { font: 18px var(--bs-body-font-family); text-anchor: middle }
 #regional-plan .name { font-weight: 650 }
 #regional-plan .visit-total { font: 600 30px var(--bs-body-font-family); fill: var(--mon) }
@@ -412,12 +422,9 @@ included a total for all ages, that result would rise from 53 to 54.</p>
 #regional-plan .rules button b { display: block; font-weight: 600 }
 #regional-plan .rules button span { text-decoration: underline; text-underline-offset: .2em; color: var(--accent) }
 #regional-plan .rules .shared { background: #d2e5e5; border-color: #709492 }
-#regional-plan .rules button:hover, #clinic-plan:hover .edit { background: white; fill: white }
-#regional-plan .key { display: flex; align-items: center; gap: 1rem; font-size: .95rem; border-block: 1px solid var(--rule) }
+#regional-plan .key { display: flex; justify-content: center; gap: 1.5rem; padding: .5rem 0; font-size: .95rem; border-block: 1px solid var(--rule) }
 #regional-plan .key span::before { content: ""; display: inline-block; width: .72em; height: .72em; background: var(--mon); margin-right: .3em; border-radius: 50% }
 #regional-plan .key span + span::before { background: var(--tue); border-radius: 1px }
-#regional-plan .west { margin-left: auto; border: none; text-decoration: underline; text-underline-offset: .2em }
-#regional-plan .west:disabled { visibility: hidden }
 #regional-plan figcaption { min-height: 5.6em; font: inherit; color: inherit; margin: .7rem 0; text-align: left }
 #regional-plan .input[role=button] { cursor: pointer }
 #regional-plan .input rect { fill: #fffaf3; stroke: #ac9182 }
@@ -426,8 +433,43 @@ included a total for all ages, that result would rise from 53 to 54.</p>
 #regional-plan .input[role=button]:focus-visible rect { stroke: var(--accent); stroke-width: 3 }
 #clinic-plan:focus { outline: none }
 #regional-plan .input:focus { outline: none }
+:is(#plan-flow, #regional-plan) .scene-title {
+  font-size: clamp(1.08rem, 5.3cqi, 1.4rem); font-weight: 650; line-height: 1.25;
+  text-align: left; text-wrap: balance; margin-bottom: .6rem;
+}
+:is(#plan-flow, #regional-plan) .timing {
+  display: grid; grid-template-columns: 1fr auto; align-items: center; gap: .7rem; height: 2rem;
+  color: var(--accent); font-size: .9rem; font-variant-numeric: tabular-nums;
+}
+:is(#plan-flow, #regional-plan) .timing span:first-child { background: var(--rule); height: 3px }
+:is(#plan-flow, #regional-plan) .timing i { display: block; height: 100%; background: currentColor; transform-origin: left }
+@media (prefers-reduced-motion: reduce) {
+  :is(#plan-flow, #regional-plan) .timing span:first-child { visibility: hidden }
+}
+#plan-flow .source rect, #plan-flow .analysis, #plan-flow .data, #plan-flow .action, #plan-flow .argset {
+  filter: drop-shadow(0 2px 2px #38231121);
+}
+#regional-plan .rules button {
+  box-shadow: 0 1px 2px #38231124, 0 4px 9px -3px #38231138, inset 0 1px #ffffffa6;
+}
+#regional-plan .rules .shared { box-shadow: 0 1px 2px #193b3926, 0 6px 12px -4px #193b3959, inset 0 1px #ffffffab }
+#regional-plan .rules .departing { pointer-events: none; z-index: -1 }
+#regional-plan .input rect, #clinic-plan .edit { filter: drop-shadow(0 2px 2px #38231138) }
+#regional-plan .rules button:is(:hover,:focus-visible) {
+  background: #fffdf8;
+  box-shadow: 0 2px 3px #3823111a, 0 8px 15px -4px #3823114d;
+}
+#regional-plan .rules button:active { box-shadow: inset 0 1px 4px #38231136 }
+#clinic-plan:hover .edit { fill: white }
 @media (prefers-reduced-motion: no-preference) {
-  #regional-plan .rules button { transition: left .33s ease, width .33s ease, background-color .33s }
+  #regional-plan .rules button {
+    transition: left .42s ease-in-out, width .42s ease-in-out, background-color .3s, box-shadow .2s, translate .2s;
+  }
+  #regional-plan .rules button:is(:hover,:focus-visible) { translate: 0 -2px }
+  #regional-plan .rules button:active { translate: 0 1px }
+  #regional-plan .input[role=button], #clinic-plan[role=button] { transition: transform .2s }
+  #regional-plan .input[role=button]:is(:hover,:focus-visible), #clinic-plan[role=button]:is(:hover,:focus-visible) { transform: translateY(-2px) }
+  #regional-plan .input[role=button]:active, #clinic-plan[role=button]:active { transform: translateY(1px) }
 }
 </style>
 <script>
@@ -454,6 +496,61 @@ THIS SOFTWARE.
   const buttons = stages.selectAll("[role=group] button");
   const play = stages.select(".play");
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+
+  function countdown(figure, before, advance) {
+    const clock = figure.insert("div", before).attr("class", "timing")
+      .attr("role", "timer").attr("aria-label", "Time to the next step");
+    const bar = clock.append("span").append("i");
+    const label = clock.append("span");
+    let duration = 0, remaining = 0, previous, frame;
+    let visible = false, running = false;
+
+    function paint() {
+      bar.style("transform", "scaleX(" + (1 - remaining / duration) + ")");
+      const text = Math.ceil(remaining / 1000) + "s";
+      if (label.text() !== text) label.text(text);
+    }
+    function tick() {
+      const now = performance.now();
+      remaining -= now - previous;
+      previous = now;
+      if (remaining <= 0) return advance();
+      paint();
+      frame = requestAnimationFrame(tick);
+    }
+    function sync() {
+      cancelAnimationFrame(frame);
+      clock.style("visibility", duration ? "visible" : "hidden");
+      if (!duration) return;
+      paint();
+      if (running && visible && !document.hidden) {
+        previous = performance.now();
+        frame = requestAnimationFrame(tick);
+      }
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      const height = Math.min(entry.rootBounds.height, entry.boundingClientRect.height);
+      const inView = entry.isIntersecting && entry.intersectionRect.height >= 0.8 * height;
+      if (visible === inView) return;
+      visible = inView;
+      sync();
+    }, {rootMargin: "-56px 0px -8px", threshold: Array.from({length: 101}, (_, i) => i / 100)});
+    observer.observe(figure.node());
+    document.addEventListener("visibilitychange", sync);
+    return (on, ms) => {
+      running = on;
+      if (ms !== undefined) remaining = duration = ms;
+      sync();
+    };
+  }
+
+  const planTitle = flow.insert("div", ".stages").attr("class", "scene-title");
+  const titles = [
+    "Two analyses of the same data",
+    "Inputs to each function call",
+    "An argset for each age group",
+    "Total visits by age group"
+  ];
   const captions = [
     "A plan specifies the data sources and the analyses to run. Here both analyses use the same data. Each returns its own result.",
     "Each analysis pairs an argument set (argset) with an action function. The function takes two inputs, the shared data and its own argset.",
@@ -470,6 +567,7 @@ THIS SOFTWARE.
   flow.select("svg").attr("role", "group");
   function correction() {
     const monday = corrected ? 9 : 8;
+    planTitle.text(corrected ? "One more visit in the 0–17 group" : titles[3]);
     clinic.select("text").text("Ages 0–17 · " + monday + ", 12");
     child.select("[data-task]").attr("data-value", monday + " + 12").text(monday + " + 12");
     child.select(".answer").text((monday + 12) + " visits");
@@ -502,12 +600,15 @@ THIS SOFTWARE.
       }
     });
   let step = 0;
-  let timer;
   let playing = false;
-  let visible = false;
+  const planClock = countdown(flow, "svg", () => {
+    show(step + 1);
+    playback(step !== 3, true);
+  });
 
   function show(next) {
     step = next;
+    planTitle.text(titles[step]);
     const simple = step === 0;
     clinic.attr("role", step === 3 ? "button" : null).attr("tabindex", step === 3 ? 0 : null);
     if (step !== 3) clinic.attr("aria-label", null);
@@ -532,7 +633,8 @@ THIS SOFTWARE.
     if (reduced.matches) return;
     function reveal(selector, delay) {
       flow.selectAll(selector).each(function() {
-        this.animate([{opacity: 0}, {opacity: 1}], {duration: 480, delay, fill: "backwards"});
+        this.animate([{opacity: 0, transform: "translateY(5px)"}, {opacity: 1, transform: "translateY(0)"}],
+          {duration: 480, delay, fill: "backwards", easing: "ease-out"});
       });
     }
     function trace(selector, delay) {
@@ -552,36 +654,22 @@ THIS SOFTWARE.
     }
   }
 
-  function playback(on) {
-    clearInterval(timer);
+  function playback(on, reset = false) {
     playing = on;
     play.text(on ? "Pause" : step === 3 ? "Replay" : "Play");
-    if (on && visible) {
-      timer = setInterval(() => {
-        show(step + 1);
-        if (step === 3) playback(false);
-      }, 6500);
-    }
+    planClock(on, step === 3 ? 0 : reset ? 6500 : undefined);
   }
   buttons.each(function(_, i) {
-    d3.select(this).on("click", () => { show(i); playback(false); });
+    d3.select(this).on("click", () => { show(i); playback(false, true); });
   });
   play.on("click", () => {
-    if (step === 3) { corrected = false; correction(); show(0); }
-    playback(!playing);
+    const replay = step === 3;
+    if (replay) { corrected = false; correction(); show(0); }
+    playback(!playing, replay);
   });
   stages.property("hidden", false);
   show(reduced.matches ? 3 : 0);
-  playback(!reduced.matches);
-  function watchFigure(figure, update) {
-    const observer = new IntersectionObserver(([entry]) => update(entry.isIntersecting),
-      {rootMargin: "-64px 0px"});
-    observer.observe(figure.select("svg").node());
-  }
-  watchFigure(flow, on => {
-    visible = on;
-    playback(playing);
-  });
+  playback(!reduced.matches, true);
   d3.select('main a[href="#plan-flow"]').on("click", () => {
     show(3);
     playback(false);
@@ -592,6 +680,7 @@ THIS SOFTWARE.
   });
 
   const report = d3.select("#regional-plan");
+  const reportTitle = report.insert("div", ".modes").attr("class", "scene-title");
   const svg = report.select("svg");
   const rules = report.select(".rules");
   const regions = [
@@ -601,25 +690,35 @@ THIS SOFTWARE.
     {name: "West", mon: 11, tue: 8}
   ];
   const scenes = [
-    "North counts visits on both days. Each mark represents one visit.",
-    "South needs its own report. The analyst copies north.R and changes the file it reads.",
-    "East gets another copy. All three scripts include Monday and Tuesday.",
-    "The report changes to Monday only. East still includes four Tuesday visits. Select a script’s period to change just that script.",
-    "Each region has its own argset. Change the period for all regions, or select South to correct one file."
+    {title: "North’s visits over two days", size: 1, both: true,
+      caption: "Each mark represents one visit. North recorded 8 visits on Monday and 12 on Tuesday."},
+    {title: "Copying north.R for South", size: 2, both: true,
+      caption: "The analyst changes the file the script reads. South’s 15 visits on Monday and 18 on Tuesday give 33."},
+    {title: "A third script for East", size: 3, both: true,
+      caption: "All three scripts add the counts for Monday and Tuesday. East recorded 6 visits on Monday and 4 on Tuesday."},
+    {title: "Only East includes Tuesday", size: 3,
+      caption: "The report changes to Monday only. The analyst edits north.R and south.R but misses east.R."},
+    {title: "East and West include Tuesday", size: 4,
+      caption: "The analyst copies east.R for West. West’s report includes 8 Tuesday visits, giving 19 instead of 11."},
+    {title: "Monday only in all four regions", size: 4, shared: true,
+      caption: "The plan calls the same function for each region. It counts Monday’s visits, so East reports 6 and West reports 11."},
+    {title: "South’s Monday count rises from 15 to 16", size: 4, shared: true, corrected: true,
+      caption: "The clinic corrects its file. Running the same plan again changes only the total for South."}
   ];
   let scene, shared, commonPeriod, active;
   let running = false;
-  let inView = false;
-  let timeout;
+  const reportClock = countdown(report, ".network", () => present(scene + 1));
 
   function correctSouth() {
     stopReport();
     const south = regions[1];
     south.mon = south.mon === 15 ? 16 : 15;
-    drawReport("South now has " + south.mon + " visits on Monday. Its file changed. The reporting period and the other totals stay the same.");
+    drawReport("South’s Monday count",
+      "South now has " + south.mon + " visits on Monday. The reporting period and the other totals stay the same.");
   }
 
-  function drawReport(explanation) {
+  function drawReport(title, explanation) {
+    reportTitle.text(title);
     const n = active.length;
     const x = i => 440 * (i + 0.5) / n;
     const both = d => shared ? commonPeriod : d.both;
@@ -688,15 +787,29 @@ THIS SOFTWARE.
       this.animate(previous == null ? [{opacity: 0}, {opacity: 1}] :
         [{transform: "translateX(" + previous + "px)"}, {transform: "translateX(" + center + "px)"}],
         {duration: 330, easing: "ease-out"});
-      file.select(".visit-total").node().animate([{opacity: 0}, {opacity: 1}],
-        {duration: 350, delay: 1300, fill: "backwards"});
+      file.select(".visit-total").node().animate(
+        [{opacity: 0, transform: "translateY(6px)"}, {opacity: 1, transform: "translateY(0)"}],
+        {duration: 350, delay: 1300, fill: "backwards", easing: "ease-out"});
     });
 
+    rules.selectAll(".departing").remove();
+    const split = !rules.select(".shared").empty() && !shared;
     const choices = rules.selectAll("button").data(shared ? [regions[0]] : active).join(enter => {
       const button = enter.append("button").attr("type", "button");
       button.append("b");
       button.append("span");
+      if (split && !reduced.matches) button.each(function(_, i) {
+        this.animate([{left: "50%", opacity: 0}, {left: x(i) / 4.4 + "%", opacity: 1}],
+          {duration: 420, easing: "ease-in-out"});
+      });
       return button;
+    }, update => update, exit => {
+      if (reduced.matches || !shared) return exit.remove();
+      exit.classed("departing", true).attr("inert", "").each(function() {
+        const merge = this.animate([{left: this.style.left, opacity: 1}, {left: "50%", opacity: 0}],
+          {duration: 420, easing: "ease-in-out", fill: "forwards"});
+        merge.onfinish = () => this.remove();
+      });
     });
     choices.style("left", (_, i) => (shared ? 50 : x(i) / 4.4) + "%")
       .style("width", (shared ? 54 : Math.min(32, 94 / n)) + "%")
@@ -705,58 +818,45 @@ THIS SOFTWARE.
         stopReport();
         if (shared) commonPeriod = !commonPeriod;
         else d.both = !d.both;
-        drawReport(shared ? "One edit changes the period for every region." :
-          "Only " + d.name + " changed. Each other script still uses its own reporting period.");
+        drawReport((both(d) ? "Both days in " : "Monday only in ") + (shared ? "all regions" : d.name),
+          shared ? "One edit changes the period for every region." :
+            "Only " + d.name + " changed. Each other script still uses its own reporting period.");
       });
     choices.select("b").text(d => shared ? "Action function" : d.name.toLowerCase() + ".R");
     choices.select("span").text(d => both(d) ? "Both days" : "Monday");
     report.select(".scripts").text(["", "One script", "Two scripts", "Three scripts", "Four scripts"][n]).attr("aria-pressed", !shared);
     report.select(".common").attr("aria-pressed", shared);
-    report.select(".west").property("disabled", n < 3).text(n === 4 ? "Remove West" : "Add West");
     report.select("figcaption span").text(explanation);
     report.select(".visually-hidden").text(" " + active.map(d => d.name + " " + total(d) + " visits").join(", "));
   }
 
   function stopReport() {
     running = false;
-    clearTimeout(timeout);
+    reportClock(false, 0);
     report.select(".play").text("Replay");
-  }
-  function schedule() {
-    clearTimeout(timeout);
-    if (running && inView) timeout = setTimeout(() => present(scene + 1), scene === 3 ? 5400 : 3300);
   }
   function present(i) {
     scene = i;
-    shared = i === 4;
+    const current = scenes[i];
+    shared = Boolean(current.shared);
     commonPeriod = false;
-    active = regions.slice(0, Math.min(i + 1, 3));
-    active.forEach(d => { d.both = i < 3 || d.name === "East"; });
-    if (shared) stopReport();
-    drawReport(scenes[i]);
-    schedule();
+    regions[1].mon = current.corrected ? 16 : 15;
+    active = regions.slice(0, current.size);
+    active.forEach(d => { d.both = current.both || d.name === "East" || d.name === "West"; });
+    if (i === scenes.length - 1) stopReport();
+    drawReport(current.title, current.caption);
+    if (running) reportClock(true, current.both ? 4800 : 6500);
   }
   report.selectAll(".scripts, .common").on("click", function() {
     stopReport();
     shared = this.classList.contains("common");
-    if (active.length < 3) present(shared ? 4 : 3);
-    else drawReport(shared ? "The plan calls one function with each region’s argset. Select its period to change every report." :
+    drawReport(shared ? "A shared reporting period" : "Reporting periods by script",
+      shared ? "The plan calls one function with each region’s argset. Select its period to change every report." :
       "Each script controls its own reporting period. Select a period to edit one script.");
   });
-  report.select(".west").on("click", () => {
-    stopReport();
-    if (active.length === 4) {
-      active.pop();
-      drawReport("West is out of the report. The other three results stay the same.");
-    } else {
-      regions[3].both = regions[2].both;
-      active.push(regions[3]);
-      drawReport(shared ? "West needs a file and another argset. The shared function already knows which days to count." :
-        "The analyst copied east.R for West. West inherits East’s period. Edit either copy and the other stays unchanged.");
-    }
-  });
   function pauseReport() {
-    stopReport();
+    running = false;
+    reportClock(false);
     report.select(".play").text("Play");
   }
   report.on("focusin", event => {
@@ -765,26 +865,22 @@ THIS SOFTWARE.
   report.select(".play").on("click", () => {
     if (running) return pauseReport();
     running = true;
-    if (report.select(".play").text() === "Replay") { regions[1].mon = 15; present(0); }
-    else schedule();
+    if (report.select(".play").text() === "Replay") present(0);
+    else reportClock(true);
     report.select(".play").text("Pause");
   });
   report.property("hidden", false);
   d3.select("#script-example").property("hidden", true);
-  if (reduced.matches) present(3);
+  if (reduced.matches) present(scenes.length - 1);
   else {
     running = true;
     report.select(".play").text("Pause");
     present(0);
   }
-  watchFigure(report, on => {
-    inView = on;
-    schedule();
-  });
   reduced.addEventListener("change", () => {
     if (reduced.matches) {
-      stopReport();
       report.node().getAnimations({subtree: true}).forEach(a => a.cancel());
+      present(scenes.length - 1);
     }
   });
 })();
