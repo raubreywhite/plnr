@@ -4,6 +4,7 @@
 
 ### Documentation
 
+- Embedded the narrated introduction to plnr.
 - Numbered and named the figures and tables in each article.
 - Placed the clinic diagram directly below the explanation of its two
   branches.
