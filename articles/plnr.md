@@ -1,8 +1,7 @@
 # Introduction to plnr
 
-Which age groups account for the most visits to a clinic? A plnr plan
-can count visits for each age group and return the results in the order
-you specify.
+Which age group made more visits to the clinic? Both groups need the
+same calculation. Only the age group changes.
 
 ## A first plan
 
@@ -43,10 +42,8 @@ p$run_one("children")
 
     ## [1] 20
 
-This single-function plan applies the same calculation to both age
-groups. Assign the result of `run_all()` to see the list it returns
-invisibly. Each position matches the same position in
-`get_argsets_as_dt()`.
+`run_all()` returns a list invisibly. Save the list and print it. The
+results follow the order of the argument sets in `get_argsets_as_dt()`.
 
 ``` r
 results <- p$run_all()

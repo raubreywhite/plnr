@@ -103,9 +103,9 @@ head(raw_lab, 3)
 
 ## The contract
 
-Each row gives the counts for one series and reference week that arrived
-on one reporting date. Sum over reporting dates to obtain the counts
-known so far.
+Each row records what the registry reported on one date for one series
+and reference week. Sum across reporting dates to find the total
+reported so far.
 
 | Column | Meaning |
 |----|----|

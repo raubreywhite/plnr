@@ -5,8 +5,8 @@
 How many visits did children and adults make to a clinic? The fictional
 data cover two days. A patient can visit more than once.
 
-You will create a plan, use one function for both age groups and check
-the results by hand.
+The plan uses the same function for both age groups. Check each total by
+adding the counts for the two days.
 
 [Download the R
 script](https://raw.githubusercontent.com/raubreywhite/plnr/main/vignettes/articles/tutorial-01-first-plan.R)

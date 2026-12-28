@@ -90,9 +90,8 @@
 
     
     
-<p>Which age groups account for the most visits to a clinic? A plnr plan
-can count visits for each age group and return the results in the order
-you specify.</p>
+<p>Which age group made more visits to the clinic? Both groups need the
+same calculation. Only the age group changes.</p>
 <div class="section level2">
 <h2 id="a-first-plan">A first plan<a class="anchor" aria-label="anchor" href="#a-first-plan"></a>
 </h2>
@@ -124,9 +123,8 @@ function.</p>
 <span><span class="va">p</span><span class="op">$</span><span class="fu">apply_action_fn_to_all_argsets</span><span class="op">(</span>fn <span class="op">=</span> <span class="va">count_visits</span><span class="op">)</span></span>
 <span><span class="va">p</span><span class="op">$</span><span class="fu">run_one</span><span class="op">(</span><span class="st">"children"</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## [1] 20</span></span></code></pre>
-<p>This single-function plan applies the same calculation to both age
-groups. Assign the result of <code>run_all()</code> to see the list it
-returns invisibly. Each position matches the same position in
+<p><code>run_all()</code> returns a list invisibly. Save the list and
+print it. The results follow the order of the argument sets in
 <code>get_argsets_as_dt()</code>.</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">results</span> <span class="op">&lt;-</span> <span class="va">p</span><span class="op">$</span><span class="fu">run_all</span><span class="op">(</span><span class="op">)</span></span>
