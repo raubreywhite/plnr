@@ -24,6 +24,8 @@ Use the totals in the last column to check the results from R.
 | Children  |      8 |      12 |    20 |
 | Adults    |     15 |      18 |    33 |
 
+**Table 1.** Visits to the clinic over two days
+
 How does the plan know which counts to add? Compare the two
 [analyses](https://www.rwhite.no/plnr/articles/plnr.html#which-input-changed).
 
@@ -34,6 +36,8 @@ How does the plan know which counts to add? Compare the two
 | Argset               | Age `0-17`                              | Age `18+`     |
 | Action function      | Select the age group and add its counts | Same function |
 | Result               | 8 + 12 = 20                             | 15 + 18 = 33  |
+
+**Table 2.** Inputs and results for each age group
 
 In R, `sum` on the whole column would give 53. The report needs two
 subtotals. Write the selection and sum once, then give the plan a list
@@ -267,6 +271,8 @@ stopifnot(identical(unname(unlist(p$run_all())), c(20, 33)),
 A total of zero can mean that no records matched the age label. The
 original plan `p` gives 20 visits for children. The following call uses
 the same data and returns zero.
+
+**Figure 1.** How the age label selects records
 
 Run the [clinic setup and calculation](#set-up-the-plan) first. Then try
 the label `Under 18`.

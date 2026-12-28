@@ -108,6 +108,9 @@ throughout this case study. The hospital records two dates. One tells us
 when the patient arrived. The other tells us when the registry learned
 about the admission.</p>
 <table class="table">
+<caption>
+<span id="table-1"><strong>Table 1.</strong></span> Week 1
+admissions by reporting date</caption>
 <thead><tr class="header">
 <th>Report date</th>
 <th align="right">New reports for week 1</th>
@@ -148,6 +151,9 @@ respiratory surveillance reports</a>. Each registry has its own reader.
 In this example, the registry team maintains that reader in an R
 package.</p>
 <table class="table">
+<caption>
+<span id="table-2"><strong>Table 2.</strong></span> How
+registry records become a series</caption>
 <colgroup>
 <col width="33%">
 <col width="33%">
@@ -179,6 +185,9 @@ time</td>
 </tbody>
 </table>
 <table class="table">
+<caption>
+<span id="table-3"><strong>Table 3.</strong></span> What each
+registry measures</caption>
 <colgroup>
 <col width="33%">
 <col width="33%">
@@ -210,7 +219,10 @@ consultations</td>
 </table>
 <p>The laboratory reported twice as many positive tests in the second
 week. Did the share of positive tests rise?</p>
-<figure id="positive-tests" style="max-width:32rem;margin:1.5rem auto"><svg viewbox="0 0 346 193" width="100%" role="img" aria-labelledby="tests-title tests-desc" style="font:15px var(--bs-body-font-family);fill:currentColor;text-anchor:middle"><title id="tests-title">
+<p class="figure-name" id="figure-1">
+<strong>Figure 1.</strong> Positive results as a share of all tests
+</p>
+<figure id="positive-tests" style="max-width:32rem;margin:1.5rem auto" aria-labelledby="figure-1"><svg viewbox="0 0 346 193" width="100%" role="img" aria-labelledby="tests-title tests-desc" style="font:15px var(--bs-body-font-family);fill:currentColor;text-anchor:middle"><title id="tests-title">
 The share of positive tests stayed at 10%
 </title>
 <desc id="tests-desc">Week 1 had 10 positive tests out of 100. Week 2
@@ -246,7 +258,10 @@ admissions twice. The series overlap even though their names differ.</p>
 <p>The admissions estimate changed between reports. Did the hospital
 send different data, did the method change, or did the report include
 different districts?</p>
-<figure id="registry-work" class="plnr-figure" hidden></figure><figure id="registry-work-static" style="margin: 1.5em 0;"><svg viewbox="0 0 680 320" role="img" aria-labelledby="flow-title" style="width: 100%; max-width: 680px; height: auto; display: block; margin: 0 auto; font-family: inherit;"><title id="flow-title">
+<p class="figure-name" id="figure-2">
+<strong>Figure 2.</strong> Who changes the reader, method or plan
+</p>
+<figure id="registry-work" class="plnr-figure" hidden aria-labelledby="figure-2"></figure><figure id="registry-work-static" style="margin: 1.5em 0;"><svg viewbox="0 0 680 320" role="img" aria-labelledby="flow-title" style="width: 100%; max-width: 680px; height: auto; display: block; margin: 0 auto; font-family: inherit;"><title id="flow-title">
 Each registry has a registry package. Every registry package returns a
 table that follows one data contract. The pipeline reads these tables
 and runs the methods packages on each available series. It makes the
@@ -255,6 +270,10 @@ tables, the figures and the weekly report.
 <defs><marker id="fa" viewbox="0 0 10 10" refx="9" refy="5" markerwidth="6" markerheight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"></path></marker></defs><g stroke="currentColor" stroke-width="1"><g fill="#999999" fill-opacity="0.12"><rect x="10" y="20" width="125" height="44" rx="5"></rect><rect x="10" y="76" width="125" height="44" rx="5"></rect><rect x="10" y="132" width="125" height="44" rx="5"></rect><rect x="10" y="188" width="125" height="44" rx="5"></rect><rect x="575" y="125" width="95" height="107" rx="5"></rect></g><g fill="#2166ac" fill-opacity="0.2"><rect x="160" y="20" width="110" height="44" rx="5"></rect><rect x="160" y="76" width="110" height="44" rx="5"></rect><rect x="160" y="132" width="110" height="44" rx="5"></rect><rect x="160" y="188" width="110" height="44" rx="5"></rect></g><rect x="295" y="20" width="100" height="212" rx="5" fill="#2166ac" fill-opacity="0.08" stroke-dasharray="5 3"></rect><rect x="420" y="20" width="130" height="70" rx="5" fill="#e08214" fill-opacity="0.2"></rect><rect x="420" y="125" width="130" height="107" rx="5" fill="#4d9221" fill-opacity="0.2"></rect></g><g stroke="currentColor" stroke-width="1.4" fill="none" marker-end="url(#fa)"><line x1="135" y1="42" x2="158" y2="42"></line><line x1="135" y1="98" x2="158" y2="98"></line><line x1="135" y1="154" x2="158" y2="154"></line><line x1="135" y1="210" x2="158" y2="210"></line><line x1="270" y1="42" x2="293" y2="42"></line><line x1="270" y1="98" x2="293" y2="98"></line><line x1="270" y1="154" x2="293" y2="154"></line><line x1="270" y1="210" x2="293" y2="210"></line><line x1="395" y1="178" x2="418" y2="178"></line><line x1="485" y1="90" x2="485" y2="123"></line><line x1="550" y1="178" x2="573" y2="178"></line></g><g fill="currentColor" text-anchor="middle" font-size="12"><text x="72" y="46">GP consultations</text><text x="72" y="102">Hospital admissions</text><text x="72" y="158">Laboratory tests</text><text x="72" y="214">Deaths</text><text x="72" y="256" font-size="14">…</text><text x="215" y="46">registry package</text><text x="215" y="102">registry package</text><text x="215" y="158">registry package</text><text x="215" y="214">registry package</text><text x="345" y="112" font-weight="bold" font-size="13">One data</text><text x="345" y="128" font-weight="bold" font-size="13">contract</text><text x="345" y="150" font-size="11">checked on</text><text x="345" y="164" font-size="11">every load</text><text x="485" y="45" font-weight="bold" font-size="13">Methods packages</text><text x="485" y="63" font-size="11">nowcasting, trends,</text><text x="485" y="77" font-size="11">intensity levels</text><text x="485" y="165" font-weight="bold" font-size="13">The pipeline</text><text x="485" y="183" font-size="11">each available</text><text x="485" y="197" font-size="11">series</text><text x="622" y="165">Tables,</text><text x="622" y="181">figures,</text><text x="622" y="197">weekly report</text></g><g font-size="12" fill="currentColor"><rect x="10" y="272" width="12" height="12" fill="#2166ac" fill-opacity="0.35" stroke="currentColor" stroke-width="0.5"></rect><text x="28" y="282">Layer 1: registry packages, owned by each registry team</text><rect x="10" y="294" width="12" height="12" fill="#e08214" fill-opacity="0.35" stroke="currentColor" stroke-width="0.5"></rect><text x="28" y="304">Layer 2: methods packages, owned by the methods team</text><rect x="380" y="272" width="12" height="12" fill="#4d9221" fill-opacity="0.35" stroke="currentColor" stroke-width="0.5"></rect><text x="398" y="282">Layer 3: the pipeline, owned by</text><text x="398" y="298">the surveillance team</text></g></svg><figcaption>
 Each registry team supplies a table that follows the same data contract.
 </figcaption></figure><style>
+.figure-name { font: 1rem/1.4 var(--bs-body-font-family); margin: 1.5rem 0 .5rem }
+.figure-name + figure.plnr-figure { margin-top: .5rem }
+.figure-name.interactive:has(+ figure[hidden]) { display: none }
+main table caption { caption-side: top; color: inherit; font: 1rem/1.4 var(--bs-body-font-family) }
 .plnr-figure {
   --accent: #8a1c1c;
   --rule: #cfc4b5;
@@ -642,6 +661,9 @@ requests and the version of the calculation. Otherwise, rerunning
 everything against the latest registry cannot distinguish these
 causes.</p>
 <table class="table">
+<caption>
+<span id="table-4"><strong>Table 4.</strong></span> Checks for
+a revised estimate</caption>
 <colgroup>
 <col width="33%">
 <col width="33%">

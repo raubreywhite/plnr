@@ -21,6 +21,8 @@ These batches cover the same indicator, location, age group and sex.
 | 2024-01        | 8 January        | Add admissions reported late.    |
 | 2024-01        | 8 January again  | Check for a duplicate.           |
 
+**Table 1.** Which admissions belong in the report
+
 The reader aggregates admissions by indicator, location, age and sex.
 This combination defines a series. For a given series and admission
 week, the reader returns one count per reporting date.
@@ -47,6 +49,8 @@ record on Monday 8 January.
 | `reporting_date` | Date the registry received the report | `2024-01-08` |
 | `numerator` | Newly reported events | 1 admission |
 | `denominator` | Total used to calculate a share | `NA_integer_` for admissions |
+
+**Table 2.** Fields in a hospital record
 
 1.  The reader MUST return a `data.table` with the 8 columns above. It
     MAY have more, and the methods ignore them.
@@ -414,9 +418,11 @@ checks on the output table.
 ## Late reports
 
 The hospital extract contains national counts of admissions for severe
-acute respiratory infection. Each column below includes reports received
-by the end of that Sunday. A blank means that the admission week had yet
-to start.
+acute respiratory infection. Each column in [Table 3](#table-3) includes
+reports received by the end of that Sunday. A blank means that the
+admission week had yet to start.
+
+**Figure 1.** How late reports change admission counts
 
 ![](data:image/svg+xml;base64,PHN2ZyBhcmlhLWhpZGRlbj0idHJ1ZSIgZGF0YS1jb3VudHM9IjI0LCwsNDIsMjcsLDQ1LDM3LDI3Ij48L3N2Zz4=)
 
@@ -425,6 +431,8 @@ to start.
 | 2024-01 |     24 |     42 |     45 |
 | 2024-02 |        |     27 |     37 |
 | 2024-03 |        |        |     27 |
+
+**Table 3.** Admissions known by each Sunday
 
 By 7 January the registry had received 24 reports of admissions in the
 first week of 2024. Another 18 arrived the following week and three more

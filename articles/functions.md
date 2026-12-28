@@ -46,5 +46,7 @@ calls](https://www.rwhite.no/plnr/articles/deprecated.md).
 | `Plan$x_seq_along()` |  | [Adding analyses to a plan](https://www.rwhite.no/plnr/articles/adding_analyses.html#every-combination) |
 | [`set_opts()`](https://www.rwhite.no/plnr/reference/set_opts.md) |  | [Running analyses in parallel](https://www.rwhite.no/plnr/articles/parallel.html#choose-where-to-show-progress) |
 
+**Table 1.** Functions and the articles that use them
+
 The [function reference](https://www.rwhite.no/plnr/reference/index.md)
 also lists the example and test functions.

@@ -114,7 +114,15 @@ run.</p>
 arguments for that calculation. A plan can run the same calculation with
 different arguments or perform different calculations on the same
 data.</p>
-<figure id="plan-flow" class="plnr-figure"><div class="stages" hidden="">
+<div class="section level3">
+<h3 id="which-input-changed">How the data reach each analysis<a class="anchor" aria-label="anchor" href="#which-input-changed"></a>
+</h3>
+<p>The clinic reports visits for children and adults separately. In <a href="#figure-1">Figure 1</a>, the left branch counts visits by children
+and the right branch counts visits by adults.</p>
+<p class="figure-name" id="figure-1">
+<strong>Figure 1.</strong> Two age groups share one visits table
+</p>
+<figure id="plan-flow" class="plnr-figure" aria-labelledby="figure-1"><div class="stages" hidden="">
 <div role="group" aria-label="Diagram layers">
 <button type="button">
 <span>1. </span>Plan
@@ -148,12 +156,15 @@ of datasets</text><g id="clinic-plan"><rect x="13" y="103" width="179" height="5
 The function receives two named lists. The data contain the visits
 table. The argset selects an age group. Adding the daily counts gives 20
 visits for children and 33 for adults.
-</figcaption></figure><div class="section level3">
-<h3 id="which-input-changed">How the data reach each analysis<a class="anchor" aria-label="anchor" href="#which-input-changed"></a>
-</h3>
-<p>The clinic needs separate totals for children and adults. Follow the
-children’s count down the left side of the diagram.</p>
+</figcaption></figure><p>Both calls receive the whole visits table. The first selects the
+children’s counts and adds 8 and 12. The second selects the adult counts
+and adds 15 and 18. The plan returns 20 and 33 in that order.</p>
+<p><a href="#table-1">Table 1</a> names each part of the plan for the
+children’s count.</p>
 <table class="table">
+<caption>
+<span id="table-1"><strong>Table 1.</strong></span> The parts
+of a clinic plan</caption>
 <colgroup>
 <col width="33%">
 <col width="33%">
@@ -161,7 +172,7 @@ children’s count down the left side of the diagram.</p>
 </colgroup>
 <thead><tr class="header">
 <th>Part</th>
-<th>What it specifies</th>
+<th>Purpose</th>
 <th>Clinic example</th>
 </tr></thead>
 <tbody>
@@ -197,9 +208,6 @@ children’s count down the left side of the diagram.</p>
 </tr>
 </tbody>
 </table>
-<p>Follow the other side. The function receives the same table. The age
-changes to 18 and over, so it selects 15 and 18 visits. The plan returns
-both results in the order of the analyses.</p>
 <p>The plan can hold a table or a function that reads it. Giving the
 table a name lets the calculation find it even if you add a second table
 of clinic addresses. To report each age group by clinic, add the clinic
@@ -212,6 +220,9 @@ name to each argset.</p>
 report might need a table of visit counts and a graph of daily visits
 for the same children.</p>
 <table class="table">
+<caption>
+<span id="table-2"><strong>Table 2.</strong></span> Three
+analyses of the same visits table</caption>
 <thead><tr class="header">
 <th>Output</th>
 <th>Argset</th>
@@ -235,10 +246,11 @@ for the same children.</p>
 </tr>
 </tbody>
 </table>
-<p>The first two analyses form a <strong>single-function plan</strong>.
-Adding the graph makes it a <strong>multi-function plan</strong>. The
-first and third analyses use the same argset. They produce different
-results because they do different things with the same records.</p>
+<p>The first two analyses in <a href="#table-2">Table 2</a> form a
+<strong>single-function plan</strong>. Adding the graph makes it a
+<strong>multi-function plan</strong>. The first and third analyses use
+the same argset. They produce different results because they do
+different things with the same records.</p>
 <p>This example loads one table for the whole run. In a simulation,
 different replicates need different samples. The <a href="inputs.html#when-the-sample-must-change">data reuse guide</a>
 shows how the plan uses arguments to decide when to load another
@@ -252,7 +264,11 @@ dataset.</p>
 counted visits on Monday and Tuesday. The analyst copied it for South
 and East. When the report changed to Monday only, the analyst updated
 <code>north.R</code> and <code>south.R</code>.</p>
-<figure class="plnr-figure" id="regional-plan" hidden><div class="modes">
+<p class="figure-name" id="figure-2">
+<strong>Figure 2.</strong> Regional reports before and after a change to
+Monday only
+</p>
+<figure class="plnr-figure" id="regional-plan" hidden aria-labelledby="figure-2"><div class="modes">
 <button type="button" class="scripts">
 Three scripts
 </button>
@@ -308,10 +324,11 @@ Replay
 </tbody>
 </table>
 </div>
-<p>East recorded 6 visits on Monday. Its script still includes the 4
-visits on Tuesday, so the report gives 10. When West joins, the analyst
-copies <code>east.R</code>. West’s report now includes 8 Tuesday visits
-too. All four scripts run successfully.</p>
+<p>In <a href="#figure-2">Figure 2</a>, East recorded 6 visits on
+Monday. Its script still includes the 4 visits on Tuesday, so the report
+gives 10. When West joins, the analyst copies <code>east.R</code>.
+West’s report now includes 8 Tuesday visits too. All four scripts run
+successfully.</p>
 <div class="section level3">
 <h3 id="one-rule-for-the-reporting-period">One rule for the reporting period<a class="anchor" aria-label="anchor" href="#one-rule-for-the-reporting-period"></a>
 </h3>
@@ -334,8 +351,11 @@ from the start.</p>
 count from 15 to 16, update its table and rerun the plan. The function
 and the argsets stay the same. Only South’s result changes.</p>
 <details><summary>
-Compare the reports before and after the correction
+Compare the regional totals in Table 3
 </summary><table class="table">
+<caption>
+<span id="table-3"><strong>Table 3.</strong></span> Regional
+totals before and after South’s correction</caption>
 <thead><tr class="header">
 <th>Visits</th>
 <th align="right">North</th>
@@ -379,13 +399,18 @@ Compare the reports before and after the correction
 <div class="section level2">
 <h2 id="one-table-two-age-groups">One table, two age groups<a class="anchor" aria-label="anchor" href="#one-table-two-age-groups"></a>
 </h2>
-<p>In the <a href="#plan-flow">clinic plan</a>, the records for both age
-groups come from the same table. The clinic corrects Monday’s count for
-children from 8 to 9. Both calls receive the corrected table.</p>
+<p>In the <a href="#plan-flow">clinic plan in Figure 1</a>, the records
+for both age groups come from the same table. The clinic corrects
+Monday’s count for children from 8 to 9. Both calls receive the
+corrected table.</p>
 <p>The children’s argset selects the corrected record, so their total
 rises from 20 to 21. The adult total stays at 33. If the report also
 included a total for all ages, that result would rise from 53 to 54.</p>
 <style>
+.figure-name { font: 1rem/1.4 var(--bs-body-font-family); margin: 1.5rem 0 .5rem }
+.figure-name + figure.plnr-figure { margin-top: .5rem }
+.figure-name.interactive:has(+ figure[hidden]) { display: none }
+main table caption { caption-side: top; color: inherit; font: 1rem/1.4 var(--bs-body-font-family) }
 .plnr-figure {
   --accent: #8a1c1c;
   --rule: #cfc4b5;

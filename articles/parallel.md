@@ -22,12 +22,16 @@ eight analyses share.
 | Task | Analyses that must run together | The mean and median of sample 1 share its observations |
 | Worker | An R process that runs tasks | One process can handle several samples in sequence |
 
+**Table 1.** How plnr groups the work
+
 Four workers can process the samples at the same time. Why would adding
 the words “mean” and “median” to the output leave three workers idle?
 
 Each pair of dots represents the mean and median of one sample. A line
 joins estimates that share an input. Watch the links when the plan loads
 labels by measure, then uses a fixed lookup table.
+
+**Figure 1.** How shared inputs limit the number of tasks
 
 Workers 1 2 4
 
@@ -42,6 +46,8 @@ sample. Worker assignments and timings are illustrative.
 |                 2 | Two samples per worker       | One worker runs all four |
 |                 4 | One sample per worker        | One worker runs all four |
 
+**Table 2.** Which samples each worker processes
+
 Start with a sequential run. Save its eight estimates and compare them
 with the results from the method for your system.
 
@@ -50,6 +56,8 @@ with the results from the method for your system.
 | `run_all()` with the default settings | In the current R process |
 | `run_all_parallel(mc.cores = 2)` | In forked processes on systems that support forking |
 | `run_all()` with `use_foreach = TRUE` | On the registered foreach backend, including socket workers on Windows |
+
+**Table 3.** Where each method runs
 
 ## Reproduce a simulation
 
@@ -131,13 +139,16 @@ stopifnot(identical(linked$run_all(), reference))
 
 ### Recover independent tasks
 
-The label source takes `measure` as a required argument. Follow the path
-from the mean for sample 1 to the median for sample 2.
+The label source takes `measure` as a required argument. [Table
+4](#table-4) shows how the mean for sample 1 connects to the median for
+sample 2.
 
 | From              | Shared input    | To                  |
 |-------------------|-----------------|---------------------|
 | Mean for sample 1 | Label for means | Mean for sample 2   |
 | Mean for sample 2 | Sample 2        | Median for sample 2 |
+
+**Table 4.** How a shared label connects two samples
 
 The first and last calculations share no key directly. The middle
 calculation connects them. Adding workers cannot break that connection.
@@ -253,8 +264,8 @@ mismatches(swapped)
 
     ##                           name_analysis index_analysis    sim measure
     ##                                  <char>          <int> <list>  <list>
-    ## 1: e9758580-631b-4900-8602-ed8c114bdc54              1      1    mean
-    ## 2: 0ea1ed3e-f1ae-4275-9819-24e295ee85c5              2      1  median
+    ## 1: 8322ac09-e998-4c63-ad0e-bdd22bf13cb2              1      1    mean
+    ## 2: 9d3acebc-6216-4e2d-8e74-081705e4395d              2      1  median
 
 ``` r
 stopifnot(nrow(mismatches(swapped)) == 2L,

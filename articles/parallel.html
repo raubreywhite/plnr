@@ -110,6 +110,9 @@ must use the same observations. Different samples can run in separate R
 processes. How much work can run at once depends on which inputs the
 eight analyses share.</p>
 <table class="table">
+<caption>
+<span id="table-1"><strong>Table 1.</strong></span> How plnr
+groups the work</caption>
 <colgroup>
 <col width="33%">
 <col width="33%">
@@ -149,7 +152,10 @@ idle?</p>
 <p>Each pair of dots represents the mean and median of one sample. A
 line joins estimates that share an input. Watch the links when the plan
 loads labels by measure, then uses a fixed lookup table.</p>
-<figure class="plnr-figure" id="sample-tasks" hidden><div class="grouping" role="group" aria-label="Select the inputs the analyses share">
+<p class="figure-name interactive" id="figure-1">
+<strong>Figure 1.</strong> How shared inputs limit the number of tasks
+</p>
+<figure class="plnr-figure" id="sample-tasks" hidden aria-labelledby="figure-1"><div class="grouping" role="group" aria-label="Select the inputs the analyses share">
 
 </div>
 <div class="controls">
@@ -162,6 +168,10 @@ loads labels by measure, then uses a fixed lookup table.</p>
 
 </div>
 </figure><style>
+.figure-name { font: 1rem/1.4 var(--bs-body-font-family); margin: 1.5rem 0 .5rem }
+.figure-name + figure.plnr-figure { margin-top: .5rem }
+.figure-name.interactive:has(+ figure[hidden]) { display: none }
+main table caption { caption-side: top; color: inherit; font: 1rem/1.4 var(--bs-body-font-family) }
 .plnr-figure {
   --accent: #8a1c1c;
   --rule: #cfc4b5;
@@ -502,6 +512,9 @@ function playSteps(figure, buttons, titles, render) {
 </script><p>Each block represents one sample. The schedule assumes equal work per
 sample. Worker assignments and timings are illustrative.</p>
 <table class="table">
+<caption>
+<span id="table-2"><strong>Table 2.</strong></span> Which
+samples each worker processes</caption>
 <thead><tr class="header">
 <th align="right">Workers available</th>
 <th>Sample keys only</th>
@@ -528,6 +541,9 @@ sample. Worker assignments and timings are illustrative.</p>
 <p>Start with a sequential run. Save its eight estimates and compare
 them with the results from the method for your system.</p>
 <table class="table">
+<caption>
+<span id="table-3"><strong>Table 3.</strong></span> Where each
+method runs</caption>
 <colgroup>
 <col width="50%">
 <col width="50%">
@@ -632,9 +648,12 @@ analyses run together. The estimates stay the same because
 <h3 id="recover-independent-tasks">Recover independent tasks<a class="anchor" aria-label="anchor" href="#recover-independent-tasks"></a>
 </h3>
 <p>The label source takes <code>measure</code> as a required argument.
-Follow the path from the mean for sample 1 to the median for sample
-2.</p>
+<a href="#table-4">Table 4</a> shows how the mean for sample 1 connects
+to the median for sample 2.</p>
 <table class="table">
+<caption>
+<span id="table-4"><strong>Table 4.</strong></span> How a
+shared label connects two samples</caption>
 <thead><tr class="header">
 <th>From</th>
 <th>Shared input</th>
@@ -755,8 +774,8 @@ To test the check, reverse the first pair of results in a copy.</p>
 <span><span class="fu">mismatches</span><span class="op">(</span><span class="va">swapped</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">##                           name_analysis index_analysis    sim measure</span></span>
 <span><span class="co">##                                  &lt;char&gt;          &lt;int&gt; &lt;list&gt;  &lt;list&gt;</span></span>
-<span><span class="co">## 1: e9758580-631b-4900-8602-ed8c114bdc54              1      1    mean</span></span>
-<span><span class="co">## 2: 0ea1ed3e-f1ae-4275-9819-24e295ee85c5              2      1  median</span></span></code></pre>
+<span><span class="co">## 1: 8322ac09-e998-4c63-ad0e-bdd22bf13cb2              1      1    mean</span></span>
+<span><span class="co">## 2: 9d3acebc-6216-4e2d-8e74-081705e4395d              2      1  median</span></span></code></pre>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="fu">mismatches</span><span class="op">(</span><span class="va">swapped</span><span class="op">)</span><span class="op">)</span> <span class="op">==</span> <span class="fl">2L</span>,</span>
 <span>          <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="fu">mismatches</span><span class="op">(</span><span class="va">sockets</span><span class="op">)</span><span class="op">)</span> <span class="op">==</span> <span class="fl">0L</span><span class="op">)</span></span></code></pre></div>

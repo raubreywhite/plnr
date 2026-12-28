@@ -186,6 +186,8 @@ action function must accept `data` and `argset`.
 | Everyone | 20 + 33     |     53 |
 | Adults   | 15 + 18     |     33 |
 
+**Table 1.** Visit totals by group
+
 The three outputs are useful together, but summing them would give 106.
 The overall result already includes every visit in the other two
 results. If a report displays the overall total first, order the results
@@ -208,6 +210,8 @@ display
 | Every combination of arguments | Expand the choices and assign one function | Daily and weekly peaks for each location |
 | Selected combinations | List the requested pairs | Weekly peak for Norway and daily peak for Oslo |
 
+**Table 2.** How to specify the analyses
+
 The clinic needed different rules. The next example uses one rule and
 varies two arguments. The main risk shifts from applying the wrong
 calculation to omitting a requested combination.
@@ -223,6 +227,8 @@ weeks.
 | Norway   | Listed     | Listed      |
 | Oslo     | Listed     | Missing     |
 
+**Table 3.** The initial list of peak requests
+
 This draft omits the weekly peak for Oslo. To include all four
 combinations, pair each location with both periods. The PCR data in plnr
 cover calendar year 2021 for daily counts and ISO year 2021 for weekly
@@ -232,6 +238,8 @@ Does the week with the busiest day also have the most cases? Compare the
 two weeks beginning 6 and 13 December. Each bar starts as one day. The
 seven days then stack into a weekly total. Compare heights within each
 location. Each location has its own scale.
+
+**Figure 1.** Daily and weekly peaks in Norway and Oslo
 
 The full report needs both periods for each location. Use
 [`expand_list()`](https://www.rwhite.no/plnr/reference/expand_list.md)
@@ -384,6 +392,8 @@ unwanted analyses.
 | Norway   | Omit       | Include     |
 | Oslo     | Include    | Omit        |
 
+**Table 4.** The two requested peaks
+
 Pass that specification to `add_argset_from_df()`. The `name` column
 identifies each analysis. The other columns supply its arguments.
 
@@ -510,6 +520,8 @@ report$oslo_curve
 
 ![Oslo weekly confirmed cases peak in the week ending 12 December
 2021.](adding_analyses_files/figure-html/unnamed-chunk-20-1.png)
+
+Figure 2. Weekly confirmed cases in Oslo in 2021
 
 The list now contains two tables and a plot. Combining the whole list as
 if every entry were a table would fail. The names in `spec` select just

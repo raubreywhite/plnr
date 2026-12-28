@@ -118,6 +118,9 @@ tests.</p>
 and the whole country. The laboratory measures two viruses nationally.
 All three sources combine age groups and sexes in this example.</p>
 <table class="table">
+<caption>
+<span id="table-1"><strong>Table 1.</strong></span> Available
+series by location</caption>
 <thead><tr class="header">
 <th>Indicator</th>
 <th>North</th>
@@ -161,7 +164,10 @@ with all four locations would give sixteen. The six extra requests would
 ask for district laboratory results. Reporting a zero for each missing
 series would suggest that the laboratory had tested people in those
 districts and found no positives.</p>
-<figure id="registry-series" class="plnr-figure" hidden></figure><figure id="registry-series-static" style="margin: 1.5em 0;"><svg viewbox="0 0 680 250" role="img" aria-labelledby="fan-title" style="width: 100%; max-width: 680px; height: auto; display: block; margin: 0 auto; font-family: inherit;"><title id="fan-title">
+<p class="figure-name" id="figure-1">
+<strong>Figure 1.</strong> From registry extracts to ten analyses
+</p>
+<figure id="registry-series" class="plnr-figure" hidden aria-labelledby="figure-1"></figure><figure id="registry-series-static" style="margin: 1.5em 0;"><svg viewbox="0 0 680 250" role="img" aria-labelledby="fan-title" style="width: 100%; max-width: 680px; height: auto; display: block; margin: 0 auto; font-family: inherit;"><title id="fan-title">
 One plnr plan has one data source for each of three registries. It makes
 ten analyses, one for each pair of an indicator and a location. Each
 analysis runs the same action function, and the results form one table
@@ -202,6 +208,9 @@ stratified extract produces separate analyses for its strata.</p>
 <p>The contract rules out partially missing denominators. Each argset
 records two decisions about its series.</p>
 <table class="table">
+<caption>
+<span id="table-2"><strong>Table 2.</strong></span> How the
+plan handles each series</caption>
 <colgroup>
 <col width="33%">
 <col width="33%">
@@ -350,7 +359,14 @@ week 1 do not generate three requests.</p>
 two weeks fixed. Calculate the percentage change using only reports
 received by 7 January, then repeat with reports received by 21
 January.</p>
-<figure class="plnr-figure" id="revision" data-counts="34,24,37,45" hidden></figure><style>
+<p class="figure-name interactive" id="figure-2">
+<strong>Figure 2.</strong> How late reports change the estimated trend
+</p>
+<figure class="plnr-figure" id="revision" data-counts="34,24,37,45" hidden aria-labelledby="figure-2"></figure><style>
+.figure-name { font: 1rem/1.4 var(--bs-body-font-family); margin: 1.5rem 0 .5rem }
+.figure-name + figure.plnr-figure { margin-top: .5rem }
+.figure-name.interactive:has(+ figure[hidden]) { display: none }
+main table caption { caption-side: top; color: inherit; font: 1rem/1.4 var(--bs-body-font-family) }
 .plnr-figure {
   --accent: #8a1c1c;
   --rule: #cfc4b5;
@@ -774,6 +790,9 @@ trend over the last six weeks.</p>
 delay affects the estimate of how many events occurred. A denominator
 determines whether to calculate a share.</p>
 <table class="table">
+<caption>
+<span id="table-3"><strong>Table 3.</strong></span> Quantities
+used to estimate growth</caption>
 <colgroup>
 <col width="33%">
 <col width="33%">
@@ -907,6 +926,9 @@ arrive.</p>
 weekly value and multiplies by 100. The table gives the median and the
 5th and 95th percentiles of the finite estimates.</p>
 <table class="table">
+<caption>
+<span id="table-4"><strong>Table 4.</strong></span> National
+growth estimates for week 3 of 2024</caption>
 <colgroup>
 <col width="57%">
 <col width="9%">
@@ -969,7 +991,11 @@ change the most recent estimates.</p>
 <span><span class="va">q</span> <span class="op">&lt;-</span> <span class="va">q</span> <span class="op">+</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_minimal</a></span><span class="op">(</span>base_size <span class="op">=</span> <span class="fl">11</span><span class="op">)</span></span>
 <span><span class="va">q</span> <span class="op">&lt;-</span> <span class="va">q</span> <span class="op">+</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span>axis.line <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_line</a></span><span class="op">(</span>colour <span class="op">=</span> <span class="st">"black"</span>, linewidth <span class="op">=</span> <span class="fl">0.6</span><span class="op">)</span>, axis.ticks <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_line</a></span><span class="op">(</span>colour <span class="op">=</span> <span class="st">"black"</span>, linewidth <span class="op">=</span> <span class="fl">0.6</span><span class="op">)</span>, axis.text <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_text</a></span><span class="op">(</span>colour <span class="op">=</span> <span class="st">"black"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">q</span></span></code></pre></div>
-<p><img src="case-study-pipeline_files/figure-html/unnamed-chunk-16-1.png" class="r-plt" alt="Weekly growth with 90% intervals for ten synthetic series. National consultation share and influenza positivity have intervals above zero. National admissions and RSV intervals cross zero." width="672"></p>
+<div class="figure">
+<img src="case-study-pipeline_files/figure-html/unnamed-chunk-16-1.png" class="r-plt" alt="Weekly growth with 90% intervals for ten synthetic series. National consultation share and influenza positivity have intervals above zero. National admissions and RSV intervals cross zero." width="672"><p class="caption">
+Figure 3. Weekly growth and 90% intervals for all ten series
+</p>
+</div>
 <div class="section level3">
 <h3 id="read-the-estimate-in-the-units-of-the-series">Read the estimate in the units of the series<a class="anchor" aria-label="anchor" href="#read-the-estimate-in-the-units-of-the-series"></a>
 </h3>

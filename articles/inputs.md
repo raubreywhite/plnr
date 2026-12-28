@@ -23,6 +23,8 @@ Which version of the records will the next run use?
 | Saved extract | When you edit a table it contains | A separate copy preserves the original count |
 | Data key | When a required argument of the data function changes | Replicate 2 needs a new sample |
 
+**Table 1.** When the data can change
+
 ## Keep the data you checked
 
 Run the setup to create the original plan `p` and its `results`.
@@ -185,6 +187,8 @@ A `data.table` can change by reference. If the plan holds the table
 directly, `:=` changes what the plan and the saved list see. Make an
 independent copy before editing the original.
 
+**Figure 1.** Editing a table by reference
+
 ``` r
 library(data.table)
 ```
@@ -262,6 +266,10 @@ example](https://www.rwhite.no/plnr/articles/adding_analyses.html#every-combinat
 |----------|-------------|-------------|-------------|
 | Null     | Sample N1   | Sample N2   | Sample N3   |
 | Real     | Sample R1   | Sample R2   | Sample R3   |
+
+**Table 2.** Samples by scenario and replicate
+
+**Figure 2.** Which outcomes share a sample
 
 The scenario and replicate together identify a dataset. This pair is the
 data **key**. Changing the outcome changes the calculation on that

@@ -115,6 +115,9 @@ visit more than once, so these counts cannot tell us how many patients
 came.</p>
 <p>Use the totals in the last column to check the results from R.</p>
 <table class="table">
+<caption>
+<span id="table-1"><strong>Table 1.</strong></span> Visits to
+the clinic over two days</caption>
 <thead><tr class="header">
 <th>Age group</th>
 <th align="right">Monday</th>
@@ -138,6 +141,9 @@ came.</p>
 </table>
 <p>How does the plan know which counts to add? Compare the two <a href="plnr.html#which-input-changed">analyses</a>.</p>
 <table class="table">
+<caption>
+<span id="table-2"><strong>Table 2.</strong></span> Inputs and
+results for each age group</caption>
 <colgroup>
 <col width="33%">
 <col width="33%">
@@ -372,7 +378,14 @@ before the correction.</p>
 <p>A total of zero can mean that no records matched the age label. The
 original plan <code>p</code> gives 20 visits for children. The following
 call uses the same data and returns zero.</p>
-<figure class="plnr-figure" id="clinic-filter" hidden></figure><style>
+<p class="figure-name interactive" id="figure-1">
+<strong>Figure 1.</strong> How the age label selects records
+</p>
+<figure class="plnr-figure" id="clinic-filter" hidden aria-labelledby="figure-1"></figure><style>
+.figure-name { font: 1rem/1.4 var(--bs-body-font-family); margin: 1.5rem 0 .5rem }
+.figure-name + figure.plnr-figure { margin-top: .5rem }
+.figure-name.interactive:has(+ figure[hidden]) { display: none }
+main table caption { caption-side: top; color: inherit; font: 1rem/1.4 var(--bs-body-font-family) }
 .plnr-figure {
   --accent: #8a1c1c;
   --rule: #cfc4b5;
