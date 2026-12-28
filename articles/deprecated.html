@@ -109,8 +109,10 @@ Keep the same function and arguments.</p>
 <span><span class="va">p</span> <span class="op">&lt;-</span> <span class="va"><a href="../reference/Plan.html">Plan</a></span><span class="op">$</span><span class="fu">new</span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="va">p</span><span class="op">$</span><span class="fu">add_data</span><span class="op">(</span><span class="st">"visits"</span>, direct <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">8</span>, <span class="fl">12</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">p</span><span class="op">$</span><span class="fu">add_argset</span><span class="op">(</span><span class="st">"children"</span><span class="op">)</span></span>
-<span><span class="va">total</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">data</span>, <span class="va">argset</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">data</span><span class="op">$</span><span class="va">visits</span><span class="op">)</span></span></code></pre></div>
-<p>Run the old call to save the result for comparison.</p>
+<span><span class="va">total</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">data</span>, <span class="va">argset</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">data</span><span class="op">$</span><span class="va">visits</span><span class="op">)</span></span>
+<span><span class="va">replacement</span> <span class="op">&lt;-</span> <span class="va">p</span><span class="op">$</span><span class="fu">clone</span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+<p>Clone the plan before assigning either function. This keeps the old
+assignment out of the replacement test.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">p</span><span class="op">$</span><span class="fu">apply_analysis_fn_to_all</span><span class="op">(</span>fn <span class="op">=</span> <span class="va">total</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## Warning in p$apply_analysis_fn_to_all(fn = total): 'p$apply_analysis_fn_to_all' is deprecated.</span></span>
@@ -120,8 +122,8 @@ Keep the same function and arguments.</p>
 <code class="sourceCode R"><span><span class="va">before</span> <span class="op">&lt;-</span> <span class="va">p</span><span class="op">$</span><span class="fu">run_one</span><span class="op">(</span><span class="st">"children"</span><span class="op">)</span></span></code></pre></div>
 <p>The replacement should give the same 20 visits.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">p</span><span class="op">$</span><span class="fu">apply_action_fn_to_all_argsets</span><span class="op">(</span>fn <span class="op">=</span> <span class="va">total</span><span class="op">)</span></span>
-<span><span class="va">after</span> <span class="op">&lt;-</span> <span class="va">p</span><span class="op">$</span><span class="fu">run_one</span><span class="op">(</span><span class="st">"children"</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">replacement</span><span class="op">$</span><span class="fu">apply_action_fn_to_all_argsets</span><span class="op">(</span>fn <span class="op">=</span> <span class="va">total</span><span class="op">)</span></span>
+<span><span class="va">after</span> <span class="op">&lt;-</span> <span class="va">replacement</span><span class="op">$</span><span class="fu">run_one</span><span class="op">(</span><span class="st">"children"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="va">before</span>, <span class="va">after</span><span class="op">)</span>, <span class="va">after</span> <span class="op">==</span> <span class="fl">20</span><span class="op">)</span></span>
 <span><span class="va">after</span></span></code></pre></div>
 <pre><code><span><span class="co">## [1] 20</span></span></code></pre>

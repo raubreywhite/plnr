@@ -16,15 +16,6 @@ extracts](https://www.rwhite.no/plnr/articles/case-study-contract.md).
 Use those same records to estimate growth in consultations, admissions
 and positive tests.
 
-The example uses plnr, csalert, ggplot2, data.table and cstime. Save
-[case-study-registries.R](https://raw.githubusercontent.com/raubreywhite/plnr/main/vignettes/articles/case-study-registries.R)
-in your working directory. Run the script to create the synthetic data,
-readers and validator.
-
-``` r
-source("case-study-registries.R")
-```
-
 ## Work out the expected analyses first
 
 The hospital and general practice extracts each cover three districts
@@ -57,6 +48,15 @@ the data.
 
 ## Load each registry once
 
+The example uses plnr, csalert, ggplot2, data.table and cstime. Save
+[case-study-registries.R](https://raw.githubusercontent.com/raubreywhite/plnr/main/vignettes/articles/case-study-registries.R)
+in your working directory. Run the script to create the synthetic data,
+readers and validator.
+
+``` r
+source("case-study-registries.R")
+```
+
 Each reader checks its table before the plan constructs any argsets.
 Register an additional reader with `add_data()` to include another
 registry.
@@ -77,10 +77,13 @@ Each combination of indicator, location, age and sex defines a series.
 The synthetic registries report totals for age and sex. A stratified
 extract produces separate analyses for its strata.
 
-The contract rules out partially missing denominators. A series with
-denominators uses a percentage. A series without them uses counts. A
-report after the Monday of its reference week triggers a delay
-adjustment.
+The contract rules out partially missing denominators. Each argset
+records two decisions about its series.
+
+| Field | Meaning | Hospital admissions |
+|----|----|----|
+| `has_denominator` | Whether the series supplies a total for calculating a percentage | False. Use counts. |
+| `arrives_late` | Whether any reports arrived after the Monday of their reference week | True. Estimate admissions still to arrive. |
 
 ``` r
 d <- p$get_data()
@@ -102,79 +105,100 @@ argsets[, .N, keyby = .(source, has_denominator, arrives_late)]
 #> 3:    lab            TRUE         TRUE     2
 ```
 
-`p$get_data()` also returns an element `hash`, which the code above
-skips. A new indicator or location in a registry needs no change to the
-code.
-
-A new hospital district would bring the total to eleven analyses. Keep
-the extract that defined the list. A second read could include records
-that arrived after the plan was built.
+The plan derives the argsets from the extract. It skips `hash`, which
+contains information about the loaded data. Keep this extract for the
+run. A second read could include later reports.
 
 ### Check the requests against the reporting schedule
 
-A registry can stop sending a series while its historical records remain
-in the extract. The contract checks the records present in each extract.
-A separate check against the reporting schedule detects missing series.
+The list of argsets tells us which series occur anywhere in the data.
+The reporting schedule tells us which ones we expect. For this report we
+need six consecutive weeks ending in ISO week 2024-03.
 
 ``` r
 places <- c("district_a", "district_b", "district_c", "national")
-expected <- c(paste("gp_ili", places, sep = "/"),
-              paste("hosp_sari", places, sep = "/"),
-              "lab_influenza/national", "lab_rsv/national")
-scheduled <- function(requests) {
-  paste(requests$indicator_tag, requests$location_code, sep = "/")
-}
-latest <- rbindlist(lapply(c("gp", "hosp", "lab"), function(src) {
-  d[[src]][isoyearweek_reference == "2024-03",
-           .(total = sum(denominator)), by = .(indicator_tag, location_code)]
+expected <- c(paste("gp/gp_ili", places, sep = "/"),
+              paste("hosp/hosp_sari", places, sep = "/"),
+              "lab/lab_influenza/national", "lab/lab_rsv/national")
+expected <- paste(expected, "total", "total", sep = "/")
+stopifnot(setequal(expected, argsets$name), !anyDuplicated(argsets$name))
+
+end_week <- "2024-03"
+window_weeks <- week_of(monday_of(end_week) - 7L * (5:0))
+schedule <- CJ(name = expected, week = window_weeks)
+```
+
+A new hospital district adds an argset automatically. Confirm the
+district with the registry before adding it to the schedule. One week of
+admissions can identify the district. It cannot supply a six-week trend.
+
+A report can also go missing between two complete weeks. The reporting
+triangle can fill a gap with zero. Check the weekly records before
+building it.
+
+``` r
+weekly <- rbindlist(lapply(c("gp", "hosp", "lab"), function(src) {
+  d[[src]][, .(events = sum(numerator), total = sum(denominator)),
+           by = .(name = paste(src, indicator_tag, location_code, age, sex, sep = "/"),
+                  week = isoyearweek_reference)]
 }))
-received <- scheduled(latest)
-stopifnot(!anyDuplicated(received), setequal(expected, received),
-          setequal(expected, scheduled(argsets)))
+missing_weeks <- function(reports) {
+  return(schedule[!reports, on = .(name, week)])
+}
+gaps <- missing_weeks(weekly)
+if (nrow(gaps)) {
+  stop("Missing reports for ", toString(paste(gaps$name, gaps$week)), call. = FALSE)
+}
+stopifnot(max(weekly$week) == end_week)
 ```
 
-This report expects all ten series in week 3. Remove RSV from that week
-alone. The historical list of argsets still contains RSV. The check on
-the current extract identifies the omission.
+Remove the hospital report for district B in week 2. The series still
+appears in week 3. The calendar identifies the missing report.
 
 ``` r
-partial <- latest[indicator_tag != "lab_rsv"]
-missing <- setdiff(expected, scheduled(partial))
-stopifnot(identical(missing, "lab_rsv/national"))
+district_hosp <- "hosp/hosp_sari/district_b/total/total"
+partial <- weekly[!(name == district_hosp & week == "2024-02")]
+missing <- missing_weeks(partial)
+stopifnot(nrow(missing) == 1L, missing$name == district_hosp,
+          missing$week == "2024-02")
 missing
-#> [1] "lab_rsv/national"
+#> Key: <name, week>
+#>                                     name    week
+#>                                   <char>  <char>
+#> 1: hosp/hosp_sari/district_b/total/total 2024-02
 ```
 
-For a new district, confirm that the reporting schedule has changed
-before updating `expected`. If the registries start splitting results by
-age or sex, include both fields in the comparison.
-
-A missing series needs investigation. A week with zero tests has a
-record but no measurable positivity. Check the weekly denominator after
-adding the batches. One empty batch alone does not imply that nobody was
-tested that week.
+An empty file could mean no admissions or an interrupted delivery. Ask
+the registry which occurred. If it confirms zero admissions, the reader
+can supply an explicit count of zero. A missing file alone gives no such
+evidence. Recalculate the national count from the districts after the
+correction.
 
 ``` r
-undefined <- function(weeks) {
-  weeks[!is.na(total) & total == 0, .(indicator_tag, location_code)]
-}
-no_tests <- copy(latest)
-no_tests[indicator_tag == "lab_rsv", total := 0]
-stopifnot(nrow(undefined(latest)) == 0L,
-          identical(undefined(no_tests)$indicator_tag, "lab_rsv"))
+confirmed <- rbind(partial, data.table(name = district_hosp, week = "2024-02",
+                                      events = 0, total = NA_real_))
+district_total <- confirmed[startsWith(name, "hosp/hosp_sari/district_") &
+                            week == "2024-02", sum(events)]
+confirmed[name == "hosp/hosp_sari/national/total/total" & week == "2024-02",
+          events := district_total]
+stopifnot(nrow(missing_weeks(confirmed)) == 0L)
 ```
 
-For this report, stop and investigate a zero weekly denominator before
-estimating a trend. Apply the same check to the rest of the history used
-by the model. A missing denominator throughout a series, as for
-admissions, calls for a count.
+A laboratory week with no tests has a record but no measurable
+positivity. Check denominators across the history after adding each
+week’s batches. Admissions have no denominator and use counts.
 
 ``` r
-for (src in c("gp", "hosp", "lab")) {
-  weeks <- d[[src]][, .(total = sum(denominator)),
-                    by = .(indicator_tag, location_code, age, sex, isoyearweek_reference)]
-  stopifnot(nrow(undefined(weeks)) == 0L)
+undefined <- function(reports) {
+  return(reports[!is.na(total) & total == 0, .(name, week)])
 }
+no_tests <- copy(weekly)
+no_tests[name == "lab/lab_rsv/national/total/total" & week == end_week, total := 0]
+stopifnot(nrow(undefined(weekly)) == 0L, nrow(undefined(no_tests)) == 1L)
+undefined(no_tests)
+#>                                name    week
+#>                              <char>  <char>
+#> 1: lab/lab_rsv/national/total/total 2024-03
 ```
 
 ### Follow the hospital argset
@@ -276,7 +300,9 @@ trend_fn <- function(data, argset) {
     ens <- ens_add_rate(ens, numerator = measure, denominator = "denominator_nowcasted", per = 100)
     measure <- csfmt_var(measure, denom = "denominator_nowcasted", per = 100)
   }
-  ens <- short_term_trend(ens, measure = measure, trend_isoyearweeks = 6, denominator = if (argset$has_denominator) "denominator_nowcasted", per = 100)
+  ens <- short_term_trend(ens, measure = measure, trend_isoyearweeks = length(window_weeks),
+                          family = "identity",
+                          denominator = if (argset$has_denominator) "denominator_nowcasted", per = 100)
   res <- ens_collapse(ens, probs = c(0.05, 0.5, 0.95))
   gr <- csfmt_var(measure, role = "trend", suffix = "_gr")
   res[which.max(monday_of(isoyearweek)), .(
@@ -347,9 +373,15 @@ reports.
 Check the week for each estimate before comparing trends. Registries may
 report different weeks.
 
-These national estimates combine all ages and both sexes. Growth is the
-relative change per week over the last six weeks. The interval runs from
-the 5th to the 95th percentile.
+These national estimates combine all ages and both sexes. Each draw
+gives a fitted weekly slope over six weeks. The model adds sampling
+error to the slope using its estimated standard error. For delayed
+reports, the draws also reflect uncertainty about events still to
+arrive.
+
+The identity model divides each simulated slope by that draw’s final
+weekly value and multiplies by 100. The table gives the median and the
+5th and 95th percentiles of the finite estimates.
 
 | Measure | Week | Median growth | 90% interval |
 |:---|:---|:---|:---|
@@ -375,7 +407,9 @@ pd[age != "total" | sex != "total", label := paste(label, age, sex, sep = " / ")
 pd[, analysis := paste(label, isoyearweek, sep = "  ")]
 q <- ggplot(pd, aes(y = analysis, x = growth_pct, xmin = growth_pct_p05, xmax = growth_pct_p95, colour = p_increasing))
 q <- q + geom_vline(xintercept = 0, linetype = "dashed")
-q <- q + geom_pointrange()
+q <- q + geom_pointrange(data = pd[is.finite(growth_pct)])
+q <- q + geom_text(data = pd[!is.finite(growth_pct)], aes(y = analysis),
+                   x = 0, label = "Undefined", inherit.aes = FALSE)
 q <- q + scale_colour_gradient2("P(increasing)", low = "#2166ac", mid = "grey60", high = "#b2182b", midpoint = 0.5, limits = c(0, 1))
 q <- q + labs(x = "Weekly growth over six weeks (%), with 90% interval", y = NULL)
 q <- q + theme_minimal(base_size = 11)
@@ -390,10 +424,41 @@ zero.](case-study-pipeline_files/figure-html/unnamed-chunk-16-1.png)
 
 ### Read the estimate in the units of the series
 
-A weekly increase of 10% in positivity would take a starting value of
-20% to 22% in one week. That is a rise of two percentage points. For a
-count starting at 20 admissions the same relative increase gives 22
-admissions.
+Consider a hospital that reports complete Monday totals. Admissions rise
+by two per week from 12 to 22. The last increase, from 20 to 22, is 10%
+of the previous week’s count. The fitted slope of two is 9.09% of the
+final count.
+
+``` r
+example <- data.table(
+  indicator_tag = "hosp_sari", location_code = "national",
+  age = "total", sex = "total", isoyearweek_reference = window_weeks,
+  reporting_date = monday_of(window_weeks),
+  numerator = seq(12L, 22L, 2L), denominator = NA_integer_
+)
+complete <- copy(hospital)
+complete[, arrives_late := FALSE]
+fit <- trend_fn(list(hosp = check_contract(example, "hosp")), complete)
+stopifnot(isTRUE(all.equal(fit$growth_pct, 100 * 2 / 22)))
+c(last_change = 100 * (22 / 20 - 1), fitted_growth = fit$growth_pct)
+#>   last_change fitted_growth 
+#>     10.000000      9.090909
+```
+
+If the final value is zero, the slope still has a direction but relative
+growth is undefined. A zero numerator can occur even when the
+denominator is positive.
+
+``` r
+example[isoyearweek_reference == end_week, numerator := 0L]
+zero <- trend_fn(list(hosp = check_contract(example, "hosp")), complete)
+stopifnot(is.na(zero$growth_pct), is.na(zero$growth_pct_p05),
+          is.na(zero$growth_pct_p95), is.finite(zero$p_increasing))
+zero[, .(growth_pct, p_increasing)]
+#>    growth_pct p_increasing
+#>         <num>        <num>
+#> 1:         NA        0.282
+```
 
 The hospital estimate uses the latest available release for each
 reference week. To explain the result to someone who saw the earlier

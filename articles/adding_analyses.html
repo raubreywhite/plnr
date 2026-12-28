@@ -112,11 +112,10 @@ variants</strong> <code>Plan$add_analysis_from_list()</code>,
 <h2 id="a-different-calculation-for-the-same-table">A different calculation for the same table<a class="anchor" aria-label="anchor" href="#a-different-calculation-for-the-same-table"></a>
 </h2>
 <p>The <a href="tutorials.html">clinic report</a> gives 20 visits by
-children and 33 by adults. The report also needs an overall total.
-Adding a third argset with age <code>everyone</code> looks reasonable
-until you consider what the function does. It compares the age label
-with each record. The only labels in the table are <code>0-17</code> and
-<code>18+</code>.</p>
+children and 33 by adults. The report also needs an overall total. The
+age column contains <code>0-17</code> and <code>18+</code>. An argset
+with <code>age = "everyone"</code> would match no records and give a
+total of zero.</p>
 <p>For the overall total of 53, sum the counts without an age filter.
 The setup creates the clinic plan <code>p</code> and its function
 <code>count_visits</code>.</p>
@@ -282,26 +281,30 @@ by name after the run.</p>
 </h3>
 <table class="table">
 <colgroup>
-<col width="50%">
-<col width="50%">
+<col width="33%">
+<col width="33%">
+<col width="33%">
 </colgroup>
 <thead><tr class="header">
-<th>Situation</th>
-<th>What to give the plan</th>
+<th>What varies?</th>
+<th>How to specify it</th>
+<th>Example</th>
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td>Different rules for different outputs</td>
-<td>A function and arguments for each analysis</td>
+<td>Calculation</td>
+<td>Pair each function with its arguments</td>
+<td>Filter by age or count everyone</td>
 </tr>
 <tr class="even">
-<td>One rule for every combination of inputs</td>
-<td>Expand the choices and assign one function to the resulting
-argsets</td>
+<td>Every combination of arguments</td>
+<td>Expand the choices and assign one function</td>
+<td>Daily and weekly peaks for each location</td>
 </tr>
 <tr class="odd">
-<td>One rule for a short list of requests</td>
-<td>Supply the requested combinations explicitly</td>
+<td>Selected combinations</td>
+<td>List the requested pairs</td>
+<td>Weekly peak for Norway and daily peak for Oslo</td>
 </tr>
 </tbody>
 </table>
@@ -339,8 +342,354 @@ different weeks.</p>
 combinations, pair each location with both periods. The PCR data in plnr
 cover calendar year 2021 for daily counts and ISO year 2021 for weekly
 counts.</p>
-<p>Use <code><a href="../reference/expand_list.html">expand_list()</a></code> when every combination makes sense.
-Give each argset a name so you can rerun a specific comparison.</p>
+<p>Does the week with the busiest day also have the most cases? Compare
+the two weeks beginning 6 and 13 December. Each bar starts as one day.
+The seven days then stack into a weekly total. Compare heights within
+each location. Each location has its own scale.</p>
+<figure class="plnr-figure" id="peak-requests" data-norway="6473,5517,5308,5301,5183,3166,3212,6646,5200,5020,4655,4252,2747,2605" data-oslo="1265,1218,1214,1148,1134,807,876,1132,1051,1025,910,915,722,679" hidden></figure><style>
+.plnr-figure {
+  --accent: #8a1c1c;
+  --rule: #cfc4b5;
+  font: 1rem/1.4 var(--bs-body-font-family);
+  font-variant-numeric: tabular-nums;
+  margin: 1.4rem 0;
+}
+.plnr-figure .controls { display: flex; flex-wrap: wrap; gap: .6rem 1rem; align-items: center; margin: .75rem 0 }
+.plnr-figure :is(button,select) {
+  color: var(--accent);
+  background: transparent;
+  border: 1px solid var(--rule);
+  padding: .45rem .7rem;
+  min-height: 44px;
+  font: inherit;
+}
+.plnr-figure button[aria-pressed=true] { color: #fff; background: var(--accent); border-color: var(--accent) }
+.plnr-figure label { display: inline-flex; gap: .5rem; align-items: center; min-height: 44px }
+.plnr-figure [role=status] { display: block; margin: .75rem 0; color: var(--accent); text-align: left }
+.plnr-figure svg { display: block; width: 100%; overflow: visible; fill: currentColor }
+@media (prefers-reduced-motion: no-preference) {
+  .plnr-figure .moving { transition: transform .45s, width .45s, x .45s }
+}
+.plnr-figure .grouping { display: grid; grid-template-columns: repeat(3, 1fr); gap: .3rem }
+.plnr-figure .grouping button { padding: .25rem .1rem; font-size: clamp(.8rem, 4cqi, 1rem); display: grid; align-items: center; grid-template-rows: 1fr auto auto }
+.plnr-figure .grouping svg { max-width: 6rem; margin: .1rem auto }
+#plan-flow, #regional-plan { max-width: 34rem; margin-inline: auto; container-type: inline-size }
+#plan-flow .stages:not([hidden]) { display: grid; grid-template-columns: 4fr 1fr }
+#plan-flow .stages [role=group] { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)) }
+#plan-flow button { min-width: 0; font-size: clamp(.85rem, 4cqi, 1rem); padding: 0; border: 0; border-bottom: 2px solid var(--rule) }
+#plan-flow button[aria-pressed=true] { border-color: var(--accent) }
+#plan-flow .play, #regional-plan .play { font-weight: 600 }
+@container (max-width: 25rem) { #plan-flow button span { display: none } }
+#plan-flow svg { font: 17px var(--bs-body-font-family); text-anchor: middle; overflow: hidden }
+#plan-flow .term, #plan-flow .answer { font-size: 18px; font-weight: 650 }
+#plan-flow .note { font-size: 15px; fill: var(--accent) }
+#plan-flow .answer { fill: var(--accent); font-size: 20px }
+#plan-flow .source rect { fill: #fffaf3; stroke: #afa28e }
+#plan-flow .boundary { fill: #e9e3da; stroke: #a19685 }
+#plan-flow .analysis { fill: #fff5da; stroke: #c4aa78 }
+#plan-flow .data, #plan-flow .action { fill: #d2e5e5; stroke: #709492 }
+#plan-flow .argset { fill: #dbe9cc; stroke: #82a071 }
+#plan-flow .link { fill: none; stroke: var(--accent); stroke-width: 2; marker-end: url(#plan-arrow) }
+#plan-flow figcaption { min-height: 5.6em; text-align: left; hyphens: none; text-wrap: pretty; font: inherit; color: inherit; margin: .65rem 0 0 }
+#clinic-plan[role=button] { cursor: pointer }
+#clinic-plan .edit { fill: #fffaf3; stroke: var(--accent) }
+#clinic-plan[role=button] text { fill: var(--accent); text-decoration: underline }
+#clinic-plan:focus-visible .edit { stroke-width: 3 }
+#plan-flow .changed { stroke: var(--accent); stroke-width: 2 }
+#regional-plan { --mon: #296463; --tue: #a64923; hyphens: none }
+#regional-plan .modes { display: grid; grid-template-columns: 2fr 2fr 1fr }
+#regional-plan button { font-size: clamp(.88rem, 4cqi, 1rem); padding: 0; border: 0; border-bottom: 2px solid var(--rule) }
+#regional-plan button[aria-pressed=true] { border-color: var(--accent) }
+#regional-plan .network { position: relative; isolation: isolate }
+#regional-plan svg { font: 18px var(--bs-body-font-family); text-anchor: middle }
+#regional-plan .name { font-weight: 650 }
+#regional-plan .visit-total { font: 600 30px var(--bs-body-font-family); fill: var(--mon) }
+#regional-plan .route { fill: none; stroke: #a48f7a; stroke-width: 2 }
+#regional-plan .mon { fill: var(--mon) }
+#regional-plan .tue { fill: var(--tue) }
+#regional-plan .rules button {
+  position: absolute; top: 27%; height: 18%; transform: translateX(-50%); line-height: 1.25;
+  border: 1px solid #a88e6d; background: #fff5da; color: #231c16; border-radius: 3px;
+}
+#regional-plan .rules button b { display: block; font-weight: 600 }
+#regional-plan .rules button span { text-decoration: underline; text-underline-offset: .2em; color: var(--accent) }
+#regional-plan .rules .shared { background: #d2e5e5; border-color: #709492 }
+#regional-plan .key { display: flex; justify-content: center; gap: 1.5rem; padding: .5rem 0; font-size: .95rem; border-block: 1px solid var(--rule) }
+#regional-plan .key span::before { content: ""; display: inline-block; width: .72em; height: .72em; background: var(--mon); margin-right: .3em; border-radius: 50% }
+#regional-plan .key span + span::before { background: var(--tue); border-radius: 1px }
+#regional-plan figcaption { min-height: 5.6em; font: inherit; color: inherit; margin: .7rem 0; text-align: left }
+#regional-plan .input[role=button] { cursor: pointer }
+#regional-plan .input rect { fill: #fffaf3; stroke: #ac9182 }
+#regional-plan .input[role=button] .name { text-decoration: underline; fill: var(--accent) }
+#regional-plan .input[role=button]:hover rect { fill: white }
+#regional-plan .input[role=button]:focus-visible rect { stroke: var(--accent); stroke-width: 3 }
+#clinic-plan:focus { outline: none }
+#regional-plan .input:focus { outline: none }
+:is(#plan-flow, #regional-plan, .guided) .scene-title {
+  font-size: clamp(1.08rem, 5.3cqi, 1.4rem); font-weight: 650; line-height: 1.25;
+  text-align: left; text-wrap: balance; margin-bottom: .6rem;
+}
+:is(#plan-flow, #regional-plan, .guided) .timing {
+  display: grid; grid-template-columns: 1fr auto; align-items: center; gap: .7rem; height: 2rem;
+  color: var(--accent); font-size: .9rem; font-variant-numeric: tabular-nums;
+}
+:is(#plan-flow, #regional-plan, .guided) .timing span:first-child { background: var(--rule); height: 3px }
+:is(#plan-flow, #regional-plan, .guided) .timing i { display: block; height: 100%; background: currentColor; transform-origin: left }
+@media (prefers-reduced-motion: reduce) {
+  :is(#plan-flow, #regional-plan, .guided) .timing span:first-child { visibility: hidden }
+}
+#plan-flow .source rect, #plan-flow .analysis, #plan-flow .data, #plan-flow .action, #plan-flow .argset {
+  filter: drop-shadow(0 2px 2px #38231121);
+}
+#regional-plan .rules button {
+  box-shadow: 0 1px 2px #38231124, 0 4px 9px -3px #38231138, inset 0 1px #ffffffa6;
+}
+#regional-plan .rules .shared { box-shadow: 0 1px 2px #193b3926, 0 6px 12px -4px #193b3959, inset 0 1px #ffffffab }
+#regional-plan .rules .departing { pointer-events: none; z-index: -1 }
+#regional-plan .input rect, #clinic-plan .edit { filter: drop-shadow(0 2px 2px #38231138) }
+#regional-plan .rules button:is(:hover,:focus-visible) {
+  background: #fffdf8;
+  box-shadow: 0 2px 3px #3823111a, 0 8px 15px -4px #3823114d;
+}
+#regional-plan .rules button:active { box-shadow: inset 0 1px 4px #38231136 }
+#clinic-plan:hover .edit { fill: white }
+@media (prefers-reduced-motion: no-preference) {
+  #regional-plan .rules button {
+    transition: left .42s ease-in-out, width .42s ease-in-out, background-color .3s, box-shadow .2s, translate .2s;
+  }
+  #regional-plan .rules button:is(:hover,:focus-visible) { translate: 0 -2px }
+  #regional-plan .rules button:active { translate: 0 1px }
+  #regional-plan .input[role=button], #clinic-plan[role=button] { transition: transform .2s }
+  #regional-plan .input[role=button]:is(:hover,:focus-visible), #clinic-plan[role=button]:is(:hover,:focus-visible) { transform: translateY(-2px) }
+  #regional-plan .input[role=button]:active, #clinic-plan[role=button]:active { transform: translateY(1px) }
+}
+.plnr-figure.guided { hyphens: none; max-width: 32rem; margin-inline: auto; container-type: inline-size }
+.plnr-figure.guided .scene-title { min-height: 2.5em; display: flex; align-items: end }
+.plnr-figure.guided .controls { display: flex; flex-wrap: nowrap; gap: 0; margin: 0 }
+.plnr-figure.guided .controls button {
+  flex: 1; border: none; border-bottom: 2px solid var(--rule); padding: .25rem;
+  font-size: clamp(.85rem, 4.1cqi, 1rem);
+}
+.plnr-figure.guided .controls button[aria-pressed=true] { border-color: var(--accent) }
+.plnr-figure.guided .controls .play { max-width: 4.5rem; font-weight: 600 }
+.plnr-figure.guided [role=status] { min-height: 4.2em; color: inherit; margin: .5rem 0 }
+.plnr-figure.guided .node { filter: drop-shadow(0 2px 2px #38231121) }
+.plnr-figure.guided .diagram { font-size: 14px; text-anchor: middle }
+#sample-tasks [role=status] { min-height: 2.8em }
+#sample-tasks .controls { margin-top: .25rem; justify-content: space-between }
+@media (prefers-reduced-motion: no-preference) {
+  #peak-requests .diagram rect { transition: x .85s, y .85s, width .85s, height .85s }
+  .guided .diagram :is(g, path, circle, rect, text) {
+    transition: transform .6s, opacity .4s, fill .4s, stroke .4s, width .6s, x .6s;
+  }
+}
+</style>
+<script>
+/*
+Copyright 2010-2021 Mike Bostock
+
+Permission to use, copy, modify, and/or distribute this software for any purpose
+with or without fee is hereby granted, provided that the above copyright notice
+and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH
+REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND
+FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT,
+INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS
+OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER
+TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
+THIS SOFTWARE.
+*/
+// https://d3js.org/d3-selection/ v3.0.0 Copyright 2010-2021 Mike Bostock
+!function(t,n){"object"==typeof exports&&"undefined"!=typeof module?n(exports):"function"==typeof define&&define.amd?define(["exports"],n):n((t="undefined"!=typeof globalThis?globalThis:t||self).d3=t.d3||{})}(this,(function(t){"use strict";var n="http://www.w3.org/1999/xhtml",e={svg:"http://www.w3.org/2000/svg",xhtml:n,xlink:"http://www.w3.org/1999/xlink",xml:"http://www.w3.org/XML/1998/namespace",xmlns:"http://www.w3.org/2000/xmlns/"};function r(t){var n=t+="",r=n.indexOf(":");return r>=0&&"xmlns"!==(n=t.slice(0,r))&&(t=t.slice(r+1)),e.hasOwnProperty(n)?{space:e[n],local:t}:t}function i(t){return function(){var e=this.ownerDocument,r=this.namespaceURI;return r===n&&e.documentElement.namespaceURI===n?e.createElement(t):e.createElementNS(r,t)}}function o(t){return function(){return this.ownerDocument.createElementNS(t.space,t.local)}}function u(t){var n=r(t);return(n.local?o:i)(n)}function s(){}function c(t){return null==t?s:function(){return this.querySelector(t)}}function l(t){return null==t?[]:Array.isArray(t)?t:Array.from(t)}function a(){return[]}function f(t){return null==t?a:function(){return this.querySelectorAll(t)}}function h(t){return function(){return this.matches(t)}}function p(t){return function(n){return n.matches(t)}}var _=Array.prototype.find;function d(){return this.firstElementChild}var y=Array.prototype.filter;function m(){return Array.from(this.children)}function v(t){return new Array(t.length)}function g(t,n){this.ownerDocument=t.ownerDocument,this.namespaceURI=t.namespaceURI,this._next=null,this._parent=t,this.__data__=n}function w(t){return function(){return t}}function A(t,n,e,r,i,o){for(var u,s=0,c=n.length,l=o.length;s<l;++s)(u=n[s])?(u.__data__=o[s],r[s]=u):e[s]=new g(t,o[s]);for(;s<c;++s)(u=n[s])&&(i[s]=u)}function x(t,n,e,r,i,o,u){var s,c,l,a=new Map,f=n.length,h=o.length,p=new Array(f);for(s=0;s<f;++s)(c=n[s])&&(p[s]=l=u.call(c,c.__data__,s,n)+"",a.has(l)?i[s]=c:a.set(l,c));for(s=0;s<h;++s)l=u.call(t,o[s],s,o)+"",(c=a.get(l))?(r[s]=c,c.__data__=o[s],a.delete(l)):e[s]=new g(t,o[s]);for(s=0;s<f;++s)(c=n[s])&&a.get(p[s])===c&&(i[s]=c)}function b(t){return t.__data__}function S(t){return"object"==typeof t&&"length"in t?t:Array.from(t)}function E(t,n){return t<n?-1:t>n?1:t>=n?0:NaN}function N(t){return function(){this.removeAttribute(t)}}function C(t){return function(){this.removeAttributeNS(t.space,t.local)}}function L(t,n){return function(){this.setAttribute(t,n)}}function P(t,n){return function(){this.setAttributeNS(t.space,t.local,n)}}function T(t,n){return function(){var e=n.apply(this,arguments);null==e?this.removeAttribute(t):this.setAttribute(t,e)}}function B(t,n){return function(){var e=n.apply(this,arguments);null==e?this.removeAttributeNS(t.space,t.local):this.setAttributeNS(t.space,t.local,e)}}function M(t){return t.ownerDocument&&t.ownerDocument.defaultView||t.document&&t||t.defaultView}function q(t){return function(){this.style.removeProperty(t)}}function D(t,n,e){return function(){this.style.setProperty(t,n,e)}}function O(t,n,e){return function(){var r=n.apply(this,arguments);null==r?this.style.removeProperty(t):this.style.setProperty(t,r,e)}}function V(t,n){return t.style.getPropertyValue(n)||M(t).getComputedStyle(t,null).getPropertyValue(n)}function j(t){return function(){delete this[t]}}function R(t,n){return function(){this[t]=n}}function H(t,n){return function(){var e=n.apply(this,arguments);null==e?delete this[t]:this[t]=e}}function I(t){return t.trim().split(/^|\s+/)}function U(t){return t.classList||new X(t)}function X(t){this._node=t,this._names=I(t.getAttribute("class")||"")}function G(t,n){for(var e=U(t),r=-1,i=n.length;++r<i;)e.add(n[r])}function Y(t,n){for(var e=U(t),r=-1,i=n.length;++r<i;)e.remove(n[r])}function k(t){return function(){G(this,t)}}function z(t){return function(){Y(this,t)}}function F(t,n){return function(){(n.apply(this,arguments)?G:Y)(this,t)}}function J(){this.textContent=""}function K(t){return function(){this.textContent=t}}function Q(t){return function(){var n=t.apply(this,arguments);this.textContent=null==n?"":n}}function W(){this.innerHTML=""}function Z(t){return function(){this.innerHTML=t}}function $(t){return function(){var n=t.apply(this,arguments);this.innerHTML=null==n?"":n}}function tt(){this.nextSibling&&this.parentNode.appendChild(this)}function nt(){this.previousSibling&&this.parentNode.insertBefore(this,this.parentNode.firstChild)}function et(){return null}function rt(){var t=this.parentNode;t&&t.removeChild(this)}function it(){var t=this.cloneNode(!1),n=this.parentNode;return n?n.insertBefore(t,this.nextSibling):t}function ot(){var t=this.cloneNode(!0),n=this.parentNode;return n?n.insertBefore(t,this.nextSibling):t}function ut(t){return t.trim().split(/^|\s+/).map((function(t){var n="",e=t.indexOf(".");return e>=0&&(n=t.slice(e+1),t=t.slice(0,e)),{type:t,name:n}}))}function st(t){return function(){var n=this.__on;if(n){for(var e,r=0,i=-1,o=n.length;r<o;++r)e=n[r],t.type&&e.type!==t.type||e.name!==t.name?n[++i]=e:this.removeEventListener(e.type,e.listener,e.options);++i?n.length=i:delete this.__on}}}function ct(t,n,e){return function(){var r,i=this.__on,o=function(t){return function(n){t.call(this,n,this.__data__)}}(n);if(i)for(var u=0,s=i.length;u<s;++u)if((r=i[u]).type===t.type&&r.name===t.name)return this.removeEventListener(r.type,r.listener,r.options),this.addEventListener(r.type,r.listener=o,r.options=e),void(r.value=n);this.addEventListener(t.type,o,e),r={type:t.type,name:t.name,value:n,listener:o,options:e},i?i.push(r):this.__on=[r]}}function lt(t,n,e){var r=M(t),i=r.CustomEvent;"function"==typeof i?i=new i(n,e):(i=r.document.createEvent("Event"),e?(i.initEvent(n,e.bubbles,e.cancelable),i.detail=e.detail):i.initEvent(n,!1,!1)),t.dispatchEvent(i)}function at(t,n){return function(){return lt(this,t,n)}}function ft(t,n){return function(){return lt(this,t,n.apply(this,arguments))}}g.prototype={constructor:g,appendChild:function(t){return this._parent.insertBefore(t,this._next)},insertBefore:function(t,n){return this._parent.insertBefore(t,n)},querySelector:function(t){return this._parent.querySelector(t)},querySelectorAll:function(t){return this._parent.querySelectorAll(t)}},X.prototype={add:function(t){this._names.indexOf(t)<0&&(this._names.push(t),this._node.setAttribute("class",this._names.join(" ")))},remove:function(t){var n=this._names.indexOf(t);n>=0&&(this._names.splice(n,1),this._node.setAttribute("class",this._names.join(" ")))},contains:function(t){return this._names.indexOf(t)>=0}};var ht=[null];function pt(t,n){this._groups=t,this._parents=n}function _t(){return new pt([[document.documentElement]],ht)}function dt(t){return"string"==typeof t?new pt([[document.querySelector(t)]],[document.documentElement]):new pt([[t]],ht)}pt.prototype=_t.prototype={constructor:pt,select:function(t){"function"!=typeof t&&(t=c(t));for(var n=this._groups,e=n.length,r=new Array(e),i=0;i<e;++i)for(var o,u,s=n[i],l=s.length,a=r[i]=new Array(l),f=0;f<l;++f)(o=s[f])&&(u=t.call(o,o.__data__,f,s))&&("__data__"in o&&(u.__data__=o.__data__),a[f]=u);return new pt(r,this._parents)},selectAll:function(t){t="function"==typeof t?function(t){return function(){return l(t.apply(this,arguments))}}(t):f(t);for(var n=this._groups,e=n.length,r=[],i=[],o=0;o<e;++o)for(var u,s=n[o],c=s.length,a=0;a<c;++a)(u=s[a])&&(r.push(t.call(u,u.__data__,a,s)),i.push(u));return new pt(r,i)},selectChild:function(t){return this.select(null==t?d:function(t){return function(){return _.call(this.children,t)}}("function"==typeof t?t:p(t)))},selectChildren:function(t){return this.selectAll(null==t?m:function(t){return function(){return y.call(this.children,t)}}("function"==typeof t?t:p(t)))},filter:function(t){"function"!=typeof t&&(t=h(t));for(var n=this._groups,e=n.length,r=new Array(e),i=0;i<e;++i)for(var o,u=n[i],s=u.length,c=r[i]=[],l=0;l<s;++l)(o=u[l])&&t.call(o,o.__data__,l,u)&&c.push(o);return new pt(r,this._parents)},data:function(t,n){if(!arguments.length)return Array.from(this,b);var e=n?x:A,r=this._parents,i=this._groups;"function"!=typeof t&&(t=w(t));for(var o=i.length,u=new Array(o),s=new Array(o),c=new Array(o),l=0;l<o;++l){var a=r[l],f=i[l],h=f.length,p=S(t.call(a,a&&a.__data__,l,r)),_=p.length,d=s[l]=new Array(_),y=u[l]=new Array(_),m=c[l]=new Array(h);e(a,f,d,y,m,p,n);for(var v,g,E=0,N=0;E<_;++E)if(v=d[E]){for(E>=N&&(N=E+1);!(g=y[N])&&++N<_;);v._next=g||null}}return(u=new pt(u,r))._enter=s,u._exit=c,u},enter:function(){return new pt(this._enter||this._groups.map(v),this._parents)},exit:function(){return new pt(this._exit||this._groups.map(v),this._parents)},join:function(t,n,e){var r=this.enter(),i=this,o=this.exit();return"function"==typeof t?(r=t(r))&&(r=r.selection()):r=r.append(t+""),null!=n&&(i=n(i))&&(i=i.selection()),null==e?o.remove():e(o),r&&i?r.merge(i).order():i},merge:function(t){for(var n=t.selection?t.selection():t,e=this._groups,r=n._groups,i=e.length,o=r.length,u=Math.min(i,o),s=new Array(i),c=0;c<u;++c)for(var l,a=e[c],f=r[c],h=a.length,p=s[c]=new Array(h),_=0;_<h;++_)(l=a[_]||f[_])&&(p[_]=l);for(;c<i;++c)s[c]=e[c];return new pt(s,this._parents)},selection:function(){return this},order:function(){for(var t=this._groups,n=-1,e=t.length;++n<e;)for(var r,i=t[n],o=i.length-1,u=i[o];--o>=0;)(r=i[o])&&(u&&4^r.compareDocumentPosition(u)&&u.parentNode.insertBefore(r,u),u=r);return this},sort:function(t){function n(n,e){return n&&e?t(n.__data__,e.__data__):!n-!e}t||(t=E);for(var e=this._groups,r=e.length,i=new Array(r),o=0;o<r;++o){for(var u,s=e[o],c=s.length,l=i[o]=new Array(c),a=0;a<c;++a)(u=s[a])&&(l[a]=u);l.sort(n)}return new pt(i,this._parents).order()},call:function(){var t=arguments[0];return arguments[0]=this,t.apply(null,arguments),this},nodes:function(){return Array.from(this)},node:function(){for(var t=this._groups,n=0,e=t.length;n<e;++n)for(var r=t[n],i=0,o=r.length;i<o;++i){var u=r[i];if(u)return u}return null},size:function(){let t=0;for(const n of this)++t;return t},empty:function(){return!this.node()},each:function(t){for(var n=this._groups,e=0,r=n.length;e<r;++e)for(var i,o=n[e],u=0,s=o.length;u<s;++u)(i=o[u])&&t.call(i,i.__data__,u,o);return this},attr:function(t,n){var e=r(t);if(arguments.length<2){var i=this.node();return e.local?i.getAttributeNS(e.space,e.local):i.getAttribute(e)}return this.each((null==n?e.local?C:N:"function"==typeof n?e.local?B:T:e.local?P:L)(e,n))},style:function(t,n,e){return arguments.length>1?this.each((null==n?q:"function"==typeof n?O:D)(t,n,null==e?"":e)):V(this.node(),t)},property:function(t,n){return arguments.length>1?this.each((null==n?j:"function"==typeof n?H:R)(t,n)):this.node()[t]},classed:function(t,n){var e=I(t+"");if(arguments.length<2){for(var r=U(this.node()),i=-1,o=e.length;++i<o;)if(!r.contains(e[i]))return!1;return!0}return this.each(("function"==typeof n?F:n?k:z)(e,n))},text:function(t){return arguments.length?this.each(null==t?J:("function"==typeof t?Q:K)(t)):this.node().textContent},html:function(t){return arguments.length?this.each(null==t?W:("function"==typeof t?$:Z)(t)):this.node().innerHTML},raise:function(){return this.each(tt)},lower:function(){return this.each(nt)},append:function(t){var n="function"==typeof t?t:u(t);return this.select((function(){return this.appendChild(n.apply(this,arguments))}))},insert:function(t,n){var e="function"==typeof t?t:u(t),r=null==n?et:"function"==typeof n?n:c(n);return this.select((function(){return this.insertBefore(e.apply(this,arguments),r.apply(this,arguments)||null)}))},remove:function(){return this.each(rt)},clone:function(t){return this.select(t?ot:it)},datum:function(t){return arguments.length?this.property("__data__",t):this.node().__data__},on:function(t,n,e){var r,i,o=ut(t+""),u=o.length;if(!(arguments.length<2)){for(s=n?ct:st,r=0;r<u;++r)this.each(s(o[r],n,e));return this}var s=this.node().__on;if(s)for(var c,l=0,a=s.length;l<a;++l)for(r=0,c=s[l];r<u;++r)if((i=o[r]).type===c.type&&i.name===c.name)return c.value},dispatch:function(t,n){return this.each(("function"==typeof n?ft:at)(t,n))},[Symbol.iterator]:function*(){for(var t=this._groups,n=0,e=t.length;n<e;++n)for(var r,i=t[n],o=0,u=i.length;o<u;++o)(r=i[o])&&(yield r)}};var yt=0;function mt(){return new vt}function vt(){this._="@"+(++yt).toString(36)}function gt(t){let n;for(;n=t.sourceEvent;)t=n;return t}function wt(t,n){if(t=gt(t),void 0===n&&(n=t.currentTarget),n){var e=n.ownerSVGElement||n;if(e.createSVGPoint){var r=e.createSVGPoint();return r.x=t.clientX,r.y=t.clientY,[(r=r.matrixTransform(n.getScreenCTM().inverse())).x,r.y]}if(n.getBoundingClientRect){var i=n.getBoundingClientRect();return[t.clientX-i.left-n.clientLeft,t.clientY-i.top-n.clientTop]}}return[t.pageX,t.pageY]}vt.prototype=mt.prototype={constructor:vt,get:function(t){for(var n=this._;!(n in t);)if(!(t=t.parentNode))return;return t[n]},set:function(t,n){return t[this._]=n},remove:function(t){return this._ in t&&delete t[this._]},toString:function(){return this._}},t.create=function(t){return dt(u(t).call(document.documentElement))},t.creator=u,t.local=mt,t.matcher=h,t.namespace=r,t.namespaces=e,t.pointer=wt,t.pointers=function(t,n){return t.target&&(t=gt(t),void 0===n&&(n=t.currentTarget),t=t.touches||[t]),Array.from(t,(t=>wt(t,n)))},t.select=dt,t.selectAll=function(t){return"string"==typeof t?new pt([document.querySelectorAll(t)],[document.documentElement]):new pt([l(t)],ht)},t.selection=_t,t.selector=c,t.selectorAll=f,t.style=V,t.window=M,Object.defineProperty(t,"__esModule",{value:!0})}));
+(() => {
+function countdown(figure, before, advance, progress) {
+  const clock = figure.insert("div", before).attr("class", "timing")
+    .attr("role", "timer").attr("aria-label", "Time to the next step");
+  const bar = clock.append("span").append("i");
+  const label = clock.append("span");
+  let duration = 0, remaining = 0, previous, frame;
+  let visible = false, running = false;
+
+  function paint() {
+    bar.style("transform", "scaleX(" + (1 - remaining / duration) + ")");
+    if (progress) progress(duration - remaining);
+    const text = Math.ceil(remaining / 1000) + "s";
+    if (label.text() !== text) label.text(text);
+  }
+  function tick() {
+    const now = performance.now();
+    remaining -= now - previous;
+    previous = now;
+    if (remaining <= 0) return advance();
+    paint();
+    frame = requestAnimationFrame(tick);
+  }
+  function sync() {
+    cancelAnimationFrame(frame);
+    clock.style("visibility", duration ? "visible" : "hidden");
+    if (!duration) return;
+    paint();
+    if (running && visible && !document.hidden) {
+      previous = performance.now();
+      frame = requestAnimationFrame(tick);
+    }
+  }
+  const observer = new IntersectionObserver(([entry]) => {
+    const height = Math.min(entry.rootBounds.height, entry.boundingClientRect.height);
+    const inView = entry.isIntersecting && entry.intersectionRect.height >= 0.8 * height;
+    if (visible === inView) return;
+    visible = inView;
+    sync();
+  }, {rootMargin: "-56px 0px -8px", threshold: Array.from({length: 101}, (_, i) => i / 100)});
+  observer.observe(figure.node());
+  document.addEventListener("visibilitychange", sync);
+  return (on, ms) => {
+    running = on;
+    if (ms !== undefined) remaining = duration = ms;
+    sync();
+  };
+}
+
+function playSteps(figure, buttons, titles, render) {
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  const title = figure.classed("guided", true).insert("div", ":first-child")
+    .attr("class", "scene-title");
+  const play = figure.select(".controls").append("button").attr("type", "button")
+    .attr("class", "play");
+  let animate;
+  const timer = countdown(figure, ":scope > svg", () => show(step + 1), elapsed => {
+    if (animate) animate(elapsed);
+  });
+  let step = 0, playing = !reduced.matches;
+
+  function update(ms) {
+    const finished = step === titles.length - 1;
+    if (finished) playing = false;
+    play.text(finished ? "Replay" : playing ? "Pause" : "Play");
+    timer(playing, finished ? 0 : ms);
+  }
+  function show(index) {
+    step = index;
+    title.text(titles[step]);
+    buttons.attr("aria-pressed", (_, i) => i === step);
+    const frame = render(step);
+    animate = playing && !reduced.matches && index < titles.length - 1 ? frame : null;
+    if (frame && !animate) frame(Infinity);
+    update(6000);
+  }
+  function pause() {
+    playing = false;
+    update();
+  }
+  buttons.on("click", function() {
+    playing = false;
+    show(buttons.nodes().indexOf(this));
+  });
+  play.on("click", () => {
+    playing = !playing;
+    if (step === titles.length - 1) show(0);
+    else update();
+  });
+  figure.on("focusin", event => {
+    if (event.target !== play.node()) pause();
+  });
+  figure.select("select").on("change", () => {
+    playing = false;
+    show(step);
+  });
+  reduced.addEventListener("change", () => {
+    if (reduced.matches) {
+      playing = false;
+      show(step);
+    }
+  });
+  show(0);
+  figure.property("hidden", false);
+}
+const ink = "#231c16", teal = "#23615e", rust = "#984121";
+const mint = "#d1e7e4", peach = "#f5decd", paper = "#fffcf5";
+function diagram(id, labels, titles, height, build) {
+  const figure = d3.select("#" + id);
+  const controls = figure.append("div").attr("class", "controls").attr("role", "group")
+    .attr("aria-label", "Figure steps");
+  const buttons = controls.selectAll("button").data(labels).join("button")
+    .attr("type", "button").text(d => d);
+  const svg = figure.append("svg").attr("class", "diagram").attr("aria-hidden", true)
+    .attr("viewBox", "0 0 350 " + height);
+  const status = figure.append("div").attr("role", "status");
+  const draw = build(svg);
+  playSteps(figure, buttons, titles, step => { status.text(draw(step)); });
+}
+
+function label(root, x, y, text, color = ink, size = 15) {
+  return root.append("text").attr("x", x).attr("y", y).attr("fill", color)
+    .attr("font-size", size).text(text);
+}
+function box(root, x, y, width, height, fill) {
+  return root.append("rect").attr("x", x).attr("y", y).attr("width", width)
+    .attr("height", height).attr("fill", fill).attr("rx", 5).attr("class", "node");
+}
+function link(root, x1, y1, x2, y2, color) {
+  const middle = (y1 + y2) / 2;
+  return root.append("path").attr("fill", "none").attr("stroke", color).attr("stroke-width", 2)
+    .attr("d", "M" + x1 + "," + y1 + " C" + [x1, middle, x2, middle, x2, y2].join(" "));
+}
+diagram("peak-requests", ["Daily peaks", "Weekly totals"], [
+  "Monday 13 December was Norway’s busiest day",
+  "Norway’s busiest week ended on 12 December"
+], 342, svg => {
+  const counts = svg.node().parentNode.dataset;
+  const dates = ["6–12 Dec", "13–19 Dec"];
+  const format = n => n.toLocaleString("en-GB");
+  const panels = ["Norway", "Oslo"].map((place, i) => {
+    const panel = svg.append("g").attr("transform", "translate(0," + i * 170 + ")");
+    label(panel, 175, 17, place, ink, 17).attr("font-weight", 650);
+    const values = counts[place.toLowerCase()].split(",").map(Number);
+    const weeks = [values.slice(0, 7), values.slice(7)];
+    const totals = weeks.map(days => days.reduce((a, b) => a + b));
+    const maximum = Math.max(...values);
+    const highest = Math.max(...totals);
+    return weeks.map((days, j) => {
+      const center = 89 + 172 * j;
+      const color = j ? rust : teal;
+      const peak = Math.max(...days);
+      const group = panel.append("g");
+      const bars = group.selectAll("rect").data(days).join("rect")
+        .attr("stroke", paper).attr("stroke-width", 0.9).attr("rx", 1);
+      const score = label(group, center, 41, "", color, 17);
+      const ticks = group.selectAll(".weekday").data(Array.from("MTWTFSS")).join("text")
+        .attr("class", "weekday").attr("x", (_, k) => center + (k - 3) * 21)
+        .attr("y", 142).attr("font-size", 12).text(day => day);
+      label(group, center, 162, dates[j]);
+      return weekly => {
+        const scale = 76 / (weekly ? highest : maximum);
+        const winner = weekly ? totals[j] === highest : peak === maximum;
+        let sum = 0;
+        bars.attr("x", (_, k) => center + (weekly ? -35 : (k - 3) * 21 - 9))
+          .attr("width", weekly ? 70 : 18)
+          .attr("height", n => n * scale)
+          .attr("y", n => {
+            sum = weekly ? sum + n : n;
+            return 124 - sum * scale;
+          })
+          .attr("fill", n => n === peak ? color : j ? "#d9a68d" : "#83b2ab");
+        ticks.attr("opacity", weekly ? 0 : 1);
+        score.text(format(weekly ? totals[j] : peak)).attr("font-weight", winner ? 750 : 400);
+      };
+    });
+  });
+  return step => {
+    panels.flat().forEach(update => update(step === 1));
+    return step
+      ? "Norway recorded 34,160 cases in the first week and 31,125 in the second. Oslo’s busiest day fell in its busiest week, with 7,662 cases."
+      : "The dark bars mark the busiest day of each week. Norway peaked at 6,646 cases on 13 December. Oslo peaked at 1,265 on 6 December.";
+  };
+});
+})();
+</script><p>The full report needs both periods for each location. Use
+<code><a href="../reference/expand_list.html">expand_list()</a></code> when every combination makes sense. Give each
+argset a name so you can rerun a specific comparison.</p>
 <div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://www.rwhite.no/plnr/">plnr</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://r-datatable.com" class="external-link">data.table</a></span><span class="op">)</span></span>
@@ -398,7 +747,7 @@ tie, the function returns the earliest date.</p>
 <span>          <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unlist.html" class="external-link">unlist</a></span><span class="op">(</span><span class="va">peaks</span><span class="op">$</span><span class="va">period</span><span class="op">)</span> <span class="op">==</span> <span class="st">"isoweek"</span><span class="op">)</span> <span class="op">==</span> <span class="fl">2L</span>,</span>
 <span>          <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">as.character</a></span><span class="op">(</span><span class="va">peaks</span><span class="op">$</span><span class="va">date</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/unlist.html" class="external-link">unlist</a></span><span class="op">(</span><span class="va">peaks</span><span class="op">$</span><span class="va">period</span><span class="op">)</span> <span class="op">==</span> <span class="st">"isoweek"</span><span class="op">]</span><span class="op">)</span> <span class="op">==</span> <span class="st">"2021-12-12"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <div class="section level3">
-<h3 id="check-a-weekly-result-against-the-daily-data">Check a weekly result against the daily data<a class="anchor" aria-label="anchor" href="#check-a-weekly-result-against-the-daily-data"></a>
+<h3 id="check-both-weekly-peaks-against-the-daily-data">Check both weekly peaks against the daily data<a class="anchor" aria-label="anchor" href="#check-both-weekly-peaks-against-the-daily-data"></a>
 </h3>
 <p>Norway’s highest day fell on Monday 13 December. The largest weekly
 total belongs to the week that ended the day before. Compare the two
@@ -423,13 +772,32 @@ complete weeks using the daily records alone.</p>
 <span>          <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">comparison</span><span class="op">$</span><span class="va">week_total</span> <span class="op">==</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">34160</span>, <span class="fl">31125</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>          <span class="va">comparison</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/which.min.html" class="external-link">which.max</a></span><span class="op">(</span><span class="va">week_total</span><span class="op">)</span>, <span class="va">week_ending</span><span class="op">]</span> <span class="op">==</span></span>
 <span>            <span class="va">peaks</span><span class="op">[</span><span class="va">name_analysis</span> <span class="op">==</span> <span class="st">"Norway/isoweek"</span>, <span class="va">date</span><span class="op">]</span><span class="op">)</span></span></code></pre></div>
+<p>Check both peak weeks independently. Use the daily data for the whole
+ISO year, including the first two days of January 2022. They belong to
+the last week of 2021.</p>
+<div class="sourceCode" id="cb31"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">daily</span> <span class="op">&lt;-</span> <span class="fu">plnr</span><span class="fu">::</span><span class="va"><a href="../reference/nor_covid19_cases_by_time_location.html">nor_covid19_cases_by_time_location</a></span><span class="op">[</span></span>
+<span>  <span class="va">granularity_time</span> <span class="op">==</span> <span class="st">"day"</span> <span class="op">&amp;</span> <span class="va">isoyear</span> <span class="op">==</span> <span class="fl">2021</span> <span class="op">&amp;</span> <span class="va">location_code</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="va">locations</span>,</span>
+<span>  <span class="fu">.</span><span class="op">(</span>days <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/pkg/data.table/man/duplicated.html" class="external-link">uniqueN</a></span><span class="op">(</span><span class="va">date</span><span class="op">)</span>, ending <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">date</span><span class="op">)</span>, total <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">covid19_cases_testdate_n</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  keyby <span class="op">=</span> <span class="fu">.</span><span class="op">(</span><span class="va">location_code</span>, <span class="va">isoyearweek</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">daily</span><span class="op">$</span><span class="va">days</span> <span class="op">==</span> <span class="fl">7L</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">daily</span><span class="op">[</span>, <span class="va">.N</span>, by <span class="op">=</span> <span class="va">location_code</span><span class="op">]</span><span class="op">$</span><span class="va">N</span> <span class="op">==</span> <span class="fl">52L</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">maxima</span> <span class="op">&lt;-</span> <span class="va">daily</span><span class="op">[</span>, <span class="va">.SD</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/which.min.html" class="external-link">which.max</a></span><span class="op">(</span><span class="va">total</span><span class="op">)</span><span class="op">]</span>, by <span class="op">=</span> <span class="va">location_code</span><span class="op">]</span></span>
+<span><span class="va">weekly</span> <span class="op">&lt;-</span> <span class="va">peaks</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/unlist.html" class="external-link">unlist</a></span><span class="op">(</span><span class="va">period</span><span class="op">)</span> <span class="op">==</span> <span class="st">"isoweek"</span><span class="op">]</span></span>
+<span><span class="va">index</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/match.html" class="external-link">match</a></span><span class="op">(</span><span class="va">locations</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/unlist.html" class="external-link">unlist</a></span><span class="op">(</span><span class="va">weekly</span><span class="op">$</span><span class="va">place</span><span class="op">)</span><span class="op">]</span>, <span class="va">maxima</span><span class="op">$</span><span class="va">location_code</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA</a></span><span class="op">(</span><span class="va">index</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">weekly</span><span class="op">$</span><span class="va">date</span> <span class="op">==</span> <span class="va">maxima</span><span class="op">$</span><span class="va">ending</span><span class="op">[</span><span class="va">index</span><span class="op">]</span><span class="op">)</span>,</span>
+<span>          <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">weekly</span><span class="op">$</span><span class="va">cases_n</span> <span class="op">==</span> <span class="va">maxima</span><span class="op">$</span><span class="va">total</span><span class="op">[</span><span class="va">index</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>place <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/unlist.html" class="external-link">unlist</a></span><span class="op">(</span><span class="va">weekly</span><span class="op">$</span><span class="va">place</span><span class="op">)</span>, weekly <span class="op">=</span> <span class="va">weekly</span><span class="op">$</span><span class="va">cases_n</span>,</span>
+<span>           from_days <span class="op">=</span> <span class="va">maxima</span><span class="op">$</span><span class="va">total</span><span class="op">[</span><span class="va">index</span><span class="op">]</span><span class="op">)</span></span></code></pre></div>
+<pre><code><span><span class="co">##    place weekly from_days</span></span>
+<span><span class="co">## 1 Norway  34160     34160</span></span>
+<span><span class="co">## 2   Oslo   7662      7662</span></span></code></pre>
 <p>The second week had the larger daily maximum but 3,035 fewer cases
 overall. Taking the week containing the largest day would answer a
 different question. The same distinction matters when a report combines
 daily and weekly figures.</p>
 <p>Use <code>x_length()</code> to check the number of analyses and
 <code>x_seq_along()</code> to inspect their names in plan order.</p>
-<div class="sourceCode" id="cb31"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb33"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="va">p</span><span class="op">$</span><span class="fu">x_length</span><span class="op">(</span><span class="op">)</span> <span class="op">==</span> <span class="fl">4L</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">p</span><span class="op">$</span><span class="va">analyses</span><span class="op">)</span><span class="op">[</span><span class="va">p</span><span class="op">$</span><span class="fu">x_seq_along</span><span class="op">(</span><span class="op">)</span><span class="op">]</span></span></code></pre></div>
 <pre><code><span><span class="co">## [1] "Norway/day"     "Norway/isoweek" "Oslo/day"       "Oslo/isoweek"</span></span></code></pre>
@@ -463,7 +831,7 @@ two unwanted analyses.</p>
 <p>Pass that specification to <code>add_argset_from_df()</code>. The
 <code>name</code> column identifies each analysis. The other columns
 supply its arguments.</p>
-<div class="sourceCode" id="cb33"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb35"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">spec</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  name <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"national_peak"</span>, <span class="st">"oslo_peak"</span><span class="op">)</span>,</span>
 <span>  place <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Norway"</span>, <span class="st">"Oslo"</span><span class="op">)</span>,</span>
@@ -477,12 +845,14 @@ supply its arguments.</p>
 <pre><code><span><span class="co">##            name  place  period       date cases_n</span></span>
 <span><span class="co">## 1 national_peak Norway isoweek 2021-12-12   34160</span></span>
 <span><span class="co">## 2     oslo_peak   Oslo     day 2021-12-06    1265</span></span></code></pre>
-<p>Counting requests alone cannot detect a substitution. Compare the
-names and the values with the corresponding results from the full plan.
-Match by place and period because the shorter report uses different
-names.</p>
-<div class="sourceCode" id="cb35"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">requested</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="va">spec</span><span class="op">$</span><span class="va">place</span>, <span class="va">spec</span><span class="op">$</span><span class="va">period</span>, sep <span class="op">=</span> <span class="st">"/"</span><span class="op">)</span></span>
+<p>Check the registered requests against the report brief. Replacing
+Norway’s weekly peak with its daily peak would still give two results.
+Then match each result to the full plan by place and period.</p>
+<div class="sourceCode" id="cb37"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">registered</span> <span class="op">&lt;-</span> <span class="va">selected</span><span class="op">$</span><span class="fu">get_argsets_as_dt</span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="va">requested</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unlist.html" class="external-link">unlist</a></span><span class="op">(</span><span class="va">registered</span><span class="op">$</span><span class="va">place</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/unlist.html" class="external-link">unlist</a></span><span class="op">(</span><span class="va">registered</span><span class="op">$</span><span class="va">period</span><span class="op">)</span>, sep <span class="op">=</span> <span class="st">"/"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="va">registered</span><span class="op">$</span><span class="va">name_analysis</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"national_peak"</span>, <span class="st">"oslo_peak"</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>          <span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="va">requested</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Norway/isoweek"</span>, <span class="st">"Oslo/day"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">index</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/match.html" class="external-link">match</a></span><span class="op">(</span><span class="va">requested</span>, <span class="va">peaks</span><span class="op">$</span><span class="va">name_analysis</span><span class="op">)</span></span>
 <span><span class="va">expected_peaks</span> <span class="op">&lt;-</span> <span class="va">peaks</span><span class="op">[</span><span class="va">index</span>, <span class="fu">.</span><span class="op">(</span><span class="va">date</span>, <span class="va">cases_n</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA</a></span><span class="op">(</span><span class="va">index</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/data.table/man/rbindlist.html" class="external-link">rbindlist</a></span><span class="op">(</span><span class="va">selected</span><span class="op">$</span><span class="fu">run_all</span><span class="op">(</span><span class="op">)</span><span class="op">)</span>, <span class="va">expected_peaks</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
@@ -490,7 +860,7 @@ names.</p>
 three entries. Expanding the two locations and two periods would also
 request the national daily peak. Keep <code>spec</code> for the next
 example and extend a copy.</p>
-<div class="sourceCode" id="cb36"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb38"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">extended</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="va">spec</span>, <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>name <span class="op">=</span> <span class="st">"oslo_week"</span>, place <span class="op">=</span> <span class="st">"Oslo"</span>, period <span class="op">=</span> <span class="st">"isoweek"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">extra</span> <span class="op">&lt;-</span> <span class="va"><a href="../reference/Plan.html">Plan</a></span><span class="op">$</span><span class="fu">new</span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="va">extra</span><span class="op">$</span><span class="fu">add_data</span><span class="op">(</span><span class="st">"cases"</span>, fn <span class="op">=</span> <span class="va">cases</span><span class="op">)</span></span>
@@ -505,12 +875,20 @@ example and extend a copy.</p>
 <div class="section level2">
 <h2 id="when-you-already-know-the-function">When you already know the function<a class="anchor" aria-label="anchor" href="#when-you-already-know-the-function"></a>
 </h2>
-<p>Use <code>add_analysis()</code> for a single request. When several
-requests use the same calculation, you can register them together.</p>
+<p>Run <a href="#every-combination">Every combination</a> to define
+<code>cases</code> and <code>peak</code>. Run <a href="#selected-combinations">Selected combinations</a> to create
+<code>spec</code> and <code>selected</code>.</p>
+<p>For just the national weekly peak, register the function and its
+arguments together.</p>
+<div class="sourceCode" id="cb40"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">single</span> <span class="op">&lt;-</span> <span class="va"><a href="../reference/Plan.html">Plan</a></span><span class="op">$</span><span class="fu">new</span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="va">single</span><span class="op">$</span><span class="fu">add_data</span><span class="op">(</span><span class="st">"cases"</span>, fn <span class="op">=</span> <span class="va">cases</span><span class="op">)</span></span>
+<span><span class="va">single</span><span class="op">$</span><span class="fu">add_analysis</span><span class="op">(</span><span class="st">"national_peak"</span>, fn <span class="op">=</span> <span class="va">peak</span>, place <span class="op">=</span> <span class="st">"Norway"</span>, period <span class="op">=</span> <span class="st">"isoweek"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="va">single</span><span class="op">$</span><span class="fu">run_one</span><span class="op">(</span><span class="st">"national_peak"</span><span class="op">)</span>, <span class="va">selected</span><span class="op">$</span><span class="fu">run_one</span><span class="op">(</span><span class="st">"national_peak"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p>Use <code>add_analysis_from_df()</code> for a table of requests and
 <code>add_analysis_from_list()</code> for a list. Converting the table
 to a list lets us compare the methods on identical requests.</p>
-<div class="sourceCode" id="cb38"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb41"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">requests</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">spec</span><span class="op">)</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">i</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">as.list</a></span><span class="op">(</span><span class="va">spec</span><span class="op">[</span><span class="va">i</span>, <span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">from_list</span> <span class="op">&lt;-</span> <span class="va"><a href="../reference/Plan.html">Plan</a></span><span class="op">$</span><span class="fu">new</span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="va">from_list</span><span class="op">$</span><span class="fu">add_data</span><span class="op">(</span><span class="st">"cases"</span>, fn <span class="op">=</span> <span class="va">cases</span><span class="op">)</span></span>
@@ -521,7 +899,7 @@ to a list lets us compare the methods on identical requests.</p>
 <span><span class="va">two_peaks</span><span class="op">$</span><span class="fu">add_analysis_from_df</span><span class="op">(</span>fn <span class="op">=</span> <span class="va">peak</span>, df <span class="op">=</span> <span class="va">spec</span><span class="op">)</span></span></code></pre></div>
 <p>Check that both methods return the same dates and counts in the same
 order as the plan built from argsets.</p>
-<div class="sourceCode" id="cb39"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb42"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="va">from_list</span><span class="op">$</span><span class="fu">run_all</span><span class="op">(</span><span class="op">)</span>, <span class="va">two_peaks</span><span class="op">$</span><span class="fu">run_all</span><span class="op">(</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="va">two_peaks</span><span class="op">$</span><span class="fu">run_all</span><span class="op">(</span><span class="op">)</span>, <span class="va">selected</span><span class="op">$</span><span class="fu">run_all</span><span class="op">(</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 </div>
@@ -531,7 +909,7 @@ order as the plan built from argsets.</p>
 <p>The report also needs a weekly curve for Oslo. Add that analysis
 after you assign <code>peak</code> to the existing argsets. The new
 analysis has its own function.</p>
-<div class="sourceCode" id="cb40"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb43"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ggplot2.tidyverse.org" class="external-link">ggplot2</a></span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">weekly_curve</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">data</span>, <span class="va">argset</span><span class="op">)</span> <span class="op">{</span></span>
@@ -550,9 +928,9 @@ analysis has its own function.</p>
 <pre><code><span><span class="co">##            name  place  period       date cases_n</span></span>
 <span><span class="co">## 1 national_peak Norway isoweek 2021-12-12   34160</span></span>
 <span><span class="co">## 2     oslo_peak   Oslo     day 2021-12-06    1265</span></span></code></pre>
-<div class="sourceCode" id="cb42"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb45"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">report</span><span class="op">$</span><span class="va">oslo_curve</span></span></code></pre></div>
-<p><img src="adding_analyses_files/figure-html/unnamed-chunk-17-1.png" class="r-plt" alt="Oslo weekly confirmed cases peak in the week ending 12 December 2021." width="700"></p>
+<p><img src="adding_analyses_files/figure-html/unnamed-chunk-20-1.png" class="r-plt" alt="Oslo weekly confirmed cases peak in the week ending 12 December 2021." width="700"></p>
 <p>The list now contains two tables and a plot. Combining the whole list
 as if every entry were a table would fail. The names in
 <code>spec</code> select just the two tabular results. The separate name

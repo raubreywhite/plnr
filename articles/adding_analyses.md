@@ -15,10 +15,8 @@ specify which places and periods to include in a second report.
 
 The [clinic report](https://www.rwhite.no/plnr/articles/tutorials.md)
 gives 20 visits by children and 33 by adults. The report also needs an
-overall total. Adding a third argset with age `everyone` looks
-reasonable until you consider what the function does. It compares the
-age label with each record. The only labels in the table are `0-17` and
-`18+`.
+overall total. The age column contains `0-17` and `18+`. An argset with
+`age = "everyone"` would match no records and give a total of zero.
 
 For the overall total of 53, sum the counts without an age filter. The
 setup creates the clinic plan `p` and its function `count_visits`.
@@ -204,11 +202,11 @@ display
 
 ### Choose how to specify the work
 
-| Situation | What to give the plan |
-|----|----|
-| Different rules for different outputs | A function and arguments for each analysis |
-| One rule for every combination of inputs | Expand the choices and assign one function to the resulting argsets |
-| One rule for a short list of requests | Supply the requested combinations explicitly |
+| What varies? | How to specify it | Example |
+|----|----|----|
+| Calculation | Pair each function with its arguments | Filter by age or count everyone |
+| Every combination of arguments | Expand the choices and assign one function | Daily and weekly peaks for each location |
+| Selected combinations | List the requested pairs | Weekly peak for Norway and daily peak for Oslo |
 
 The clinic needed different rules. The next example uses one rule and
 varies two arguments. The main risk shifts from applying the wrong
@@ -230,7 +228,12 @@ combinations, pair each location with both periods. The PCR data in plnr
 cover calendar year 2021 for daily counts and ISO year 2021 for weekly
 counts.
 
-Use
+Does the week with the busiest day also have the most cases? Compare the
+two weeks beginning 6 and 13 December. Each bar starts as one day. The
+seven days then stack into a weekly total. Compare heights within each
+location. Each location has its own scale.
+
+The full report needs both periods for each location. Use
 [`expand_list()`](https://www.rwhite.no/plnr/reference/expand_list.md)
 when every combination makes sense. Give each argset a name so you can
 rerun a specific comparison.
@@ -301,7 +304,7 @@ stopifnot(nrow(peaks) == 4L, setequal(peaks$name_analysis, expected),
           all(as.character(peaks$date[unlist(peaks$period) == "isoweek"]) == "2021-12-12"))
 ```
 
-### Check a weekly result against the daily data
+### Check both weekly peaks against the daily data
 
 Norway’s highest day fell on Monday 13 December. The largest weekly
 total belongs to the week that ended the day before. Compare the two
@@ -331,6 +334,29 @@ stopifnot(all(comparison$days == 7),
           comparison[which.max(week_total), week_ending] ==
             peaks[name_analysis == "Norway/isoweek", date])
 ```
+
+Check both peak weeks independently. Use the daily data for the whole
+ISO year, including the first two days of January 2022. They belong to
+the last week of 2021.
+
+``` r
+daily <- plnr::nor_covid19_cases_by_time_location[
+  granularity_time == "day" & isoyear == 2021 & location_code %in% locations,
+  .(days = uniqueN(date), ending = max(date), total = sum(covid19_cases_testdate_n)),
+  keyby = .(location_code, isoyearweek)]
+stopifnot(all(daily$days == 7L), all(daily[, .N, by = location_code]$N == 52L))
+maxima <- daily[, .SD[which.max(total)], by = location_code]
+weekly <- peaks[unlist(period) == "isoweek"]
+index <- match(locations[unlist(weekly$place)], maxima$location_code)
+stopifnot(!anyNA(index), all(weekly$date == maxima$ending[index]),
+          all(weekly$cases_n == maxima$total[index]))
+data.frame(place = unlist(weekly$place), weekly = weekly$cases_n,
+           from_days = maxima$total[index])
+```
+
+    ##    place weekly from_days
+    ## 1 Norway  34160     34160
+    ## 2   Oslo   7662      7662
 
 The second week had the larger daily maximum but 3,035 fewer cases
 overall. Taking the week containing the largest day would answer a
@@ -378,12 +404,15 @@ cbind(spec, rbindlist(selected$run_all()))
     ## 1 national_peak Norway isoweek 2021-12-12   34160
     ## 2     oslo_peak   Oslo     day 2021-12-06    1265
 
-Counting requests alone cannot detect a substitution. Compare the names
-and the values with the corresponding results from the full plan. Match
-by place and period because the shorter report uses different names.
+Check the registered requests against the report brief. Replacing
+Norway’s weekly peak with its daily peak would still give two results.
+Then match each result to the full plan by place and period.
 
 ``` r
-requested <- paste(spec$place, spec$period, sep = "/")
+registered <- selected$get_argsets_as_dt()
+requested <- paste(unlist(registered$place), unlist(registered$period), sep = "/")
+stopifnot(identical(registered$name_analysis, c("national_peak", "oslo_peak")),
+          identical(requested, c("Norway/isoweek", "Oslo/day")))
 index <- match(requested, peaks$name_analysis)
 expected_peaks <- peaks[index, .(date, cases_n)]
 stopifnot(!anyNA(index), identical(rbindlist(selected$run_all()), expected_peaks))
@@ -410,8 +439,19 @@ oslo
 
 ## When you already know the function
 
-Use `add_analysis()` for a single request. When several requests use the
-same calculation, you can register them together.
+Run [Every combination](#every-combination) to define `cases` and
+`peak`. Run [Selected combinations](#selected-combinations) to create
+`spec` and `selected`.
+
+For just the national weekly peak, register the function and its
+arguments together.
+
+``` r
+single <- Plan$new()
+single$add_data("cases", fn = cases)
+single$add_analysis("national_peak", fn = peak, place = "Norway", period = "isoweek")
+stopifnot(identical(single$run_one("national_peak"), selected$run_one("national_peak")))
+```
 
 Use `add_analysis_from_df()` for a table of requests and
 `add_analysis_from_list()` for a list. Converting the table to a list
@@ -469,7 +509,7 @@ report$oslo_curve
 ```
 
 ![Oslo weekly confirmed cases peak in the week ending 12 December
-2021.](adding_analyses_files/figure-html/unnamed-chunk-17-1.png)
+2021.](adding_analyses_files/figure-html/unnamed-chunk-20-1.png)
 
 The list now contains two tables and a plot. Combining the whole list as
 if every entry were a table would fail. The names in `spec` select just

@@ -66,7 +66,8 @@ Functions designed for testing analysis workflows.
 
 - [Introduction to plnr](https://www.rwhite.no/plnr/articles/plnr.md):
 
-  How a plan specifies which analyses to run and what data they use.
+  Lessons 1 and 2. Decide when to use a plan and trace the inputs to
+  each analysis.
 
 - [Your first plan in
   R](https://www.rwhite.no/plnr/articles/tutorials.md):
@@ -99,7 +100,8 @@ Functions designed for testing analysis workflows.
 - [Case study, part 1: a contract for each
   registry](https://www.rwhite.no/plnr/articles/case-study-contract.md):
 
-  Lesson 10. Check the reporting dates and catch duplicate records.
+  Lesson 10. Check the reporting dates and detect duplicate aggregate
+  keys.
 
 - [Case study, part 2: one pipeline over every
   registry](https://www.rwhite.no/plnr/articles/case-study-pipeline.md):

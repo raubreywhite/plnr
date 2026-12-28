@@ -3,8 +3,9 @@
 **What you’ll learn** How a plan supplies the data and arguments for
 each analysis, and when to use a different function.
 
-A short R script can count visits at a clinic. A weekly report might
-need a separate count for each age group at every clinic.
+For a single count of visits at one clinic, a short R script is enough.
+A weekly report might need a separate count for each age group at every
+clinic.
 
 With plnr, you write the calculation once and specify the groups in a
 **plan**. You can check the list before running any calculations, then
@@ -36,31 +37,26 @@ visits for children and 33 for adults.
 
 ### How the data reach each analysis
 
-The clinic wants separate totals for children and adults. Counting
-visits for children is one analysis. Counting visits for adults is
-another. Both use the same visits table.
+The clinic needs separate totals for children and adults. Follow the
+children’s count down the left side of the diagram.
 
-The plan records where to find the data. It can hold a table already in
-memory or a function that reads a file. When the plan runs, it collects
-the datasets in a named list called **data**. A name such as **visits**
-lets the calculation find the right table even if the plan also loads a
-table of clinic addresses.
+| Part | What it specifies | Clinic example |
+|----|----|----|
+| Plan | Where to get the data and which analyses to run | Count visits for children and adults |
+| Data | The named list of datasets available to the function | One visits table for both groups |
+| Argument set (argset) | The named values for one analysis | Age is 0–17 |
+| Action function | The calculation that uses the data and the argset | Select the age group and add its daily counts |
+| Analysis | One action function paired with one argset | Count visits for ages 0–17 |
+| Result | What that call returns | 8 + 12 = 20 visits |
 
-An **argument set**, or **argset**, is another named list. It contains
-the choices for one analysis. For children the argument is called
-**age** and its value is **0–17**. A breakdown by clinic as well as age
-would need a second argument, the clinic name.
+Follow the other side. The function receives the same table. The age
+changes to 18 and over, so it selects 15 and 18 visits. The plan returns
+both results in the order of the analyses.
 
-An **action function** does the work. Its first input is data and its
-second is the argset. In this example it selects the records for the
-requested age group and adds the counts. The long arrow carries all the
-records to both calls. The short arrow supplies the age label for that
-call.
-
-An analysis pairs one action function with one argset. The plan stores
-these pairs in order. Running the first analysis alone returns the
-children’s total. Running the plan returns a list of results in the
-order of the analyses.
+The plan can hold a table or a function that reads it. Giving the table
+a name lets the calculation find it even if you add a second table of
+clinic addresses. To report each age group by clinic, add the clinic
+name to each argset.
 
 ### One function or several
 

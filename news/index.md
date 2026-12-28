@@ -4,6 +4,15 @@
 
 ### Documentation
 
+- Paired definitions with examples and introduced calculations with
+  diagrams and tables.
+- Checked each function example in the section linked from the index.
+- Checked reporting weeks before estimating trends and distinguished
+  missing reports from confirmed zeros.
+- Revised the clinic exercise, weekly peak checks, data reuse examples,
+  parallel guide and migration example.
+- Added figures for age labels, weekly peaks, shared tables, testing and
+  late reports.
 - Animated the regional reports through West’s arrival and South’s
   correction. Added step titles and a countdown to the introduction.
 - Traced a correction through the clinic plan.

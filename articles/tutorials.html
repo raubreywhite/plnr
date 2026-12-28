@@ -109,9 +109,10 @@ and trace an unexpected zero to the age label.</p>
 <div class="section level2">
 <h2 id="count-visits-by-age">Count visits by age<a class="anchor" aria-label="anchor" href="#count-visits-by-age"></a>
 </h2>
-<p>The <a href="plnr.html#one-table-two-age-groups">clinic</a> recorded
-53 visits over two days. A patient can visit more than once, so these
-counts cannot tell us how many patients came.</p>
+<p>Start with the original <a href="plnr.html#which-input-changed">clinic data</a>, before any
+corrections. The clinic recorded 53 visits over two days. A patient can
+visit more than once, so these counts cannot tell us how many patients
+came.</p>
 <p>Use the totals in the last column to check the results from R.</p>
 <table class="table">
 <thead><tr class="header">
@@ -135,11 +136,48 @@ counts cannot tell us how many patients came.</p>
 </tr>
 </tbody>
 </table>
-<p>Counting visits for children is one <strong>analysis</strong>.
-Counting visits for adults is another. Each analysis pairs a calculation
-(the <strong>action function</strong>) with a set of arguments (the
-<strong>argset</strong>). Both analyses use the same table and function.
-Only the age group differs.</p>
+<p>How does the plan know which counts to add? Compare the two <a href="plnr.html#which-input-changed">analyses</a>.</p>
+<table class="table">
+<colgroup>
+<col width="33%">
+<col width="33%">
+<col width="33%">
+</colgroup>
+<thead><tr class="header">
+<th>Part of the analysis</th>
+<th>Children</th>
+<th>Adults</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>Name in the plan</td>
+<td><code>children</code></td>
+<td><code>adults</code></td>
+</tr>
+<tr class="even">
+<td>Data</td>
+<td>Visits on both days</td>
+<td>Same table</td>
+</tr>
+<tr class="odd">
+<td>Argset</td>
+<td>Age <code>0-17</code>
+</td>
+<td>Age <code>18+</code>
+</td>
+</tr>
+<tr class="even">
+<td>Action function</td>
+<td>Select the age group and add its counts</td>
+<td>Same function</td>
+</tr>
+<tr class="odd">
+<td>Result</td>
+<td>8 + 12 = 20</td>
+<td>15 + 18 = 33</td>
+</tr>
+</tbody>
+</table>
 <p>In R, <code>sum</code> on the whole column would give 53. The report
 needs two subtotals. Write the selection and sum once, then give the
 plan a list of groups. You can check the selection on one group before
@@ -183,35 +221,9 @@ function will use to find the table inside <code>data</code>.</p>
 <code class="sourceCode R"><span><span class="co"># ---- plan | Give the data a name</span></span>
 <span><span class="va">p</span> <span class="op">&lt;-</span> <span class="va"><a href="../reference/Plan.html">Plan</a></span><span class="op">$</span><span class="fu">new</span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="va">p</span><span class="op">$</span><span class="fu">add_data</span><span class="op">(</span><span class="st">"visits"</span>, direct <span class="op">=</span> <span class="va">visits</span><span class="op">)</span></span></code></pre></div>
-<p>The plan needs a name for each analysis and an argument that selects
-the records. These serve different purposes.</p>
-<table class="table">
-<colgroup>
-<col width="33%">
-<col width="33%">
-<col width="33%">
-</colgroup>
-<thead><tr class="header">
-<th>Name in the plan</th>
-<th>Value in the age column</th>
-<th>What the function should select</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td><code>children</code></td>
-<td><code>0-17</code></td>
-<td>Monday’s 8 and Tuesday’s 12</td>
-</tr>
-<tr class="even">
-<td><code>adults</code></td>
-<td><code>18+</code></td>
-<td>Monday’s 15 and Tuesday’s 18</td>
-</tr>
-</tbody>
-</table>
-<p>You can name the first analysis <code>children</code> even though the
-word never appears in the data. Using <code>children</code> as the age
-value would select nothing.</p>
+<p>The analysis name lets you ask the plan for <code>children</code>.
+The age value lets the function find <code>0-17</code> in the table.
+Using <code>children</code> as the age value would select nothing.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># ---- children | Define the first group</span></span>
 <span><span class="va">p</span><span class="op">$</span><span class="fu">add_argset</span><span class="op">(</span><span class="st">"children"</span>, age <span class="op">=</span> <span class="st">"0-17"</span><span class="op">)</span></span>
@@ -309,27 +321,27 @@ original counts.</p>
 catch that mistake.</p>
 </div>
 <div class="section level3">
-<h3 id="your-turn">Correct Monday’s count for children<a class="anchor" aria-label="anchor" href="#your-turn"></a>
+<h3 id="your-turn">Correct Tuesday’s count for adults<a class="anchor" aria-label="anchor" href="#your-turn"></a>
 </h3>
-<p>The clinic recorded 9 visits by children on Monday. Correct that
-record in <code>visits</code> and rebuild the plan. Which total
-changes?</p>
+<p>The clinic recorded 19 adult visits on Tuesday. The table shows 18.
+Select the record by day and age, correct it in <code>visits</code> and
+rebuild the plan. Predict both totals before running the plan.</p>
 <details><summary>
 Show the correction and the results
 </summary><p>The age label alone selects both days. The day alone selects both age
 groups. Together they identify the record, even if the order
 changes.</p>
 <div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># ---- exercise | Correct Monday's count for children</span></span>
-<span><span class="va">monday</span> <span class="op">&lt;-</span> <span class="va">visits</span><span class="op">$</span><span class="va">day</span> <span class="op">==</span> <span class="st">"Monday"</span></span>
-<span><span class="va">children</span> <span class="op">&lt;-</span> <span class="va">visits</span><span class="op">$</span><span class="va">age</span> <span class="op">==</span> <span class="st">"0-17"</span></span>
-<span><span class="va">visits</span><span class="op">$</span><span class="va">visits_n</span><span class="op">[</span><span class="va">monday</span> <span class="op">&amp;</span> <span class="va">children</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fl">9</span></span>
+<code class="sourceCode R"><span><span class="co"># ---- exercise | Correct Tuesday's count for adults</span></span>
+<span><span class="va">tuesday</span> <span class="op">&lt;-</span> <span class="va">visits</span><span class="op">$</span><span class="va">day</span> <span class="op">==</span> <span class="st">"Tuesday"</span></span>
+<span><span class="va">adults</span> <span class="op">&lt;-</span> <span class="va">visits</span><span class="op">$</span><span class="va">age</span> <span class="op">==</span> <span class="st">"18+"</span></span>
+<span><span class="va">visits</span><span class="op">$</span><span class="va">visits_n</span><span class="op">[</span><span class="va">tuesday</span> <span class="op">&amp;</span> <span class="va">adults</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fl">19</span></span>
 <span><span class="va">visits</span></span></code></pre></div>
 <pre><code><span><span class="co">##       day  age visits_n</span></span>
-<span><span class="co">## 1  Monday 0-17        9</span></span>
+<span><span class="co">## 1  Monday 0-17        8</span></span>
 <span><span class="co">## 2  Monday  18+       15</span></span>
 <span><span class="co">## 3 Tuesday 0-17       12</span></span>
-<span><span class="co">## 4 Tuesday  18+       18</span></span></code></pre>
+<span><span class="co">## 4 Tuesday  18+       19</span></span></code></pre>
 <div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># ---- rebuild | Run the plan with the corrected table</span></span>
 <span><span class="va">revised</span> <span class="op">&lt;-</span> <span class="va"><a href="../reference/Plan.html">Plan</a></span><span class="op">$</span><span class="fu">new</span><span class="op">(</span><span class="op">)</span></span>
@@ -342,15 +354,15 @@ changes.</p>
 <span><span class="va">totals</span></span></code></pre></div>
 <pre><code><span><span class="co">##    name_analysis index_analysis    age visits_n</span></span>
 <span><span class="co">##           &lt;char&gt;          &lt;int&gt; &lt;list&gt;    &lt;num&gt;</span></span>
-<span><span class="co">## 1:      children              1   0-17       21</span></span>
-<span><span class="co">## 2:        adults              2    18+       33</span></span></code></pre>
-<p>The new plan uses the corrected table. The total for children rises
-from 20 to 21. The adult total stays at 33. The original plan
-<code>p</code> still holds the table it received before the
-correction.</p>
+<span><span class="co">## 1:      children              1   0-17       20</span></span>
+<span><span class="co">## 2:        adults              2    18+       34</span></span></code></pre>
+<p>The adult total rises from 33 to 34. The children’s total stays at
+20. The original plan <code>p</code> still holds the table it received
+before the correction.</p>
 <div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unlist.html" class="external-link">unlist</a></span><span class="op">(</span><span class="va">p</span><span class="op">$</span><span class="fu">run_all</span><span class="op">(</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">20</span>, <span class="fl">33</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>          <span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="va">totals</span><span class="op">$</span><span class="va">visits_n</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">21</span>, <span class="fl">33</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<span>          <span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="va">totals</span><span class="op">$</span><span class="va">name_analysis</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"children"</span>, <span class="st">"adults"</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>          <span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="va">totals</span><span class="op">$</span><span class="va">visits_n</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">20</span>, <span class="fl">34</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 </details>
 </div>
 </div>
@@ -360,7 +372,344 @@ correction.</p>
 <p>A total of zero can mean that no records matched the age label. The
 original plan <code>p</code> gives 20 visits for children. The following
 call uses the same data and returns zero.</p>
-<p>Run the <a href="#set-up-the-plan">clinic setup and calculation</a>
+<figure class="plnr-figure" id="clinic-filter" hidden></figure><style>
+.plnr-figure {
+  --accent: #8a1c1c;
+  --rule: #cfc4b5;
+  font: 1rem/1.4 var(--bs-body-font-family);
+  font-variant-numeric: tabular-nums;
+  margin: 1.4rem 0;
+}
+.plnr-figure .controls { display: flex; flex-wrap: wrap; gap: .6rem 1rem; align-items: center; margin: .75rem 0 }
+.plnr-figure :is(button,select) {
+  color: var(--accent);
+  background: transparent;
+  border: 1px solid var(--rule);
+  padding: .45rem .7rem;
+  min-height: 44px;
+  font: inherit;
+}
+.plnr-figure button[aria-pressed=true] { color: #fff; background: var(--accent); border-color: var(--accent) }
+.plnr-figure label { display: inline-flex; gap: .5rem; align-items: center; min-height: 44px }
+.plnr-figure [role=status] { display: block; margin: .75rem 0; color: var(--accent); text-align: left }
+.plnr-figure svg { display: block; width: 100%; overflow: visible; fill: currentColor }
+@media (prefers-reduced-motion: no-preference) {
+  .plnr-figure .moving { transition: transform .45s, width .45s, x .45s }
+}
+.plnr-figure .grouping { display: grid; grid-template-columns: repeat(3, 1fr); gap: .3rem }
+.plnr-figure .grouping button { padding: .25rem .1rem; font-size: clamp(.8rem, 4cqi, 1rem); display: grid; align-items: center; grid-template-rows: 1fr auto auto }
+.plnr-figure .grouping svg { max-width: 6rem; margin: .1rem auto }
+#plan-flow, #regional-plan { max-width: 34rem; margin-inline: auto; container-type: inline-size }
+#plan-flow .stages:not([hidden]) { display: grid; grid-template-columns: 4fr 1fr }
+#plan-flow .stages [role=group] { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)) }
+#plan-flow button { min-width: 0; font-size: clamp(.85rem, 4cqi, 1rem); padding: 0; border: 0; border-bottom: 2px solid var(--rule) }
+#plan-flow button[aria-pressed=true] { border-color: var(--accent) }
+#plan-flow .play, #regional-plan .play { font-weight: 600 }
+@container (max-width: 25rem) { #plan-flow button span { display: none } }
+#plan-flow svg { font: 17px var(--bs-body-font-family); text-anchor: middle; overflow: hidden }
+#plan-flow .term, #plan-flow .answer { font-size: 18px; font-weight: 650 }
+#plan-flow .note { font-size: 15px; fill: var(--accent) }
+#plan-flow .answer { fill: var(--accent); font-size: 20px }
+#plan-flow .source rect { fill: #fffaf3; stroke: #afa28e }
+#plan-flow .boundary { fill: #e9e3da; stroke: #a19685 }
+#plan-flow .analysis { fill: #fff5da; stroke: #c4aa78 }
+#plan-flow .data, #plan-flow .action { fill: #d2e5e5; stroke: #709492 }
+#plan-flow .argset { fill: #dbe9cc; stroke: #82a071 }
+#plan-flow .link { fill: none; stroke: var(--accent); stroke-width: 2; marker-end: url(#plan-arrow) }
+#plan-flow figcaption { min-height: 5.6em; text-align: left; hyphens: none; text-wrap: pretty; font: inherit; color: inherit; margin: .65rem 0 0 }
+#clinic-plan[role=button] { cursor: pointer }
+#clinic-plan .edit { fill: #fffaf3; stroke: var(--accent) }
+#clinic-plan[role=button] text { fill: var(--accent); text-decoration: underline }
+#clinic-plan:focus-visible .edit { stroke-width: 3 }
+#plan-flow .changed { stroke: var(--accent); stroke-width: 2 }
+#regional-plan { --mon: #296463; --tue: #a64923; hyphens: none }
+#regional-plan .modes { display: grid; grid-template-columns: 2fr 2fr 1fr }
+#regional-plan button { font-size: clamp(.88rem, 4cqi, 1rem); padding: 0; border: 0; border-bottom: 2px solid var(--rule) }
+#regional-plan button[aria-pressed=true] { border-color: var(--accent) }
+#regional-plan .network { position: relative; isolation: isolate }
+#regional-plan svg { font: 18px var(--bs-body-font-family); text-anchor: middle }
+#regional-plan .name { font-weight: 650 }
+#regional-plan .visit-total { font: 600 30px var(--bs-body-font-family); fill: var(--mon) }
+#regional-plan .route { fill: none; stroke: #a48f7a; stroke-width: 2 }
+#regional-plan .mon { fill: var(--mon) }
+#regional-plan .tue { fill: var(--tue) }
+#regional-plan .rules button {
+  position: absolute; top: 27%; height: 18%; transform: translateX(-50%); line-height: 1.25;
+  border: 1px solid #a88e6d; background: #fff5da; color: #231c16; border-radius: 3px;
+}
+#regional-plan .rules button b { display: block; font-weight: 600 }
+#regional-plan .rules button span { text-decoration: underline; text-underline-offset: .2em; color: var(--accent) }
+#regional-plan .rules .shared { background: #d2e5e5; border-color: #709492 }
+#regional-plan .key { display: flex; justify-content: center; gap: 1.5rem; padding: .5rem 0; font-size: .95rem; border-block: 1px solid var(--rule) }
+#regional-plan .key span::before { content: ""; display: inline-block; width: .72em; height: .72em; background: var(--mon); margin-right: .3em; border-radius: 50% }
+#regional-plan .key span + span::before { background: var(--tue); border-radius: 1px }
+#regional-plan figcaption { min-height: 5.6em; font: inherit; color: inherit; margin: .7rem 0; text-align: left }
+#regional-plan .input[role=button] { cursor: pointer }
+#regional-plan .input rect { fill: #fffaf3; stroke: #ac9182 }
+#regional-plan .input[role=button] .name { text-decoration: underline; fill: var(--accent) }
+#regional-plan .input[role=button]:hover rect { fill: white }
+#regional-plan .input[role=button]:focus-visible rect { stroke: var(--accent); stroke-width: 3 }
+#clinic-plan:focus { outline: none }
+#regional-plan .input:focus { outline: none }
+:is(#plan-flow, #regional-plan, .guided) .scene-title {
+  font-size: clamp(1.08rem, 5.3cqi, 1.4rem); font-weight: 650; line-height: 1.25;
+  text-align: left; text-wrap: balance; margin-bottom: .6rem;
+}
+:is(#plan-flow, #regional-plan, .guided) .timing {
+  display: grid; grid-template-columns: 1fr auto; align-items: center; gap: .7rem; height: 2rem;
+  color: var(--accent); font-size: .9rem; font-variant-numeric: tabular-nums;
+}
+:is(#plan-flow, #regional-plan, .guided) .timing span:first-child { background: var(--rule); height: 3px }
+:is(#plan-flow, #regional-plan, .guided) .timing i { display: block; height: 100%; background: currentColor; transform-origin: left }
+@media (prefers-reduced-motion: reduce) {
+  :is(#plan-flow, #regional-plan, .guided) .timing span:first-child { visibility: hidden }
+}
+#plan-flow .source rect, #plan-flow .analysis, #plan-flow .data, #plan-flow .action, #plan-flow .argset {
+  filter: drop-shadow(0 2px 2px #38231121);
+}
+#regional-plan .rules button {
+  box-shadow: 0 1px 2px #38231124, 0 4px 9px -3px #38231138, inset 0 1px #ffffffa6;
+}
+#regional-plan .rules .shared { box-shadow: 0 1px 2px #193b3926, 0 6px 12px -4px #193b3959, inset 0 1px #ffffffab }
+#regional-plan .rules .departing { pointer-events: none; z-index: -1 }
+#regional-plan .input rect, #clinic-plan .edit { filter: drop-shadow(0 2px 2px #38231138) }
+#regional-plan .rules button:is(:hover,:focus-visible) {
+  background: #fffdf8;
+  box-shadow: 0 2px 3px #3823111a, 0 8px 15px -4px #3823114d;
+}
+#regional-plan .rules button:active { box-shadow: inset 0 1px 4px #38231136 }
+#clinic-plan:hover .edit { fill: white }
+@media (prefers-reduced-motion: no-preference) {
+  #regional-plan .rules button {
+    transition: left .42s ease-in-out, width .42s ease-in-out, background-color .3s, box-shadow .2s, translate .2s;
+  }
+  #regional-plan .rules button:is(:hover,:focus-visible) { translate: 0 -2px }
+  #regional-plan .rules button:active { translate: 0 1px }
+  #regional-plan .input[role=button], #clinic-plan[role=button] { transition: transform .2s }
+  #regional-plan .input[role=button]:is(:hover,:focus-visible), #clinic-plan[role=button]:is(:hover,:focus-visible) { transform: translateY(-2px) }
+  #regional-plan .input[role=button]:active, #clinic-plan[role=button]:active { transform: translateY(1px) }
+}
+.plnr-figure.guided { hyphens: none; max-width: 32rem; margin-inline: auto; container-type: inline-size }
+.plnr-figure.guided .scene-title { min-height: 2.5em; display: flex; align-items: end }
+.plnr-figure.guided .controls { display: flex; flex-wrap: nowrap; gap: 0; margin: 0 }
+.plnr-figure.guided .controls button {
+  flex: 1; border: none; border-bottom: 2px solid var(--rule); padding: .25rem;
+  font-size: clamp(.85rem, 4.1cqi, 1rem);
+}
+.plnr-figure.guided .controls button[aria-pressed=true] { border-color: var(--accent) }
+.plnr-figure.guided .controls .play { max-width: 4.5rem; font-weight: 600 }
+.plnr-figure.guided [role=status] { min-height: 4.2em; color: inherit; margin: .5rem 0 }
+.plnr-figure.guided .node { filter: drop-shadow(0 2px 2px #38231121) }
+.plnr-figure.guided .diagram { font-size: 14px; text-anchor: middle }
+#sample-tasks [role=status] { min-height: 2.8em }
+#sample-tasks .controls { margin-top: .25rem; justify-content: space-between }
+@media (prefers-reduced-motion: no-preference) {
+  #peak-requests .diagram rect { transition: x .85s, y .85s, width .85s, height .85s }
+  .guided .diagram :is(g, path, circle, rect, text) {
+    transition: transform .6s, opacity .4s, fill .4s, stroke .4s, width .6s, x .6s;
+  }
+}
+</style>
+<script>
+/*
+Copyright 2010-2021 Mike Bostock
+
+Permission to use, copy, modify, and/or distribute this software for any purpose
+with or without fee is hereby granted, provided that the above copyright notice
+and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH
+REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND
+FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT,
+INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS
+OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER
+TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
+THIS SOFTWARE.
+*/
+// https://d3js.org/d3-selection/ v3.0.0 Copyright 2010-2021 Mike Bostock
+!function(t,n){"object"==typeof exports&&"undefined"!=typeof module?n(exports):"function"==typeof define&&define.amd?define(["exports"],n):n((t="undefined"!=typeof globalThis?globalThis:t||self).d3=t.d3||{})}(this,(function(t){"use strict";var n="http://www.w3.org/1999/xhtml",e={svg:"http://www.w3.org/2000/svg",xhtml:n,xlink:"http://www.w3.org/1999/xlink",xml:"http://www.w3.org/XML/1998/namespace",xmlns:"http://www.w3.org/2000/xmlns/"};function r(t){var n=t+="",r=n.indexOf(":");return r>=0&&"xmlns"!==(n=t.slice(0,r))&&(t=t.slice(r+1)),e.hasOwnProperty(n)?{space:e[n],local:t}:t}function i(t){return function(){var e=this.ownerDocument,r=this.namespaceURI;return r===n&&e.documentElement.namespaceURI===n?e.createElement(t):e.createElementNS(r,t)}}function o(t){return function(){return this.ownerDocument.createElementNS(t.space,t.local)}}function u(t){var n=r(t);return(n.local?o:i)(n)}function s(){}function c(t){return null==t?s:function(){return this.querySelector(t)}}function l(t){return null==t?[]:Array.isArray(t)?t:Array.from(t)}function a(){return[]}function f(t){return null==t?a:function(){return this.querySelectorAll(t)}}function h(t){return function(){return this.matches(t)}}function p(t){return function(n){return n.matches(t)}}var _=Array.prototype.find;function d(){return this.firstElementChild}var y=Array.prototype.filter;function m(){return Array.from(this.children)}function v(t){return new Array(t.length)}function g(t,n){this.ownerDocument=t.ownerDocument,this.namespaceURI=t.namespaceURI,this._next=null,this._parent=t,this.__data__=n}function w(t){return function(){return t}}function A(t,n,e,r,i,o){for(var u,s=0,c=n.length,l=o.length;s<l;++s)(u=n[s])?(u.__data__=o[s],r[s]=u):e[s]=new g(t,o[s]);for(;s<c;++s)(u=n[s])&&(i[s]=u)}function x(t,n,e,r,i,o,u){var s,c,l,a=new Map,f=n.length,h=o.length,p=new Array(f);for(s=0;s<f;++s)(c=n[s])&&(p[s]=l=u.call(c,c.__data__,s,n)+"",a.has(l)?i[s]=c:a.set(l,c));for(s=0;s<h;++s)l=u.call(t,o[s],s,o)+"",(c=a.get(l))?(r[s]=c,c.__data__=o[s],a.delete(l)):e[s]=new g(t,o[s]);for(s=0;s<f;++s)(c=n[s])&&a.get(p[s])===c&&(i[s]=c)}function b(t){return t.__data__}function S(t){return"object"==typeof t&&"length"in t?t:Array.from(t)}function E(t,n){return t<n?-1:t>n?1:t>=n?0:NaN}function N(t){return function(){this.removeAttribute(t)}}function C(t){return function(){this.removeAttributeNS(t.space,t.local)}}function L(t,n){return function(){this.setAttribute(t,n)}}function P(t,n){return function(){this.setAttributeNS(t.space,t.local,n)}}function T(t,n){return function(){var e=n.apply(this,arguments);null==e?this.removeAttribute(t):this.setAttribute(t,e)}}function B(t,n){return function(){var e=n.apply(this,arguments);null==e?this.removeAttributeNS(t.space,t.local):this.setAttributeNS(t.space,t.local,e)}}function M(t){return t.ownerDocument&&t.ownerDocument.defaultView||t.document&&t||t.defaultView}function q(t){return function(){this.style.removeProperty(t)}}function D(t,n,e){return function(){this.style.setProperty(t,n,e)}}function O(t,n,e){return function(){var r=n.apply(this,arguments);null==r?this.style.removeProperty(t):this.style.setProperty(t,r,e)}}function V(t,n){return t.style.getPropertyValue(n)||M(t).getComputedStyle(t,null).getPropertyValue(n)}function j(t){return function(){delete this[t]}}function R(t,n){return function(){this[t]=n}}function H(t,n){return function(){var e=n.apply(this,arguments);null==e?delete this[t]:this[t]=e}}function I(t){return t.trim().split(/^|\s+/)}function U(t){return t.classList||new X(t)}function X(t){this._node=t,this._names=I(t.getAttribute("class")||"")}function G(t,n){for(var e=U(t),r=-1,i=n.length;++r<i;)e.add(n[r])}function Y(t,n){for(var e=U(t),r=-1,i=n.length;++r<i;)e.remove(n[r])}function k(t){return function(){G(this,t)}}function z(t){return function(){Y(this,t)}}function F(t,n){return function(){(n.apply(this,arguments)?G:Y)(this,t)}}function J(){this.textContent=""}function K(t){return function(){this.textContent=t}}function Q(t){return function(){var n=t.apply(this,arguments);this.textContent=null==n?"":n}}function W(){this.innerHTML=""}function Z(t){return function(){this.innerHTML=t}}function $(t){return function(){var n=t.apply(this,arguments);this.innerHTML=null==n?"":n}}function tt(){this.nextSibling&&this.parentNode.appendChild(this)}function nt(){this.previousSibling&&this.parentNode.insertBefore(this,this.parentNode.firstChild)}function et(){return null}function rt(){var t=this.parentNode;t&&t.removeChild(this)}function it(){var t=this.cloneNode(!1),n=this.parentNode;return n?n.insertBefore(t,this.nextSibling):t}function ot(){var t=this.cloneNode(!0),n=this.parentNode;return n?n.insertBefore(t,this.nextSibling):t}function ut(t){return t.trim().split(/^|\s+/).map((function(t){var n="",e=t.indexOf(".");return e>=0&&(n=t.slice(e+1),t=t.slice(0,e)),{type:t,name:n}}))}function st(t){return function(){var n=this.__on;if(n){for(var e,r=0,i=-1,o=n.length;r<o;++r)e=n[r],t.type&&e.type!==t.type||e.name!==t.name?n[++i]=e:this.removeEventListener(e.type,e.listener,e.options);++i?n.length=i:delete this.__on}}}function ct(t,n,e){return function(){var r,i=this.__on,o=function(t){return function(n){t.call(this,n,this.__data__)}}(n);if(i)for(var u=0,s=i.length;u<s;++u)if((r=i[u]).type===t.type&&r.name===t.name)return this.removeEventListener(r.type,r.listener,r.options),this.addEventListener(r.type,r.listener=o,r.options=e),void(r.value=n);this.addEventListener(t.type,o,e),r={type:t.type,name:t.name,value:n,listener:o,options:e},i?i.push(r):this.__on=[r]}}function lt(t,n,e){var r=M(t),i=r.CustomEvent;"function"==typeof i?i=new i(n,e):(i=r.document.createEvent("Event"),e?(i.initEvent(n,e.bubbles,e.cancelable),i.detail=e.detail):i.initEvent(n,!1,!1)),t.dispatchEvent(i)}function at(t,n){return function(){return lt(this,t,n)}}function ft(t,n){return function(){return lt(this,t,n.apply(this,arguments))}}g.prototype={constructor:g,appendChild:function(t){return this._parent.insertBefore(t,this._next)},insertBefore:function(t,n){return this._parent.insertBefore(t,n)},querySelector:function(t){return this._parent.querySelector(t)},querySelectorAll:function(t){return this._parent.querySelectorAll(t)}},X.prototype={add:function(t){this._names.indexOf(t)<0&&(this._names.push(t),this._node.setAttribute("class",this._names.join(" ")))},remove:function(t){var n=this._names.indexOf(t);n>=0&&(this._names.splice(n,1),this._node.setAttribute("class",this._names.join(" ")))},contains:function(t){return this._names.indexOf(t)>=0}};var ht=[null];function pt(t,n){this._groups=t,this._parents=n}function _t(){return new pt([[document.documentElement]],ht)}function dt(t){return"string"==typeof t?new pt([[document.querySelector(t)]],[document.documentElement]):new pt([[t]],ht)}pt.prototype=_t.prototype={constructor:pt,select:function(t){"function"!=typeof t&&(t=c(t));for(var n=this._groups,e=n.length,r=new Array(e),i=0;i<e;++i)for(var o,u,s=n[i],l=s.length,a=r[i]=new Array(l),f=0;f<l;++f)(o=s[f])&&(u=t.call(o,o.__data__,f,s))&&("__data__"in o&&(u.__data__=o.__data__),a[f]=u);return new pt(r,this._parents)},selectAll:function(t){t="function"==typeof t?function(t){return function(){return l(t.apply(this,arguments))}}(t):f(t);for(var n=this._groups,e=n.length,r=[],i=[],o=0;o<e;++o)for(var u,s=n[o],c=s.length,a=0;a<c;++a)(u=s[a])&&(r.push(t.call(u,u.__data__,a,s)),i.push(u));return new pt(r,i)},selectChild:function(t){return this.select(null==t?d:function(t){return function(){return _.call(this.children,t)}}("function"==typeof t?t:p(t)))},selectChildren:function(t){return this.selectAll(null==t?m:function(t){return function(){return y.call(this.children,t)}}("function"==typeof t?t:p(t)))},filter:function(t){"function"!=typeof t&&(t=h(t));for(var n=this._groups,e=n.length,r=new Array(e),i=0;i<e;++i)for(var o,u=n[i],s=u.length,c=r[i]=[],l=0;l<s;++l)(o=u[l])&&t.call(o,o.__data__,l,u)&&c.push(o);return new pt(r,this._parents)},data:function(t,n){if(!arguments.length)return Array.from(this,b);var e=n?x:A,r=this._parents,i=this._groups;"function"!=typeof t&&(t=w(t));for(var o=i.length,u=new Array(o),s=new Array(o),c=new Array(o),l=0;l<o;++l){var a=r[l],f=i[l],h=f.length,p=S(t.call(a,a&&a.__data__,l,r)),_=p.length,d=s[l]=new Array(_),y=u[l]=new Array(_),m=c[l]=new Array(h);e(a,f,d,y,m,p,n);for(var v,g,E=0,N=0;E<_;++E)if(v=d[E]){for(E>=N&&(N=E+1);!(g=y[N])&&++N<_;);v._next=g||null}}return(u=new pt(u,r))._enter=s,u._exit=c,u},enter:function(){return new pt(this._enter||this._groups.map(v),this._parents)},exit:function(){return new pt(this._exit||this._groups.map(v),this._parents)},join:function(t,n,e){var r=this.enter(),i=this,o=this.exit();return"function"==typeof t?(r=t(r))&&(r=r.selection()):r=r.append(t+""),null!=n&&(i=n(i))&&(i=i.selection()),null==e?o.remove():e(o),r&&i?r.merge(i).order():i},merge:function(t){for(var n=t.selection?t.selection():t,e=this._groups,r=n._groups,i=e.length,o=r.length,u=Math.min(i,o),s=new Array(i),c=0;c<u;++c)for(var l,a=e[c],f=r[c],h=a.length,p=s[c]=new Array(h),_=0;_<h;++_)(l=a[_]||f[_])&&(p[_]=l);for(;c<i;++c)s[c]=e[c];return new pt(s,this._parents)},selection:function(){return this},order:function(){for(var t=this._groups,n=-1,e=t.length;++n<e;)for(var r,i=t[n],o=i.length-1,u=i[o];--o>=0;)(r=i[o])&&(u&&4^r.compareDocumentPosition(u)&&u.parentNode.insertBefore(r,u),u=r);return this},sort:function(t){function n(n,e){return n&&e?t(n.__data__,e.__data__):!n-!e}t||(t=E);for(var e=this._groups,r=e.length,i=new Array(r),o=0;o<r;++o){for(var u,s=e[o],c=s.length,l=i[o]=new Array(c),a=0;a<c;++a)(u=s[a])&&(l[a]=u);l.sort(n)}return new pt(i,this._parents).order()},call:function(){var t=arguments[0];return arguments[0]=this,t.apply(null,arguments),this},nodes:function(){return Array.from(this)},node:function(){for(var t=this._groups,n=0,e=t.length;n<e;++n)for(var r=t[n],i=0,o=r.length;i<o;++i){var u=r[i];if(u)return u}return null},size:function(){let t=0;for(const n of this)++t;return t},empty:function(){return!this.node()},each:function(t){for(var n=this._groups,e=0,r=n.length;e<r;++e)for(var i,o=n[e],u=0,s=o.length;u<s;++u)(i=o[u])&&t.call(i,i.__data__,u,o);return this},attr:function(t,n){var e=r(t);if(arguments.length<2){var i=this.node();return e.local?i.getAttributeNS(e.space,e.local):i.getAttribute(e)}return this.each((null==n?e.local?C:N:"function"==typeof n?e.local?B:T:e.local?P:L)(e,n))},style:function(t,n,e){return arguments.length>1?this.each((null==n?q:"function"==typeof n?O:D)(t,n,null==e?"":e)):V(this.node(),t)},property:function(t,n){return arguments.length>1?this.each((null==n?j:"function"==typeof n?H:R)(t,n)):this.node()[t]},classed:function(t,n){var e=I(t+"");if(arguments.length<2){for(var r=U(this.node()),i=-1,o=e.length;++i<o;)if(!r.contains(e[i]))return!1;return!0}return this.each(("function"==typeof n?F:n?k:z)(e,n))},text:function(t){return arguments.length?this.each(null==t?J:("function"==typeof t?Q:K)(t)):this.node().textContent},html:function(t){return arguments.length?this.each(null==t?W:("function"==typeof t?$:Z)(t)):this.node().innerHTML},raise:function(){return this.each(tt)},lower:function(){return this.each(nt)},append:function(t){var n="function"==typeof t?t:u(t);return this.select((function(){return this.appendChild(n.apply(this,arguments))}))},insert:function(t,n){var e="function"==typeof t?t:u(t),r=null==n?et:"function"==typeof n?n:c(n);return this.select((function(){return this.insertBefore(e.apply(this,arguments),r.apply(this,arguments)||null)}))},remove:function(){return this.each(rt)},clone:function(t){return this.select(t?ot:it)},datum:function(t){return arguments.length?this.property("__data__",t):this.node().__data__},on:function(t,n,e){var r,i,o=ut(t+""),u=o.length;if(!(arguments.length<2)){for(s=n?ct:st,r=0;r<u;++r)this.each(s(o[r],n,e));return this}var s=this.node().__on;if(s)for(var c,l=0,a=s.length;l<a;++l)for(r=0,c=s[l];r<u;++r)if((i=o[r]).type===c.type&&i.name===c.name)return c.value},dispatch:function(t,n){return this.each(("function"==typeof n?ft:at)(t,n))},[Symbol.iterator]:function*(){for(var t=this._groups,n=0,e=t.length;n<e;++n)for(var r,i=t[n],o=0,u=i.length;o<u;++o)(r=i[o])&&(yield r)}};var yt=0;function mt(){return new vt}function vt(){this._="@"+(++yt).toString(36)}function gt(t){let n;for(;n=t.sourceEvent;)t=n;return t}function wt(t,n){if(t=gt(t),void 0===n&&(n=t.currentTarget),n){var e=n.ownerSVGElement||n;if(e.createSVGPoint){var r=e.createSVGPoint();return r.x=t.clientX,r.y=t.clientY,[(r=r.matrixTransform(n.getScreenCTM().inverse())).x,r.y]}if(n.getBoundingClientRect){var i=n.getBoundingClientRect();return[t.clientX-i.left-n.clientLeft,t.clientY-i.top-n.clientTop]}}return[t.pageX,t.pageY]}vt.prototype=mt.prototype={constructor:vt,get:function(t){for(var n=this._;!(n in t);)if(!(t=t.parentNode))return;return t[n]},set:function(t,n){return t[this._]=n},remove:function(t){return this._ in t&&delete t[this._]},toString:function(){return this._}},t.create=function(t){return dt(u(t).call(document.documentElement))},t.creator=u,t.local=mt,t.matcher=h,t.namespace=r,t.namespaces=e,t.pointer=wt,t.pointers=function(t,n){return t.target&&(t=gt(t),void 0===n&&(n=t.currentTarget),t=t.touches||[t]),Array.from(t,(t=>wt(t,n)))},t.select=dt,t.selectAll=function(t){return"string"==typeof t?new pt([document.querySelectorAll(t)],[document.documentElement]):new pt([l(t)],ht)},t.selection=_t,t.selector=c,t.selectorAll=f,t.style=V,t.window=M,Object.defineProperty(t,"__esModule",{value:!0})}));
+(() => {
+function countdown(figure, before, advance, progress) {
+  const clock = figure.insert("div", before).attr("class", "timing")
+    .attr("role", "timer").attr("aria-label", "Time to the next step");
+  const bar = clock.append("span").append("i");
+  const label = clock.append("span");
+  let duration = 0, remaining = 0, previous, frame;
+  let visible = false, running = false;
+
+  function paint() {
+    bar.style("transform", "scaleX(" + (1 - remaining / duration) + ")");
+    if (progress) progress(duration - remaining);
+    const text = Math.ceil(remaining / 1000) + "s";
+    if (label.text() !== text) label.text(text);
+  }
+  function tick() {
+    const now = performance.now();
+    remaining -= now - previous;
+    previous = now;
+    if (remaining <= 0) return advance();
+    paint();
+    frame = requestAnimationFrame(tick);
+  }
+  function sync() {
+    cancelAnimationFrame(frame);
+    clock.style("visibility", duration ? "visible" : "hidden");
+    if (!duration) return;
+    paint();
+    if (running && visible && !document.hidden) {
+      previous = performance.now();
+      frame = requestAnimationFrame(tick);
+    }
+  }
+  const observer = new IntersectionObserver(([entry]) => {
+    const height = Math.min(entry.rootBounds.height, entry.boundingClientRect.height);
+    const inView = entry.isIntersecting && entry.intersectionRect.height >= 0.8 * height;
+    if (visible === inView) return;
+    visible = inView;
+    sync();
+  }, {rootMargin: "-56px 0px -8px", threshold: Array.from({length: 101}, (_, i) => i / 100)});
+  observer.observe(figure.node());
+  document.addEventListener("visibilitychange", sync);
+  return (on, ms) => {
+    running = on;
+    if (ms !== undefined) remaining = duration = ms;
+    sync();
+  };
+}
+
+function playSteps(figure, buttons, titles, render) {
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  const title = figure.classed("guided", true).insert("div", ":first-child")
+    .attr("class", "scene-title");
+  const play = figure.select(".controls").append("button").attr("type", "button")
+    .attr("class", "play");
+  let animate;
+  const timer = countdown(figure, ":scope > svg", () => show(step + 1), elapsed => {
+    if (animate) animate(elapsed);
+  });
+  let step = 0, playing = !reduced.matches;
+
+  function update(ms) {
+    const finished = step === titles.length - 1;
+    if (finished) playing = false;
+    play.text(finished ? "Replay" : playing ? "Pause" : "Play");
+    timer(playing, finished ? 0 : ms);
+  }
+  function show(index) {
+    step = index;
+    title.text(titles[step]);
+    buttons.attr("aria-pressed", (_, i) => i === step);
+    const frame = render(step);
+    animate = playing && !reduced.matches && index < titles.length - 1 ? frame : null;
+    if (frame && !animate) frame(Infinity);
+    update(6000);
+  }
+  function pause() {
+    playing = false;
+    update();
+  }
+  buttons.on("click", function() {
+    playing = false;
+    show(buttons.nodes().indexOf(this));
+  });
+  play.on("click", () => {
+    playing = !playing;
+    if (step === titles.length - 1) show(0);
+    else update();
+  });
+  figure.on("focusin", event => {
+    if (event.target !== play.node()) pause();
+  });
+  figure.select("select").on("change", () => {
+    playing = false;
+    show(step);
+  });
+  reduced.addEventListener("change", () => {
+    if (reduced.matches) {
+      playing = false;
+      show(step);
+    }
+  });
+  show(0);
+  figure.property("hidden", false);
+}
+const ink = "#231c16", teal = "#23615e", rust = "#984121";
+const mint = "#d1e7e4", peach = "#f5decd", paper = "#fffcf5";
+function diagram(id, labels, titles, height, build) {
+  const figure = d3.select("#" + id);
+  const controls = figure.append("div").attr("class", "controls").attr("role", "group")
+    .attr("aria-label", "Figure steps");
+  const buttons = controls.selectAll("button").data(labels).join("button")
+    .attr("type", "button").text(d => d);
+  const svg = figure.append("svg").attr("class", "diagram").attr("aria-hidden", true)
+    .attr("viewBox", "0 0 350 " + height);
+  const status = figure.append("div").attr("role", "status");
+  const draw = build(svg);
+  playSteps(figure, buttons, titles, step => { status.text(draw(step)); });
+}
+
+function label(root, x, y, text, color = ink, size = 15) {
+  return root.append("text").attr("x", x).attr("y", y).attr("fill", color)
+    .attr("font-size", size).text(text);
+}
+function box(root, x, y, width, height, fill) {
+  return root.append("rect").attr("x", x).attr("y", y).attr("width", width)
+    .attr("height", height).attr("fill", fill).attr("rx", 5).attr("class", "node");
+}
+function link(root, x1, y1, x2, y2, color) {
+  const middle = (y1 + y2) / 2;
+  return root.append("path").attr("fill", "none").attr("stroke", color).attr("stroke-width", 2)
+    .attr("d", "M" + x1 + "," + y1 + " C" + [x1, middle, x2, middle, x2, y2].join(" "));
+}
+diagram("clinic-filter", ["Under 18", "0-17", "18+"], [
+  "“Under 18” matches no records",
+  "“0-17” selects the two counts for children",
+  "“18+” selects the two counts for adults"
+], 226, svg => {
+  const days = ["Monday", "Tuesday"];
+  const ages = ["0-17", "18+"];
+  const counts = [8, 15, 12, 18];
+  const records = counts.map((value, i) => {
+    const x = 49 + 84 * i;
+    const color = i % 2 ? rust : teal;
+    const route = link(svg, x, 99, 175, 151, color);
+    const card = svg.append("g");
+    box(card, x - 36, 32, 72, 68, i % 2 ? peach : mint);
+    label(card, x, 55, ages[i % 2], color);
+    label(card, x, 85, value, color, 23).attr("font-weight", 650);
+    return {route, card};
+  });
+  days.forEach((day, i) => label(svg, 91 + i * 168, 21, day));
+  const total = box(svg, 73, 151, 204, 65, paper);
+  const empty = label(svg, 175, 175, "No matching ages");
+  const plus = label(svg, 175, 175, "+");
+  const numbers = svg.selectAll(".count").data(counts).join("text")
+    .attr("class", "count").attr("font-weight", 650).text(d => d);
+  const result = label(svg, 175, 202, "", teal, 21).attr("font-weight", 650);
+  return step => {
+    records.forEach(({route, card}, i) => {
+      const keep = i % 2 === step - 1;
+      card.attr("opacity", keep || !step ? 1 : 0.45);
+      route.attr("opacity", keep ? 1 : 0);
+    });
+    const selected = counts.filter((_, i) => i % 2 === step - 1);
+    total.attr("fill", [paper, mint, peach][step]);
+    empty.attr("opacity", step ? 0 : 1);
+    plus.attr("opacity", step ? 1 : 0);
+    numbers.attr("opacity", (_, i) => i % 2 === step - 1 ? 1 : 0)
+      .style("transform", (_, i) => i % 2 === step - 1
+        ? "translate(" + (i < 2 ? 147 : 203) + "px,175px)"
+        : "translate(" + (49 + 84 * i) + "px,85px)");
+    result.text(selected.reduce((a, b) => a + b, 0) + " visits").attr("fill", step === 1 ? teal : rust);
+    return [
+      "The file uses 0-17 for children. The sum of an empty selection is zero, even though children visited on both days.",
+      "The children’s label selects 8 visits on Monday and 12 on Tuesday. The total is 20.",
+      "The same function now adds 15 and 18. Only the age in the argset changed. The adult total is 33."
+    ][step];
+  };
+});
+})();
+</script><p>Run the <a href="#set-up-the-plan">clinic setup and calculation</a>
 first. Then try the label <code>Under 18</code>.</p>
 <div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">wrong</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>age <span class="op">=</span> <span class="st">"Under 18"</span><span class="op">)</span></span>
@@ -387,8 +736,11 @@ data.</p>
 <span><span class="co">## 2  Monday  18+       15</span></span>
 <span><span class="co">## 3 Tuesday 0-17       12</span></span>
 <span><span class="co">## 4 Tuesday  18+       18</span></span></code></pre>
-<p>The stored argset uses <code>0-17</code>, which matches the table. To
-inspect the selection line by line, put the console setup inside
+<p>Both calls show <code>age = "0-17"</code>, which matches the table.
+<code>get_analysis()</code> adds <code>index_analysis</code> to its copy
+of the argset. It records the name or position you used to request the
+analysis.</p>
+<p>To inspect the selection line by line, put the console setup inside
 <code>count_visits()</code>.</p>
 <div class="sourceCode" id="cb31"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">count_visits</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">data</span>, <span class="va">argset</span><span class="op">)</span> <span class="op">{</span></span>

@@ -7,22 +7,21 @@ reuse each simulated sample for two outcomes.
 
 **Related variants** `Plan$run_one_with_data()`
 
-The [clinic report](https://www.rwhite.no/plnr/articles/tutorials.md)
-gave 20 visits by children. After a correction to Monday’s count, the
-same calculation gives 21. Reproducing the published figure requires the
-original data.
+Start again with the original [clinic
+report](https://www.rwhite.no/plnr/articles/tutorials.md). It gave 20
+visits by children. In the
+[introduction](https://www.rwhite.no/plnr/articles/plnr.html#one-table-two-age-groups),
+a correction to Monday’s count raised that total to 21. Reproducing the
+published figure requires the original data.
 
-The question is which records each calculation should see. For the
-published clinic report, all calculations should use the same extract.
-For a simulation, some calculations need the same participants and
-others need a fresh sample.
+Which version of the records will the next run use?
 
-| What determines the records? | How to supply them | When the records change |
+| Input | When it can change | Example |
 |----|----|----|
-| A table you already hold | Register the table directly | When you supply a replacement |
-| The contents of a file at the start of a run | Register a function that reads it | The next run reads the file again |
-| The version you checked | Save the loaded data and pass them to the run | When you choose a different extract |
-| A choice such as a simulation replicate | Give the data function a required argument | When that argument changes within a run |
+| Direct table | When you replace it or edit it by reference | The clinic corrects Monday’s count |
+| Reader | Each time the plan reads the file | A new delivery replaces yesterday’s file |
+| Saved extract | When you edit a table it contains | A separate copy preserves the original count |
+| Data key | When a required argument of the data function changes | Replicate 2 needs a new sample |
 
 ## Keep the data you checked
 
@@ -135,8 +134,9 @@ Suppose the clinic sends a correction between checking the age labels
 and running the report. A second read could include the correction. You
 would then have checked one version and reported another.
 
-Pass the list from `get_data()` to `run_all_with_data()` to use the
-exact records you inspected.
+The clinic table is a base data frame. Pass the list from `get_data()`
+to `run_all_with_data()` to repeat the calculation on the original
+records.
 
 ``` r
 snapshot <- p$get_data()
@@ -178,6 +178,42 @@ checked
 ```
 
     ## [1] 20
+
+### When an edit changes a saved table
+
+A `data.table` can change by reference. If the plan holds the table
+directly, `:=` changes what the plan and the saved list see. Make an
+independent copy before editing the original.
+
+``` r
+library(data.table)
+```
+
+    ## 
+    ## Attaching package: 'data.table'
+
+    ## The following object is masked from 'package:base':
+    ## 
+    ##     %notin%
+
+``` r
+records <- as.data.table(snapshot$visits)
+direct <- Plan$new()
+direct$add_data("visits", direct = records)
+direct$add_analysis("children", fn = count_visits, age = "0-17")
+shared <- direct$get_data()
+saved <- data.table::copy(direct$get_data())
+
+records[day == "Monday" & age == "0-17", visits_n := 9]
+counts <- c(current = direct$run_one("children"),
+            shared = direct$run_one_with_data("children", shared),
+            copied = direct$run_one_with_data("children", saved))
+stopifnot(identical(unname(counts), c(21, 21, 20)))
+counts
+```
+
+    ## current  shared  copied 
+    ##      21      21      20
 
 ### A reader can return a different file on the next call
 

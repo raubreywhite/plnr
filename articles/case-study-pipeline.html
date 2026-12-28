@@ -111,12 +111,6 @@ data.</p>
 <p>Instead, build the list of analyses from the <a href="case-study-contract.html">validated extracts</a>. Use those same
 records to estimate growth in consultations, admissions and positive
 tests.</p>
-<p>The example uses plnr, csalert, ggplot2, data.table and cstime. Save
-<a href="https://raw.githubusercontent.com/raubreywhite/plnr/main/vignettes/articles/case-study-registries.R" class="external-link">case-study-registries.R</a>
-in your working directory. Run the script to create the synthetic data,
-readers and validator.</p>
-<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/source.html" class="external-link">source</a></span><span class="op">(</span><span class="st">"case-study-registries.R"</span><span class="op">)</span></span></code></pre></div>
 <div class="section level2">
 <h2 id="work-out-the-expected-analyses-first">Work out the expected analyses first<a class="anchor" aria-label="anchor" href="#work-out-the-expected-analyses-first"></a>
 </h2>
@@ -206,6 +200,12 @@ the data.
 <div class="section level2">
 <h2 id="load-each-registry-once">Load each registry once<a class="anchor" aria-label="anchor" href="#load-each-registry-once"></a>
 </h2>
+<p>The example uses plnr, csalert, ggplot2, data.table and cstime. Save
+<a href="https://raw.githubusercontent.com/raubreywhite/plnr/main/vignettes/articles/case-study-registries.R" class="external-link">case-study-registries.R</a>
+in your working directory. Run the script to create the synthetic data,
+readers and validator.</p>
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/source.html" class="external-link">source</a></span><span class="op">(</span><span class="st">"case-study-registries.R"</span><span class="op">)</span></span></code></pre></div>
 <p>Each reader checks its table before the plan constructs any argsets.
 Register an additional reader with <code>add_data()</code> to include
 another registry.</p>
@@ -224,10 +224,34 @@ another registry.</p>
 <p>Each combination of indicator, location, age and sex defines a
 series. The synthetic registries report totals for age and sex. A
 stratified extract produces separate analyses for its strata.</p>
-<p>The contract rules out partially missing denominators. A series with
-denominators uses a percentage. A series without them uses counts. A
-report after the Monday of its reference week triggers a delay
-adjustment.</p>
+<p>The contract rules out partially missing denominators. Each argset
+records two decisions about its series.</p>
+<table class="table">
+<colgroup>
+<col width="33%">
+<col width="33%">
+<col width="33%">
+</colgroup>
+<thead><tr class="header">
+<th>Field</th>
+<th>Meaning</th>
+<th>Hospital admissions</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td><code>has_denominator</code></td>
+<td>Whether the series supplies a total for calculating a
+percentage</td>
+<td>False. Use counts.</td>
+</tr>
+<tr class="even">
+<td><code>arrives_late</code></td>
+<td>Whether any reports arrived after the Monday of their reference
+week</td>
+<td>True. Estimate admissions still to arrive.</td>
+</tr>
+</tbody>
+</table>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">d</span> <span class="op">&lt;-</span> <span class="va">p</span><span class="op">$</span><span class="fu">get_data</span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="va">argsets</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/data.table/man/rbindlist.html" class="external-link">rbindlist</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sets.html" class="external-link">setdiff</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">d</span><span class="op">)</span>, <span class="st">"hash"</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">src</span><span class="op">)</span> <span class="op">{</span></span>
@@ -246,73 +270,93 @@ adjustment.</p>
 <span><span class="co">#&gt; 1:     gp            TRUE        FALSE     4</span></span>
 <span><span class="co">#&gt; 2:   hosp           FALSE         TRUE     4</span></span>
 <span><span class="co">#&gt; 3:    lab            TRUE         TRUE     2</span></span></code></pre></div>
-<p><code>p$get_data()</code> also returns an element <code>hash</code>,
-which the code above skips. A new indicator or location in a registry
-needs no change to the code.</p>
-<p>A new hospital district would bring the total to eleven analyses.
-Keep the extract that defined the list. A second read could include
-records that arrived after the plan was built.</p>
+<p>The plan derives the argsets from the extract. It skips
+<code>hash</code>, which contains information about the loaded data.
+Keep this extract for the run. A second read could include later
+reports.</p>
 <div class="section level3">
 <h3 id="check-the-requests-against-the-reporting-schedule">Check the requests against the reporting schedule<a class="anchor" aria-label="anchor" href="#check-the-requests-against-the-reporting-schedule"></a>
 </h3>
-<p>A registry can stop sending a series while its historical records
-remain in the extract. The contract checks the records present in each
-extract. A separate check against the reporting schedule detects missing
-series.</p>
+<p>The list of argsets tells us which series occur anywhere in the data.
+The reporting schedule tells us which ones we expect. For this report we
+need six consecutive weeks ending in ISO week 2024-03.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">places</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"district_a"</span>, <span class="st">"district_b"</span>, <span class="st">"district_c"</span>, <span class="st">"national"</span><span class="op">)</span></span>
-<span><span class="va">expected</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="st">"gp_ili"</span>, <span class="va">places</span>, sep <span class="op">=</span> <span class="st">"/"</span><span class="op">)</span>,</span>
-<span>              <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="st">"hosp_sari"</span>, <span class="va">places</span>, sep <span class="op">=</span> <span class="st">"/"</span><span class="op">)</span>,</span>
-<span>              <span class="st">"lab_influenza/national"</span>, <span class="st">"lab_rsv/national"</span><span class="op">)</span></span>
-<span><span class="va">scheduled</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">requests</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="va">requests</span><span class="op">$</span><span class="va">indicator_tag</span>, <span class="va">requests</span><span class="op">$</span><span class="va">location_code</span>, sep <span class="op">=</span> <span class="st">"/"</span><span class="op">)</span></span>
-<span><span class="op">}</span></span>
-<span><span class="va">latest</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/data.table/man/rbindlist.html" class="external-link">rbindlist</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"gp"</span>, <span class="st">"hosp"</span>, <span class="st">"lab"</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">src</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="va">d</span><span class="op">[[</span><span class="va">src</span><span class="op">]</span><span class="op">]</span><span class="op">[</span><span class="va">isoyearweek_reference</span> <span class="op">==</span> <span class="st">"2024-03"</span>,</span>
-<span>           <span class="fu">.</span><span class="op">(</span>total <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">denominator</span><span class="op">)</span><span class="op">)</span>, by <span class="op">=</span> <span class="fu">.</span><span class="op">(</span><span class="va">indicator_tag</span>, <span class="va">location_code</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">received</span> <span class="op">&lt;-</span> <span class="fu">scheduled</span><span class="op">(</span><span class="va">latest</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/duplicated.html" class="external-link">anyDuplicated</a></span><span class="op">(</span><span class="va">received</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/sets.html" class="external-link">setequal</a></span><span class="op">(</span><span class="va">expected</span>, <span class="va">received</span><span class="op">)</span>,</span>
-<span>          <span class="fu"><a href="https://rdrr.io/r/base/sets.html" class="external-link">setequal</a></span><span class="op">(</span><span class="va">expected</span>, <span class="fu">scheduled</span><span class="op">(</span><span class="va">argsets</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<p>This report expects all ten series in week 3. Remove RSV from that
-week alone. The historical list of argsets still contains RSV. The check
-on the current extract identifies the omission.</p>
+<span><span class="va">expected</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="st">"gp/gp_ili"</span>, <span class="va">places</span>, sep <span class="op">=</span> <span class="st">"/"</span><span class="op">)</span>,</span>
+<span>              <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="st">"hosp/hosp_sari"</span>, <span class="va">places</span>, sep <span class="op">=</span> <span class="st">"/"</span><span class="op">)</span>,</span>
+<span>              <span class="st">"lab/lab_influenza/national"</span>, <span class="st">"lab/lab_rsv/national"</span><span class="op">)</span></span>
+<span><span class="va">expected</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="va">expected</span>, <span class="st">"total"</span>, <span class="st">"total"</span>, sep <span class="op">=</span> <span class="st">"/"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sets.html" class="external-link">setequal</a></span><span class="op">(</span><span class="va">expected</span>, <span class="va">argsets</span><span class="op">$</span><span class="va">name</span><span class="op">)</span>, <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/duplicated.html" class="external-link">anyDuplicated</a></span><span class="op">(</span><span class="va">argsets</span><span class="op">$</span><span class="va">name</span><span class="op">)</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">end_week</span> <span class="op">&lt;-</span> <span class="st">"2024-03"</span></span>
+<span><span class="va">window_weeks</span> <span class="op">&lt;-</span> <span class="fu">week_of</span><span class="op">(</span><span class="fu">monday_of</span><span class="op">(</span><span class="va">end_week</span><span class="op">)</span> <span class="op">-</span> <span class="fl">7L</span> <span class="op">*</span> <span class="op">(</span><span class="fl">5</span><span class="op">:</span><span class="fl">0</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">schedule</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/data.table/man/J.html" class="external-link">CJ</a></span><span class="op">(</span>name <span class="op">=</span> <span class="va">expected</span>, week <span class="op">=</span> <span class="va">window_weeks</span><span class="op">)</span></span></code></pre></div>
+<p>A new hospital district adds an argset automatically. Confirm the
+district with the registry before adding it to the schedule. One week of
+admissions can identify the district. It cannot supply a six-week
+trend.</p>
+<p>A report can also go missing between two complete weeks. The
+reporting triangle can fill a gap with zero. Check the weekly records
+before building it.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">partial</span> <span class="op">&lt;-</span> <span class="va">latest</span><span class="op">[</span><span class="va">indicator_tag</span> <span class="op">!=</span> <span class="st">"lab_rsv"</span><span class="op">]</span></span>
-<span><span class="va">missing</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sets.html" class="external-link">setdiff</a></span><span class="op">(</span><span class="va">expected</span>, <span class="fu">scheduled</span><span class="op">(</span><span class="va">partial</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="va">missing</span>, <span class="st">"lab_rsv/national"</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">missing</span></span>
-<span><span class="co">#&gt; [1] "lab_rsv/national"</span></span></code></pre></div>
-<p>For a new district, confirm that the reporting schedule has changed
-before updating <code>expected</code>. If the registries start splitting
-results by age or sex, include both fields in the comparison.</p>
-<p>A missing series needs investigation. A week with zero tests has a
-record but no measurable positivity. Check the weekly denominator after
-adding the batches. One empty batch alone does not imply that nobody was
-tested that week.</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">undefined</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">weeks</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="va">weeks</span><span class="op">[</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">total</span><span class="op">)</span> <span class="op">&amp;</span> <span class="va">total</span> <span class="op">==</span> <span class="fl">0</span>, <span class="fu">.</span><span class="op">(</span><span class="va">indicator_tag</span>, <span class="va">location_code</span><span class="op">)</span><span class="op">]</span></span>
+<code class="sourceCode R"><span><span class="va">weekly</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/data.table/man/rbindlist.html" class="external-link">rbindlist</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"gp"</span>, <span class="st">"hosp"</span>, <span class="st">"lab"</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">src</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">d</span><span class="op">[[</span><span class="va">src</span><span class="op">]</span><span class="op">]</span><span class="op">[</span>, <span class="fu">.</span><span class="op">(</span>events <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">numerator</span><span class="op">)</span>, total <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">denominator</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>           by <span class="op">=</span> <span class="fu">.</span><span class="op">(</span>name <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="va">src</span>, <span class="va">indicator_tag</span>, <span class="va">location_code</span>, <span class="va">age</span>, <span class="va">sex</span>, sep <span class="op">=</span> <span class="st">"/"</span><span class="op">)</span>,</span>
+<span>                  week <span class="op">=</span> <span class="va">isoyearweek_reference</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">missing_weeks</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">reports</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="kw"><a href="https://rdrr.io/r/base/function.html" class="external-link">return</a></span><span class="op">(</span><span class="va">schedule</span><span class="op">[</span><span class="op">!</span><span class="va">reports</span>, on <span class="op">=</span> <span class="fu">.</span><span class="op">(</span><span class="va">name</span>, <span class="va">week</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
-<span><span class="va">no_tests</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/data.table/man/copy.html" class="external-link">copy</a></span><span class="op">(</span><span class="va">latest</span><span class="op">)</span></span>
-<span><span class="va">no_tests</span><span class="op">[</span><span class="va">indicator_tag</span> <span class="op">==</span> <span class="st">"lab_rsv"</span>, <span class="va">total</span> <span class="op">:=</span> <span class="fl">0</span><span class="op">]</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="fu">undefined</span><span class="op">(</span><span class="va">latest</span><span class="op">)</span><span class="op">)</span> <span class="op">==</span> <span class="fl">0L</span>,</span>
-<span>          <span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="fu">undefined</span><span class="op">(</span><span class="va">no_tests</span><span class="op">)</span><span class="op">$</span><span class="va">indicator_tag</span>, <span class="st">"lab_rsv"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<p>For this report, stop and investigate a zero weekly denominator
-before estimating a trend. Apply the same check to the rest of the
-history used by the model. A missing denominator throughout a series, as
-for admissions, calls for a count.</p>
+<span><span class="va">gaps</span> <span class="op">&lt;-</span> <span class="fu">missing_weeks</span><span class="op">(</span><span class="va">weekly</span><span class="op">)</span></span>
+<span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">gaps</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="kw"><a href="https://rdrr.io/r/base/stop.html" class="external-link">stop</a></span><span class="op">(</span><span class="st">"Missing reports for "</span>, <span class="fu"><a href="https://rdrr.io/r/base/toString.html" class="external-link">toString</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="va">gaps</span><span class="op">$</span><span class="va">name</span>, <span class="va">gaps</span><span class="op">$</span><span class="va">week</span><span class="op">)</span><span class="op">)</span>, call. <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">weekly</span><span class="op">$</span><span class="va">week</span><span class="op">)</span> <span class="op">==</span> <span class="va">end_week</span><span class="op">)</span></span></code></pre></div>
+<p>Remove the hospital report for district B in week 2. The series still
+appears in week 3. The calendar identifies the missing report.</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">district_hosp</span> <span class="op">&lt;-</span> <span class="st">"hosp/hosp_sari/district_b/total/total"</span></span>
+<span><span class="va">partial</span> <span class="op">&lt;-</span> <span class="va">weekly</span><span class="op">[</span><span class="op">!</span><span class="op">(</span><span class="va">name</span> <span class="op">==</span> <span class="va">district_hosp</span> <span class="op">&amp;</span> <span class="va">week</span> <span class="op">==</span> <span class="st">"2024-02"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="va">missing</span> <span class="op">&lt;-</span> <span class="fu">missing_weeks</span><span class="op">(</span><span class="va">partial</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">missing</span><span class="op">)</span> <span class="op">==</span> <span class="fl">1L</span>, <span class="va">missing</span><span class="op">$</span><span class="va">name</span> <span class="op">==</span> <span class="va">district_hosp</span>,</span>
+<span>          <span class="va">missing</span><span class="op">$</span><span class="va">week</span> <span class="op">==</span> <span class="st">"2024-02"</span><span class="op">)</span></span>
+<span><span class="va">missing</span></span>
+<span><span class="co">#&gt; Key: &lt;name, week&gt;</span></span>
+<span><span class="co">#&gt;                                     name    week</span></span>
+<span><span class="co">#&gt;                                   &lt;char&gt;  &lt;char&gt;</span></span>
+<span><span class="co">#&gt; 1: hosp/hosp_sari/district_b/total/total 2024-02</span></span></code></pre></div>
+<p>An empty file could mean no admissions or an interrupted delivery.
+Ask the registry which occurred. If it confirms zero admissions, the
+reader can supply an explicit count of zero. A missing file alone gives
+no such evidence. Recalculate the national count from the districts
+after the correction.</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw">for</span> <span class="op">(</span><span class="va">src</span> <span class="kw">in</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"gp"</span>, <span class="st">"hosp"</span>, <span class="st">"lab"</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="va">weeks</span> <span class="op">&lt;-</span> <span class="va">d</span><span class="op">[[</span><span class="va">src</span><span class="op">]</span><span class="op">]</span><span class="op">[</span>, <span class="fu">.</span><span class="op">(</span>total <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">denominator</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>                    by <span class="op">=</span> <span class="fu">.</span><span class="op">(</span><span class="va">indicator_tag</span>, <span class="va">location_code</span>, <span class="va">age</span>, <span class="va">sex</span>, <span class="va">isoyearweek_reference</span><span class="op">)</span><span class="op">]</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="fu">undefined</span><span class="op">(</span><span class="va">weeks</span><span class="op">)</span><span class="op">)</span> <span class="op">==</span> <span class="fl">0L</span><span class="op">)</span></span>
-<span><span class="op">}</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="va">confirmed</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="va">partial</span>, <span class="fu"><a href="https://rdrr.io/pkg/data.table/man/data.table.html" class="external-link">data.table</a></span><span class="op">(</span>name <span class="op">=</span> <span class="va">district_hosp</span>, week <span class="op">=</span> <span class="st">"2024-02"</span>,</span>
+<span>                                      events <span class="op">=</span> <span class="fl">0</span>, total <span class="op">=</span> <span class="cn">NA_real_</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">district_total</span> <span class="op">&lt;-</span> <span class="va">confirmed</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/startsWith.html" class="external-link">startsWith</a></span><span class="op">(</span><span class="va">name</span>, <span class="st">"hosp/hosp_sari/district_"</span><span class="op">)</span> <span class="op">&amp;</span></span>
+<span>                            <span class="va">week</span> <span class="op">==</span> <span class="st">"2024-02"</span>, <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">events</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="va">confirmed</span><span class="op">[</span><span class="va">name</span> <span class="op">==</span> <span class="st">"hosp/hosp_sari/national/total/total"</span> <span class="op">&amp;</span> <span class="va">week</span> <span class="op">==</span> <span class="st">"2024-02"</span>,</span>
+<span>          <span class="va">events</span> <span class="op">:=</span> <span class="va">district_total</span><span class="op">]</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="fu">missing_weeks</span><span class="op">(</span><span class="va">confirmed</span><span class="op">)</span><span class="op">)</span> <span class="op">==</span> <span class="fl">0L</span><span class="op">)</span></span></code></pre></div>
+<p>A laboratory week with no tests has a record but no measurable
+positivity. Check denominators across the history after adding each
+week’s batches. Admissions have no denominator and use counts.</p>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">undefined</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">reports</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="kw"><a href="https://rdrr.io/r/base/function.html" class="external-link">return</a></span><span class="op">(</span><span class="va">reports</span><span class="op">[</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">total</span><span class="op">)</span> <span class="op">&amp;</span> <span class="va">total</span> <span class="op">==</span> <span class="fl">0</span>, <span class="fu">.</span><span class="op">(</span><span class="va">name</span>, <span class="va">week</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span><span class="va">no_tests</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/data.table/man/copy.html" class="external-link">copy</a></span><span class="op">(</span><span class="va">weekly</span><span class="op">)</span></span>
+<span><span class="va">no_tests</span><span class="op">[</span><span class="va">name</span> <span class="op">==</span> <span class="st">"lab/lab_rsv/national/total/total"</span> <span class="op">&amp;</span> <span class="va">week</span> <span class="op">==</span> <span class="va">end_week</span>, <span class="va">total</span> <span class="op">:=</span> <span class="fl">0</span><span class="op">]</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="fu">undefined</span><span class="op">(</span><span class="va">weekly</span><span class="op">)</span><span class="op">)</span> <span class="op">==</span> <span class="fl">0L</span>, <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="fu">undefined</span><span class="op">(</span><span class="va">no_tests</span><span class="op">)</span><span class="op">)</span> <span class="op">==</span> <span class="fl">1L</span><span class="op">)</span></span>
+<span><span class="fu">undefined</span><span class="op">(</span><span class="va">no_tests</span><span class="op">)</span></span>
+<span><span class="co">#&gt;                                name    week</span></span>
+<span><span class="co">#&gt;                              &lt;char&gt;  &lt;char&gt;</span></span>
+<span><span class="co">#&gt; 1: lab/lab_rsv/national/total/total 2024-03</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="follow-the-hospital-argset">Follow the hospital argset<a class="anchor" aria-label="anchor" href="#follow-the-hospital-argset"></a>
 </h3>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">hospital</span> <span class="op">&lt;-</span> <span class="va">argsets</span><span class="op">[</span><span class="va">indicator_tag</span> <span class="op">==</span> <span class="st">"hosp_sari"</span> <span class="op">&amp;</span> <span class="va">location_code</span> <span class="op">==</span> <span class="st">"national"</span><span class="op">]</span></span>
 <span><span class="va">hospital</span><span class="op">[</span>, <span class="fu">.</span><span class="op">(</span><span class="va">source</span>, <span class="va">indicator_tag</span>, <span class="va">location_code</span>, <span class="va">has_denominator</span>, <span class="va">arrives_late</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt;    source indicator_tag location_code has_denominator arrives_late</span></span>
@@ -331,7 +375,328 @@ week 1 do not generate three requests.</p>
 two weeks fixed. Calculate the percentage change using only reports
 received by 7 January, then repeat with reports received by 21
 January.</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<figure class="plnr-figure" id="revision" data-counts="34,24,37,45" hidden></figure><style>
+.plnr-figure {
+  --accent: #8a1c1c;
+  --rule: #cfc4b5;
+  font: 1rem/1.4 var(--bs-body-font-family);
+  font-variant-numeric: tabular-nums;
+  margin: 1.4rem 0;
+}
+.plnr-figure .controls { display: flex; flex-wrap: wrap; gap: .6rem 1rem; align-items: center; margin: .75rem 0 }
+.plnr-figure :is(button,select) {
+  color: var(--accent);
+  background: transparent;
+  border: 1px solid var(--rule);
+  padding: .45rem .7rem;
+  min-height: 44px;
+  font: inherit;
+}
+.plnr-figure button[aria-pressed=true] { color: #fff; background: var(--accent); border-color: var(--accent) }
+.plnr-figure label { display: inline-flex; gap: .5rem; align-items: center; min-height: 44px }
+.plnr-figure [role=status] { display: block; margin: .75rem 0; color: var(--accent); text-align: left }
+.plnr-figure svg { display: block; width: 100%; overflow: visible; fill: currentColor }
+@media (prefers-reduced-motion: no-preference) {
+  .plnr-figure .moving { transition: transform .45s, width .45s, x .45s }
+}
+.plnr-figure .grouping { display: grid; grid-template-columns: repeat(3, 1fr); gap: .3rem }
+.plnr-figure .grouping button { padding: .25rem .1rem; font-size: clamp(.8rem, 4cqi, 1rem); display: grid; align-items: center; grid-template-rows: 1fr auto auto }
+.plnr-figure .grouping svg { max-width: 6rem; margin: .1rem auto }
+#plan-flow, #regional-plan { max-width: 34rem; margin-inline: auto; container-type: inline-size }
+#plan-flow .stages:not([hidden]) { display: grid; grid-template-columns: 4fr 1fr }
+#plan-flow .stages [role=group] { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)) }
+#plan-flow button { min-width: 0; font-size: clamp(.85rem, 4cqi, 1rem); padding: 0; border: 0; border-bottom: 2px solid var(--rule) }
+#plan-flow button[aria-pressed=true] { border-color: var(--accent) }
+#plan-flow .play, #regional-plan .play { font-weight: 600 }
+@container (max-width: 25rem) { #plan-flow button span { display: none } }
+#plan-flow svg { font: 17px var(--bs-body-font-family); text-anchor: middle; overflow: hidden }
+#plan-flow .term, #plan-flow .answer { font-size: 18px; font-weight: 650 }
+#plan-flow .note { font-size: 15px; fill: var(--accent) }
+#plan-flow .answer { fill: var(--accent); font-size: 20px }
+#plan-flow .source rect { fill: #fffaf3; stroke: #afa28e }
+#plan-flow .boundary { fill: #e9e3da; stroke: #a19685 }
+#plan-flow .analysis { fill: #fff5da; stroke: #c4aa78 }
+#plan-flow .data, #plan-flow .action { fill: #d2e5e5; stroke: #709492 }
+#plan-flow .argset { fill: #dbe9cc; stroke: #82a071 }
+#plan-flow .link { fill: none; stroke: var(--accent); stroke-width: 2; marker-end: url(#plan-arrow) }
+#plan-flow figcaption { min-height: 5.6em; text-align: left; hyphens: none; text-wrap: pretty; font: inherit; color: inherit; margin: .65rem 0 0 }
+#clinic-plan[role=button] { cursor: pointer }
+#clinic-plan .edit { fill: #fffaf3; stroke: var(--accent) }
+#clinic-plan[role=button] text { fill: var(--accent); text-decoration: underline }
+#clinic-plan:focus-visible .edit { stroke-width: 3 }
+#plan-flow .changed { stroke: var(--accent); stroke-width: 2 }
+#regional-plan { --mon: #296463; --tue: #a64923; hyphens: none }
+#regional-plan .modes { display: grid; grid-template-columns: 2fr 2fr 1fr }
+#regional-plan button { font-size: clamp(.88rem, 4cqi, 1rem); padding: 0; border: 0; border-bottom: 2px solid var(--rule) }
+#regional-plan button[aria-pressed=true] { border-color: var(--accent) }
+#regional-plan .network { position: relative; isolation: isolate }
+#regional-plan svg { font: 18px var(--bs-body-font-family); text-anchor: middle }
+#regional-plan .name { font-weight: 650 }
+#regional-plan .visit-total { font: 600 30px var(--bs-body-font-family); fill: var(--mon) }
+#regional-plan .route { fill: none; stroke: #a48f7a; stroke-width: 2 }
+#regional-plan .mon { fill: var(--mon) }
+#regional-plan .tue { fill: var(--tue) }
+#regional-plan .rules button {
+  position: absolute; top: 27%; height: 18%; transform: translateX(-50%); line-height: 1.25;
+  border: 1px solid #a88e6d; background: #fff5da; color: #231c16; border-radius: 3px;
+}
+#regional-plan .rules button b { display: block; font-weight: 600 }
+#regional-plan .rules button span { text-decoration: underline; text-underline-offset: .2em; color: var(--accent) }
+#regional-plan .rules .shared { background: #d2e5e5; border-color: #709492 }
+#regional-plan .key { display: flex; justify-content: center; gap: 1.5rem; padding: .5rem 0; font-size: .95rem; border-block: 1px solid var(--rule) }
+#regional-plan .key span::before { content: ""; display: inline-block; width: .72em; height: .72em; background: var(--mon); margin-right: .3em; border-radius: 50% }
+#regional-plan .key span + span::before { background: var(--tue); border-radius: 1px }
+#regional-plan figcaption { min-height: 5.6em; font: inherit; color: inherit; margin: .7rem 0; text-align: left }
+#regional-plan .input[role=button] { cursor: pointer }
+#regional-plan .input rect { fill: #fffaf3; stroke: #ac9182 }
+#regional-plan .input[role=button] .name { text-decoration: underline; fill: var(--accent) }
+#regional-plan .input[role=button]:hover rect { fill: white }
+#regional-plan .input[role=button]:focus-visible rect { stroke: var(--accent); stroke-width: 3 }
+#clinic-plan:focus { outline: none }
+#regional-plan .input:focus { outline: none }
+:is(#plan-flow, #regional-plan, .guided) .scene-title {
+  font-size: clamp(1.08rem, 5.3cqi, 1.4rem); font-weight: 650; line-height: 1.25;
+  text-align: left; text-wrap: balance; margin-bottom: .6rem;
+}
+:is(#plan-flow, #regional-plan, .guided) .timing {
+  display: grid; grid-template-columns: 1fr auto; align-items: center; gap: .7rem; height: 2rem;
+  color: var(--accent); font-size: .9rem; font-variant-numeric: tabular-nums;
+}
+:is(#plan-flow, #regional-plan, .guided) .timing span:first-child { background: var(--rule); height: 3px }
+:is(#plan-flow, #regional-plan, .guided) .timing i { display: block; height: 100%; background: currentColor; transform-origin: left }
+@media (prefers-reduced-motion: reduce) {
+  :is(#plan-flow, #regional-plan, .guided) .timing span:first-child { visibility: hidden }
+}
+#plan-flow .source rect, #plan-flow .analysis, #plan-flow .data, #plan-flow .action, #plan-flow .argset {
+  filter: drop-shadow(0 2px 2px #38231121);
+}
+#regional-plan .rules button {
+  box-shadow: 0 1px 2px #38231124, 0 4px 9px -3px #38231138, inset 0 1px #ffffffa6;
+}
+#regional-plan .rules .shared { box-shadow: 0 1px 2px #193b3926, 0 6px 12px -4px #193b3959, inset 0 1px #ffffffab }
+#regional-plan .rules .departing { pointer-events: none; z-index: -1 }
+#regional-plan .input rect, #clinic-plan .edit { filter: drop-shadow(0 2px 2px #38231138) }
+#regional-plan .rules button:is(:hover,:focus-visible) {
+  background: #fffdf8;
+  box-shadow: 0 2px 3px #3823111a, 0 8px 15px -4px #3823114d;
+}
+#regional-plan .rules button:active { box-shadow: inset 0 1px 4px #38231136 }
+#clinic-plan:hover .edit { fill: white }
+@media (prefers-reduced-motion: no-preference) {
+  #regional-plan .rules button {
+    transition: left .42s ease-in-out, width .42s ease-in-out, background-color .3s, box-shadow .2s, translate .2s;
+  }
+  #regional-plan .rules button:is(:hover,:focus-visible) { translate: 0 -2px }
+  #regional-plan .rules button:active { translate: 0 1px }
+  #regional-plan .input[role=button], #clinic-plan[role=button] { transition: transform .2s }
+  #regional-plan .input[role=button]:is(:hover,:focus-visible), #clinic-plan[role=button]:is(:hover,:focus-visible) { transform: translateY(-2px) }
+  #regional-plan .input[role=button]:active, #clinic-plan[role=button]:active { transform: translateY(1px) }
+}
+.plnr-figure.guided { hyphens: none; max-width: 32rem; margin-inline: auto; container-type: inline-size }
+.plnr-figure.guided .scene-title { min-height: 2.5em; display: flex; align-items: end }
+.plnr-figure.guided .controls { display: flex; flex-wrap: nowrap; gap: 0; margin: 0 }
+.plnr-figure.guided .controls button {
+  flex: 1; border: none; border-bottom: 2px solid var(--rule); padding: .25rem;
+  font-size: clamp(.85rem, 4.1cqi, 1rem);
+}
+.plnr-figure.guided .controls button[aria-pressed=true] { border-color: var(--accent) }
+.plnr-figure.guided .controls .play { max-width: 4.5rem; font-weight: 600 }
+.plnr-figure.guided [role=status] { min-height: 4.2em; color: inherit; margin: .5rem 0 }
+.plnr-figure.guided .node { filter: drop-shadow(0 2px 2px #38231121) }
+.plnr-figure.guided .diagram { font-size: 14px; text-anchor: middle }
+#sample-tasks [role=status] { min-height: 2.8em }
+#sample-tasks .controls { margin-top: .25rem; justify-content: space-between }
+@media (prefers-reduced-motion: no-preference) {
+  #peak-requests .diagram rect { transition: x .85s, y .85s, width .85s, height .85s }
+  .guided .diagram :is(g, path, circle, rect, text) {
+    transition: transform .6s, opacity .4s, fill .4s, stroke .4s, width .6s, x .6s;
+  }
+}
+</style>
+<script>
+/*
+Copyright 2010-2021 Mike Bostock
+
+Permission to use, copy, modify, and/or distribute this software for any purpose
+with or without fee is hereby granted, provided that the above copyright notice
+and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH
+REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND
+FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT,
+INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS
+OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER
+TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
+THIS SOFTWARE.
+*/
+// https://d3js.org/d3-selection/ v3.0.0 Copyright 2010-2021 Mike Bostock
+!function(t,n){"object"==typeof exports&&"undefined"!=typeof module?n(exports):"function"==typeof define&&define.amd?define(["exports"],n):n((t="undefined"!=typeof globalThis?globalThis:t||self).d3=t.d3||{})}(this,(function(t){"use strict";var n="http://www.w3.org/1999/xhtml",e={svg:"http://www.w3.org/2000/svg",xhtml:n,xlink:"http://www.w3.org/1999/xlink",xml:"http://www.w3.org/XML/1998/namespace",xmlns:"http://www.w3.org/2000/xmlns/"};function r(t){var n=t+="",r=n.indexOf(":");return r>=0&&"xmlns"!==(n=t.slice(0,r))&&(t=t.slice(r+1)),e.hasOwnProperty(n)?{space:e[n],local:t}:t}function i(t){return function(){var e=this.ownerDocument,r=this.namespaceURI;return r===n&&e.documentElement.namespaceURI===n?e.createElement(t):e.createElementNS(r,t)}}function o(t){return function(){return this.ownerDocument.createElementNS(t.space,t.local)}}function u(t){var n=r(t);return(n.local?o:i)(n)}function s(){}function c(t){return null==t?s:function(){return this.querySelector(t)}}function l(t){return null==t?[]:Array.isArray(t)?t:Array.from(t)}function a(){return[]}function f(t){return null==t?a:function(){return this.querySelectorAll(t)}}function h(t){return function(){return this.matches(t)}}function p(t){return function(n){return n.matches(t)}}var _=Array.prototype.find;function d(){return this.firstElementChild}var y=Array.prototype.filter;function m(){return Array.from(this.children)}function v(t){return new Array(t.length)}function g(t,n){this.ownerDocument=t.ownerDocument,this.namespaceURI=t.namespaceURI,this._next=null,this._parent=t,this.__data__=n}function w(t){return function(){return t}}function A(t,n,e,r,i,o){for(var u,s=0,c=n.length,l=o.length;s<l;++s)(u=n[s])?(u.__data__=o[s],r[s]=u):e[s]=new g(t,o[s]);for(;s<c;++s)(u=n[s])&&(i[s]=u)}function x(t,n,e,r,i,o,u){var s,c,l,a=new Map,f=n.length,h=o.length,p=new Array(f);for(s=0;s<f;++s)(c=n[s])&&(p[s]=l=u.call(c,c.__data__,s,n)+"",a.has(l)?i[s]=c:a.set(l,c));for(s=0;s<h;++s)l=u.call(t,o[s],s,o)+"",(c=a.get(l))?(r[s]=c,c.__data__=o[s],a.delete(l)):e[s]=new g(t,o[s]);for(s=0;s<f;++s)(c=n[s])&&a.get(p[s])===c&&(i[s]=c)}function b(t){return t.__data__}function S(t){return"object"==typeof t&&"length"in t?t:Array.from(t)}function E(t,n){return t<n?-1:t>n?1:t>=n?0:NaN}function N(t){return function(){this.removeAttribute(t)}}function C(t){return function(){this.removeAttributeNS(t.space,t.local)}}function L(t,n){return function(){this.setAttribute(t,n)}}function P(t,n){return function(){this.setAttributeNS(t.space,t.local,n)}}function T(t,n){return function(){var e=n.apply(this,arguments);null==e?this.removeAttribute(t):this.setAttribute(t,e)}}function B(t,n){return function(){var e=n.apply(this,arguments);null==e?this.removeAttributeNS(t.space,t.local):this.setAttributeNS(t.space,t.local,e)}}function M(t){return t.ownerDocument&&t.ownerDocument.defaultView||t.document&&t||t.defaultView}function q(t){return function(){this.style.removeProperty(t)}}function D(t,n,e){return function(){this.style.setProperty(t,n,e)}}function O(t,n,e){return function(){var r=n.apply(this,arguments);null==r?this.style.removeProperty(t):this.style.setProperty(t,r,e)}}function V(t,n){return t.style.getPropertyValue(n)||M(t).getComputedStyle(t,null).getPropertyValue(n)}function j(t){return function(){delete this[t]}}function R(t,n){return function(){this[t]=n}}function H(t,n){return function(){var e=n.apply(this,arguments);null==e?delete this[t]:this[t]=e}}function I(t){return t.trim().split(/^|\s+/)}function U(t){return t.classList||new X(t)}function X(t){this._node=t,this._names=I(t.getAttribute("class")||"")}function G(t,n){for(var e=U(t),r=-1,i=n.length;++r<i;)e.add(n[r])}function Y(t,n){for(var e=U(t),r=-1,i=n.length;++r<i;)e.remove(n[r])}function k(t){return function(){G(this,t)}}function z(t){return function(){Y(this,t)}}function F(t,n){return function(){(n.apply(this,arguments)?G:Y)(this,t)}}function J(){this.textContent=""}function K(t){return function(){this.textContent=t}}function Q(t){return function(){var n=t.apply(this,arguments);this.textContent=null==n?"":n}}function W(){this.innerHTML=""}function Z(t){return function(){this.innerHTML=t}}function $(t){return function(){var n=t.apply(this,arguments);this.innerHTML=null==n?"":n}}function tt(){this.nextSibling&&this.parentNode.appendChild(this)}function nt(){this.previousSibling&&this.parentNode.insertBefore(this,this.parentNode.firstChild)}function et(){return null}function rt(){var t=this.parentNode;t&&t.removeChild(this)}function it(){var t=this.cloneNode(!1),n=this.parentNode;return n?n.insertBefore(t,this.nextSibling):t}function ot(){var t=this.cloneNode(!0),n=this.parentNode;return n?n.insertBefore(t,this.nextSibling):t}function ut(t){return t.trim().split(/^|\s+/).map((function(t){var n="",e=t.indexOf(".");return e>=0&&(n=t.slice(e+1),t=t.slice(0,e)),{type:t,name:n}}))}function st(t){return function(){var n=this.__on;if(n){for(var e,r=0,i=-1,o=n.length;r<o;++r)e=n[r],t.type&&e.type!==t.type||e.name!==t.name?n[++i]=e:this.removeEventListener(e.type,e.listener,e.options);++i?n.length=i:delete this.__on}}}function ct(t,n,e){return function(){var r,i=this.__on,o=function(t){return function(n){t.call(this,n,this.__data__)}}(n);if(i)for(var u=0,s=i.length;u<s;++u)if((r=i[u]).type===t.type&&r.name===t.name)return this.removeEventListener(r.type,r.listener,r.options),this.addEventListener(r.type,r.listener=o,r.options=e),void(r.value=n);this.addEventListener(t.type,o,e),r={type:t.type,name:t.name,value:n,listener:o,options:e},i?i.push(r):this.__on=[r]}}function lt(t,n,e){var r=M(t),i=r.CustomEvent;"function"==typeof i?i=new i(n,e):(i=r.document.createEvent("Event"),e?(i.initEvent(n,e.bubbles,e.cancelable),i.detail=e.detail):i.initEvent(n,!1,!1)),t.dispatchEvent(i)}function at(t,n){return function(){return lt(this,t,n)}}function ft(t,n){return function(){return lt(this,t,n.apply(this,arguments))}}g.prototype={constructor:g,appendChild:function(t){return this._parent.insertBefore(t,this._next)},insertBefore:function(t,n){return this._parent.insertBefore(t,n)},querySelector:function(t){return this._parent.querySelector(t)},querySelectorAll:function(t){return this._parent.querySelectorAll(t)}},X.prototype={add:function(t){this._names.indexOf(t)<0&&(this._names.push(t),this._node.setAttribute("class",this._names.join(" ")))},remove:function(t){var n=this._names.indexOf(t);n>=0&&(this._names.splice(n,1),this._node.setAttribute("class",this._names.join(" ")))},contains:function(t){return this._names.indexOf(t)>=0}};var ht=[null];function pt(t,n){this._groups=t,this._parents=n}function _t(){return new pt([[document.documentElement]],ht)}function dt(t){return"string"==typeof t?new pt([[document.querySelector(t)]],[document.documentElement]):new pt([[t]],ht)}pt.prototype=_t.prototype={constructor:pt,select:function(t){"function"!=typeof t&&(t=c(t));for(var n=this._groups,e=n.length,r=new Array(e),i=0;i<e;++i)for(var o,u,s=n[i],l=s.length,a=r[i]=new Array(l),f=0;f<l;++f)(o=s[f])&&(u=t.call(o,o.__data__,f,s))&&("__data__"in o&&(u.__data__=o.__data__),a[f]=u);return new pt(r,this._parents)},selectAll:function(t){t="function"==typeof t?function(t){return function(){return l(t.apply(this,arguments))}}(t):f(t);for(var n=this._groups,e=n.length,r=[],i=[],o=0;o<e;++o)for(var u,s=n[o],c=s.length,a=0;a<c;++a)(u=s[a])&&(r.push(t.call(u,u.__data__,a,s)),i.push(u));return new pt(r,i)},selectChild:function(t){return this.select(null==t?d:function(t){return function(){return _.call(this.children,t)}}("function"==typeof t?t:p(t)))},selectChildren:function(t){return this.selectAll(null==t?m:function(t){return function(){return y.call(this.children,t)}}("function"==typeof t?t:p(t)))},filter:function(t){"function"!=typeof t&&(t=h(t));for(var n=this._groups,e=n.length,r=new Array(e),i=0;i<e;++i)for(var o,u=n[i],s=u.length,c=r[i]=[],l=0;l<s;++l)(o=u[l])&&t.call(o,o.__data__,l,u)&&c.push(o);return new pt(r,this._parents)},data:function(t,n){if(!arguments.length)return Array.from(this,b);var e=n?x:A,r=this._parents,i=this._groups;"function"!=typeof t&&(t=w(t));for(var o=i.length,u=new Array(o),s=new Array(o),c=new Array(o),l=0;l<o;++l){var a=r[l],f=i[l],h=f.length,p=S(t.call(a,a&&a.__data__,l,r)),_=p.length,d=s[l]=new Array(_),y=u[l]=new Array(_),m=c[l]=new Array(h);e(a,f,d,y,m,p,n);for(var v,g,E=0,N=0;E<_;++E)if(v=d[E]){for(E>=N&&(N=E+1);!(g=y[N])&&++N<_;);v._next=g||null}}return(u=new pt(u,r))._enter=s,u._exit=c,u},enter:function(){return new pt(this._enter||this._groups.map(v),this._parents)},exit:function(){return new pt(this._exit||this._groups.map(v),this._parents)},join:function(t,n,e){var r=this.enter(),i=this,o=this.exit();return"function"==typeof t?(r=t(r))&&(r=r.selection()):r=r.append(t+""),null!=n&&(i=n(i))&&(i=i.selection()),null==e?o.remove():e(o),r&&i?r.merge(i).order():i},merge:function(t){for(var n=t.selection?t.selection():t,e=this._groups,r=n._groups,i=e.length,o=r.length,u=Math.min(i,o),s=new Array(i),c=0;c<u;++c)for(var l,a=e[c],f=r[c],h=a.length,p=s[c]=new Array(h),_=0;_<h;++_)(l=a[_]||f[_])&&(p[_]=l);for(;c<i;++c)s[c]=e[c];return new pt(s,this._parents)},selection:function(){return this},order:function(){for(var t=this._groups,n=-1,e=t.length;++n<e;)for(var r,i=t[n],o=i.length-1,u=i[o];--o>=0;)(r=i[o])&&(u&&4^r.compareDocumentPosition(u)&&u.parentNode.insertBefore(r,u),u=r);return this},sort:function(t){function n(n,e){return n&&e?t(n.__data__,e.__data__):!n-!e}t||(t=E);for(var e=this._groups,r=e.length,i=new Array(r),o=0;o<r;++o){for(var u,s=e[o],c=s.length,l=i[o]=new Array(c),a=0;a<c;++a)(u=s[a])&&(l[a]=u);l.sort(n)}return new pt(i,this._parents).order()},call:function(){var t=arguments[0];return arguments[0]=this,t.apply(null,arguments),this},nodes:function(){return Array.from(this)},node:function(){for(var t=this._groups,n=0,e=t.length;n<e;++n)for(var r=t[n],i=0,o=r.length;i<o;++i){var u=r[i];if(u)return u}return null},size:function(){let t=0;for(const n of this)++t;return t},empty:function(){return!this.node()},each:function(t){for(var n=this._groups,e=0,r=n.length;e<r;++e)for(var i,o=n[e],u=0,s=o.length;u<s;++u)(i=o[u])&&t.call(i,i.__data__,u,o);return this},attr:function(t,n){var e=r(t);if(arguments.length<2){var i=this.node();return e.local?i.getAttributeNS(e.space,e.local):i.getAttribute(e)}return this.each((null==n?e.local?C:N:"function"==typeof n?e.local?B:T:e.local?P:L)(e,n))},style:function(t,n,e){return arguments.length>1?this.each((null==n?q:"function"==typeof n?O:D)(t,n,null==e?"":e)):V(this.node(),t)},property:function(t,n){return arguments.length>1?this.each((null==n?j:"function"==typeof n?H:R)(t,n)):this.node()[t]},classed:function(t,n){var e=I(t+"");if(arguments.length<2){for(var r=U(this.node()),i=-1,o=e.length;++i<o;)if(!r.contains(e[i]))return!1;return!0}return this.each(("function"==typeof n?F:n?k:z)(e,n))},text:function(t){return arguments.length?this.each(null==t?J:("function"==typeof t?Q:K)(t)):this.node().textContent},html:function(t){return arguments.length?this.each(null==t?W:("function"==typeof t?$:Z)(t)):this.node().innerHTML},raise:function(){return this.each(tt)},lower:function(){return this.each(nt)},append:function(t){var n="function"==typeof t?t:u(t);return this.select((function(){return this.appendChild(n.apply(this,arguments))}))},insert:function(t,n){var e="function"==typeof t?t:u(t),r=null==n?et:"function"==typeof n?n:c(n);return this.select((function(){return this.insertBefore(e.apply(this,arguments),r.apply(this,arguments)||null)}))},remove:function(){return this.each(rt)},clone:function(t){return this.select(t?ot:it)},datum:function(t){return arguments.length?this.property("__data__",t):this.node().__data__},on:function(t,n,e){var r,i,o=ut(t+""),u=o.length;if(!(arguments.length<2)){for(s=n?ct:st,r=0;r<u;++r)this.each(s(o[r],n,e));return this}var s=this.node().__on;if(s)for(var c,l=0,a=s.length;l<a;++l)for(r=0,c=s[l];r<u;++r)if((i=o[r]).type===c.type&&i.name===c.name)return c.value},dispatch:function(t,n){return this.each(("function"==typeof n?ft:at)(t,n))},[Symbol.iterator]:function*(){for(var t=this._groups,n=0,e=t.length;n<e;++n)for(var r,i=t[n],o=0,u=i.length;o<u;++o)(r=i[o])&&(yield r)}};var yt=0;function mt(){return new vt}function vt(){this._="@"+(++yt).toString(36)}function gt(t){let n;for(;n=t.sourceEvent;)t=n;return t}function wt(t,n){if(t=gt(t),void 0===n&&(n=t.currentTarget),n){var e=n.ownerSVGElement||n;if(e.createSVGPoint){var r=e.createSVGPoint();return r.x=t.clientX,r.y=t.clientY,[(r=r.matrixTransform(n.getScreenCTM().inverse())).x,r.y]}if(n.getBoundingClientRect){var i=n.getBoundingClientRect();return[t.clientX-i.left-n.clientLeft,t.clientY-i.top-n.clientTop]}}return[t.pageX,t.pageY]}vt.prototype=mt.prototype={constructor:vt,get:function(t){for(var n=this._;!(n in t);)if(!(t=t.parentNode))return;return t[n]},set:function(t,n){return t[this._]=n},remove:function(t){return this._ in t&&delete t[this._]},toString:function(){return this._}},t.create=function(t){return dt(u(t).call(document.documentElement))},t.creator=u,t.local=mt,t.matcher=h,t.namespace=r,t.namespaces=e,t.pointer=wt,t.pointers=function(t,n){return t.target&&(t=gt(t),void 0===n&&(n=t.currentTarget),t=t.touches||[t]),Array.from(t,(t=>wt(t,n)))},t.select=dt,t.selectAll=function(t){return"string"==typeof t?new pt([document.querySelectorAll(t)],[document.documentElement]):new pt([l(t)],ht)},t.selection=_t,t.selector=c,t.selectorAll=f,t.style=V,t.window=M,Object.defineProperty(t,"__esModule",{value:!0})}));
+(() => {
+function countdown(figure, before, advance, progress) {
+  const clock = figure.insert("div", before).attr("class", "timing")
+    .attr("role", "timer").attr("aria-label", "Time to the next step");
+  const bar = clock.append("span").append("i");
+  const label = clock.append("span");
+  let duration = 0, remaining = 0, previous, frame;
+  let visible = false, running = false;
+
+  function paint() {
+    bar.style("transform", "scaleX(" + (1 - remaining / duration) + ")");
+    if (progress) progress(duration - remaining);
+    const text = Math.ceil(remaining / 1000) + "s";
+    if (label.text() !== text) label.text(text);
+  }
+  function tick() {
+    const now = performance.now();
+    remaining -= now - previous;
+    previous = now;
+    if (remaining <= 0) return advance();
+    paint();
+    frame = requestAnimationFrame(tick);
+  }
+  function sync() {
+    cancelAnimationFrame(frame);
+    clock.style("visibility", duration ? "visible" : "hidden");
+    if (!duration) return;
+    paint();
+    if (running && visible && !document.hidden) {
+      previous = performance.now();
+      frame = requestAnimationFrame(tick);
+    }
+  }
+  const observer = new IntersectionObserver(([entry]) => {
+    const height = Math.min(entry.rootBounds.height, entry.boundingClientRect.height);
+    const inView = entry.isIntersecting && entry.intersectionRect.height >= 0.8 * height;
+    if (visible === inView) return;
+    visible = inView;
+    sync();
+  }, {rootMargin: "-56px 0px -8px", threshold: Array.from({length: 101}, (_, i) => i / 100)});
+  observer.observe(figure.node());
+  document.addEventListener("visibilitychange", sync);
+  return (on, ms) => {
+    running = on;
+    if (ms !== undefined) remaining = duration = ms;
+    sync();
+  };
+}
+
+function playSteps(figure, buttons, titles, render) {
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  const title = figure.classed("guided", true).insert("div", ":first-child")
+    .attr("class", "scene-title");
+  const play = figure.select(".controls").append("button").attr("type", "button")
+    .attr("class", "play");
+  let animate;
+  const timer = countdown(figure, ":scope > svg", () => show(step + 1), elapsed => {
+    if (animate) animate(elapsed);
+  });
+  let step = 0, playing = !reduced.matches;
+
+  function update(ms) {
+    const finished = step === titles.length - 1;
+    if (finished) playing = false;
+    play.text(finished ? "Replay" : playing ? "Pause" : "Play");
+    timer(playing, finished ? 0 : ms);
+  }
+  function show(index) {
+    step = index;
+    title.text(titles[step]);
+    buttons.attr("aria-pressed", (_, i) => i === step);
+    const frame = render(step);
+    animate = playing && !reduced.matches && index < titles.length - 1 ? frame : null;
+    if (frame && !animate) frame(Infinity);
+    update(6000);
+  }
+  function pause() {
+    playing = false;
+    update();
+  }
+  buttons.on("click", function() {
+    playing = false;
+    show(buttons.nodes().indexOf(this));
+  });
+  play.on("click", () => {
+    playing = !playing;
+    if (step === titles.length - 1) show(0);
+    else update();
+  });
+  figure.on("focusin", event => {
+    if (event.target !== play.node()) pause();
+  });
+  figure.select("select").on("change", () => {
+    playing = false;
+    show(step);
+  });
+  reduced.addEventListener("change", () => {
+    if (reduced.matches) {
+      playing = false;
+      show(step);
+    }
+  });
+  show(0);
+  figure.property("hidden", false);
+}
+const ink = "#231c16", teal = "#23615e", rust = "#984121";
+const mint = "#d1e7e4", peach = "#f5decd", paper = "#fffcf5";
+function diagram(id, labels, titles, height, build) {
+  const figure = d3.select("#" + id);
+  const controls = figure.append("div").attr("class", "controls").attr("role", "group")
+    .attr("aria-label", "Figure steps");
+  const buttons = controls.selectAll("button").data(labels).join("button")
+    .attr("type", "button").text(d => d);
+  const svg = figure.append("svg").attr("class", "diagram").attr("aria-hidden", true)
+    .attr("viewBox", "0 0 350 " + height);
+  const status = figure.append("div").attr("role", "status");
+  const draw = build(svg);
+  playSteps(figure, buttons, titles, step => { status.text(draw(step)); });
+}
+
+function label(root, x, y, text, color = ink, size = 15) {
+  return root.append("text").attr("x", x).attr("y", y).attr("fill", color)
+    .attr("font-size", size).text(text);
+}
+function box(root, x, y, width, height, fill) {
+  return root.append("rect").attr("x", x).attr("y", y).attr("width", width)
+    .attr("height", height).attr("fill", fill).attr("rx", 5).attr("class", "node");
+}
+function link(root, x1, y1, x2, y2, color) {
+  const middle = (y1 + y2) / 2;
+  return root.append("path").attr("fill", "none").attr("stroke", color).attr("stroke-width", 2)
+    .attr("d", "M" + x1 + "," + y1 + " C" + [x1, middle, x2, middle, x2, y2].join(" "));
+}
+diagram("revision", ["7 Jan", "Late reports", "21 Jan"], [
+  "Week 1 appears to have 29.4% fewer admissions",
+  "Most late reports belong to week 1",
+  "Week 1 now has 21.6% more admissions"
+], 203, svg => {
+  const data = svg.node().parentNode.dataset.counts.split(",").map(Number);
+  const series = ["Week 52", "Week 1"].map((name, i) => {
+    const y = 28 + i * 90;
+    label(svg, 9, y, name + (i ? ", 2024" : ", 2023")).attr("text-anchor", "start");
+    const x = 9 + data[i] * 6.4;
+    const delta = data[i + 2] - data[i];
+    const bar = box(svg, 9, y + 11, data[i] * 6.4, 39, teal);
+    const added = box(svg, x, y + 11, 0, 39, rust);
+    const change = label(svg, x + delta * 3.2, y - 1, "+" + delta, rust, 17);
+    const total = label(svg, 325, y + 37, data[i], ink, 20).attr("font-weight", 650);
+    return {bar, added, change, total, delta};
+  });
+  return step => {
+    series.forEach(({bar, added, change, total, delta}, i) => {
+      bar.attr("width", data[i + (step === 2 ? 2 : 0)] * 6.4);
+      added.attr("width", step === 1 ? delta * 6.4 : 0);
+      change.attr("opacity", step === 1 ? 1 : 0);
+      total.text(data[i + (step ? 2 : 0)]);
+    });
+    return [
+      "By 7 January, the registry had received 34 reports for week 52 and 24 for week 1.",
+      "The registry adds 3 admissions to week 52 and 21 to week 1. Week 1 had less time to accumulate reports.",
+      "The same weeks now have 37 and 45 admissions. The comparison changed direction as more reports arrived."
+    ][step];
+  };
+});
+})();
+</script><div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">change_at</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">cutoff</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">x</span> <span class="op">&lt;-</span> <span class="va">d</span><span class="op">$</span><span class="va">hosp</span><span class="op">[</span><span class="va">location_code</span> <span class="op">==</span> <span class="st">"national"</span> <span class="op">&amp;</span> <span class="va">reporting_date</span> <span class="op">&lt;=</span> <span class="va">cutoff</span><span class="op">]</span></span>
 <span>  <span class="va">previous</span> <span class="op">&lt;-</span> <span class="va">x</span><span class="op">[</span><span class="va">isoyearweek_reference</span> <span class="op">==</span> <span class="st">"2023-52"</span>, <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">numerator</span><span class="op">)</span><span class="op">]</span></span>
@@ -409,7 +774,7 @@ successive releases of week 1 would measure the arrival of reports.</p>
 <p>The function returns the median weekly growth and the 5th and 95th
 percentiles. The share of draws with a positive slope gives
 <code>p_increasing</code>.</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">trend_fn</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">data</span>, <span class="va">argset</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">x</span> <span class="op">&lt;-</span> <span class="va">data</span><span class="op">[[</span><span class="va">argset</span><span class="op">$</span><span class="va">source</span><span class="op">]</span><span class="op">]</span><span class="op">[</span><span class="va">indicator_tag</span> <span class="op">==</span> <span class="va">argset</span><span class="op">$</span><span class="va">indicator_tag</span> <span class="op">&amp;</span> <span class="va">location_code</span> <span class="op">==</span> <span class="va">argset</span><span class="op">$</span><span class="va">location_code</span> <span class="op">&amp;</span></span>
 <span>    <span class="va">age</span> <span class="op">==</span> <span class="va">argset</span><span class="op">$</span><span class="va">age</span> <span class="op">&amp;</span> <span class="va">sex</span> <span class="op">==</span> <span class="va">argset</span><span class="op">$</span><span class="va">sex</span><span class="op">]</span></span>
@@ -425,7 +790,9 @@ percentiles. The share of draws with a positive slope gives
 <span>    <span class="va">ens</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://niphr.github.io/csalert/reference/ens_add_rate.html" class="external-link">ens_add_rate</a></span><span class="op">(</span><span class="va">ens</span>, numerator <span class="op">=</span> <span class="va">measure</span>, denominator <span class="op">=</span> <span class="st">"denominator_nowcasted"</span>, per <span class="op">=</span> <span class="fl">100</span><span class="op">)</span></span>
 <span>    <span class="va">measure</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://niphr.github.io/csalert/reference/csfmt_var.html" class="external-link">csfmt_var</a></span><span class="op">(</span><span class="va">measure</span>, denom <span class="op">=</span> <span class="st">"denominator_nowcasted"</span>, per <span class="op">=</span> <span class="fl">100</span><span class="op">)</span></span>
 <span>  <span class="op">}</span></span>
-<span>  <span class="va">ens</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://niphr.github.io/csalert/reference/short_term_trend.html" class="external-link">short_term_trend</a></span><span class="op">(</span><span class="va">ens</span>, measure <span class="op">=</span> <span class="va">measure</span>, trend_isoyearweeks <span class="op">=</span> <span class="fl">6</span>, denominator <span class="op">=</span> <span class="kw">if</span> <span class="op">(</span><span class="va">argset</span><span class="op">$</span><span class="va">has_denominator</span><span class="op">)</span> <span class="st">"denominator_nowcasted"</span>, per <span class="op">=</span> <span class="fl">100</span><span class="op">)</span></span>
+<span>  <span class="va">ens</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://niphr.github.io/csalert/reference/short_term_trend.html" class="external-link">short_term_trend</a></span><span class="op">(</span><span class="va">ens</span>, measure <span class="op">=</span> <span class="va">measure</span>, trend_isoyearweeks <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">window_weeks</span><span class="op">)</span>,</span>
+<span>                          family <span class="op">=</span> <span class="st">"identity"</span>,</span>
+<span>                          denominator <span class="op">=</span> <span class="kw">if</span> <span class="op">(</span><span class="va">argset</span><span class="op">$</span><span class="va">has_denominator</span><span class="op">)</span> <span class="st">"denominator_nowcasted"</span>, per <span class="op">=</span> <span class="fl">100</span><span class="op">)</span></span>
 <span>  <span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://niphr.github.io/csalert/reference/ens_collapse.html" class="external-link">ens_collapse</a></span><span class="op">(</span><span class="va">ens</span>, probs <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.05</span>, <span class="fl">0.5</span>, <span class="fl">0.95</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="va">gr</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://niphr.github.io/csalert/reference/csfmt_var.html" class="external-link">csfmt_var</a></span><span class="op">(</span><span class="va">measure</span>, role <span class="op">=</span> <span class="st">"trend"</span>, suffix <span class="op">=</span> <span class="st">"_gr"</span><span class="op">)</span></span>
 <span>  <span class="va">res</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/which.min.html" class="external-link">which.max</a></span><span class="op">(</span><span class="fu">monday_of</span><span class="op">(</span><span class="va">isoyearweek</span><span class="op">)</span><span class="op">)</span>, <span class="fu">.</span><span class="op">(</span></span>
@@ -474,7 +841,7 @@ would read the registries again.</p>
 <p>A table with ten estimates could still contain two entries for one
 series and none for another. Compare the full identifiers. The source
 and the strata matter even when the example uses just one age group.</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">returned</span> <span class="op">&lt;-</span> <span class="va">res</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="va">source</span>, <span class="va">indicator_tag</span>, <span class="va">location_code</span>, <span class="va">age</span>, <span class="va">sex</span>, sep <span class="op">=</span> <span class="st">"/"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="va">returned</span>, <span class="va">argsets</span><span class="op">$</span><span class="va">name</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">res</span><span class="op">[</span><span class="va">returned</span> <span class="op">==</span> <span class="va">hospital</span><span class="op">$</span><span class="va">name</span>, <span class="fu">.</span><span class="op">(</span><span class="va">isoyearweek</span>, <span class="va">growth_pct</span>, <span class="va">growth_pct_p05</span>, <span class="va">growth_pct_p95</span><span class="op">)</span><span class="op">]</span></span>
@@ -492,9 +859,14 @@ contain additional reports.</p>
 </h2>
 <p>Check the week for each estimate before comparing trends. Registries
 may report different weeks.</p>
-<p>These national estimates combine all ages and both sexes. Growth is
-the relative change per week over the last six weeks. The interval runs
-from the 5th to the 95th percentile.</p>
+<p>These national estimates combine all ages and both sexes. Each draw
+gives a fitted weekly slope over six weeks. The model adds sampling
+error to the slope using its estimated standard error. For delayed
+reports, the draws also reflect uncertainty about events still to
+arrive.</p>
+<p>The identity model divides each simulated slope by that draw’s final
+weekly value and multiplies by 100. The table gives the median and the
+5th and 95th percentiles of the finite estimates.</p>
 <table class="table">
 <colgroup>
 <col width="57%">
@@ -542,7 +914,7 @@ zero, so the direction is uncertain.</p>
 <p>Doubling both positive tests and total tests would leave positivity
 unchanged. For admissions the report uses counts. Late reports can
 change the most recent estimates.</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ggplot2.tidyverse.org" class="external-link">ggplot2</a></span><span class="op">)</span></span>
 <span><span class="va">pd</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/data.table/man/copy.html" class="external-link">copy</a></span><span class="op">(</span><span class="va">res</span><span class="op">)</span></span>
 <span><span class="va">pd</span><span class="op">[</span>, <span class="va">label</span> <span class="op">:=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="va">indicator_tag</span>, <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">source</span> <span class="op">==</span> <span class="st">"hosp"</span>, <span class="st">"count"</span>, <span class="st">"share"</span><span class="op">)</span>, <span class="va">location_code</span>, sep <span class="op">=</span> <span class="st">" / "</span><span class="op">)</span><span class="op">]</span></span>
@@ -550,7 +922,9 @@ change the most recent estimates.</p>
 <span><span class="va">pd</span><span class="op">[</span>, <span class="va">analysis</span> <span class="op">:=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="va">label</span>, <span class="va">isoyearweek</span>, sep <span class="op">=</span> <span class="st">"  "</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="va">q</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">pd</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>y <span class="op">=</span> <span class="va">analysis</span>, x <span class="op">=</span> <span class="va">growth_pct</span>, xmin <span class="op">=</span> <span class="va">growth_pct_p05</span>, xmax <span class="op">=</span> <span class="va">growth_pct_p95</span>, colour <span class="op">=</span> <span class="va">p_increasing</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">q</span> <span class="op">&lt;-</span> <span class="va">q</span> <span class="op">+</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_abline.html" class="external-link">geom_vline</a></span><span class="op">(</span>xintercept <span class="op">=</span> <span class="fl">0</span>, linetype <span class="op">=</span> <span class="st">"dashed"</span><span class="op">)</span></span>
-<span><span class="va">q</span> <span class="op">&lt;-</span> <span class="va">q</span> <span class="op">+</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_linerange.html" class="external-link">geom_pointrange</a></span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="va">q</span> <span class="op">&lt;-</span> <span class="va">q</span> <span class="op">+</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_linerange.html" class="external-link">geom_pointrange</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">pd</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/is.finite.html" class="external-link">is.finite</a></span><span class="op">(</span><span class="va">growth_pct</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="va">q</span> <span class="op">&lt;-</span> <span class="va">q</span> <span class="op">+</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_text.html" class="external-link">geom_text</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">pd</span><span class="op">[</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/is.finite.html" class="external-link">is.finite</a></span><span class="op">(</span><span class="va">growth_pct</span><span class="op">)</span><span class="op">]</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>y <span class="op">=</span> <span class="va">analysis</span><span class="op">)</span>,</span>
+<span>                   x <span class="op">=</span> <span class="fl">0</span>, label <span class="op">=</span> <span class="st">"Undefined"</span>, inherit.aes <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span><span class="va">q</span> <span class="op">&lt;-</span> <span class="va">q</span> <span class="op">+</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_gradient.html" class="external-link">scale_colour_gradient2</a></span><span class="op">(</span><span class="st">"P(increasing)"</span>, low <span class="op">=</span> <span class="st">"#2166ac"</span>, mid <span class="op">=</span> <span class="st">"grey60"</span>, high <span class="op">=</span> <span class="st">"#b2182b"</span>, midpoint <span class="op">=</span> <span class="fl">0.5</span>, limits <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">q</span> <span class="op">&lt;-</span> <span class="va">q</span> <span class="op">+</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>x <span class="op">=</span> <span class="st">"Weekly growth over six weeks (%), with 90% interval"</span>, y <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span>
 <span><span class="va">q</span> <span class="op">&lt;-</span> <span class="va">q</span> <span class="op">+</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_minimal</a></span><span class="op">(</span>base_size <span class="op">=</span> <span class="fl">11</span><span class="op">)</span></span>
@@ -560,10 +934,36 @@ change the most recent estimates.</p>
 <div class="section level3">
 <h3 id="read-the-estimate-in-the-units-of-the-series">Read the estimate in the units of the series<a class="anchor" aria-label="anchor" href="#read-the-estimate-in-the-units-of-the-series"></a>
 </h3>
-<p>A weekly increase of 10% in positivity would take a starting value of
-20% to 22% in one week. That is a rise of two percentage points. For a
-count starting at 20 admissions the same relative increase gives 22
-admissions.</p>
+<p>Consider a hospital that reports complete Monday totals. Admissions
+rise by two per week from 12 to 22. The last increase, from 20 to 22, is
+10% of the previous week’s count. The fitted slope of two is 9.09% of
+the final count.</p>
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">example</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/data.table/man/data.table.html" class="external-link">data.table</a></span><span class="op">(</span></span>
+<span>  indicator_tag <span class="op">=</span> <span class="st">"hosp_sari"</span>, location_code <span class="op">=</span> <span class="st">"national"</span>,</span>
+<span>  age <span class="op">=</span> <span class="st">"total"</span>, sex <span class="op">=</span> <span class="st">"total"</span>, isoyearweek_reference <span class="op">=</span> <span class="va">window_weeks</span>,</span>
+<span>  reporting_date <span class="op">=</span> <span class="fu">monday_of</span><span class="op">(</span><span class="va">window_weeks</span><span class="op">)</span>,</span>
+<span>  numerator <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">12L</span>, <span class="fl">22L</span>, <span class="fl">2L</span><span class="op">)</span>, denominator <span class="op">=</span> <span class="cn">NA_integer_</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">complete</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/data.table/man/copy.html" class="external-link">copy</a></span><span class="op">(</span><span class="va">hospital</span><span class="op">)</span></span>
+<span><span class="va">complete</span><span class="op">[</span>, <span class="va">arrives_late</span> <span class="op">:=</span> <span class="cn">FALSE</span><span class="op">]</span></span>
+<span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu">trend_fn</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>hosp <span class="op">=</span> <span class="fu">check_contract</span><span class="op">(</span><span class="va">example</span>, <span class="st">"hosp"</span><span class="op">)</span><span class="op">)</span>, <span class="va">complete</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Logic.html" class="external-link">isTRUE</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/all.equal.html" class="external-link">all.equal</a></span><span class="op">(</span><span class="va">fit</span><span class="op">$</span><span class="va">growth_pct</span>, <span class="fl">100</span> <span class="op">*</span> <span class="fl">2</span> <span class="op">/</span> <span class="fl">22</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>last_change <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="fl">22</span> <span class="op">/</span> <span class="fl">20</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span>, fitted_growth <span class="op">=</span> <span class="va">fit</span><span class="op">$</span><span class="va">growth_pct</span><span class="op">)</span></span>
+<span><span class="co">#&gt;   last_change fitted_growth </span></span>
+<span><span class="co">#&gt;     10.000000      9.090909</span></span></code></pre></div>
+<p>If the final value is zero, the slope still has a direction but
+relative growth is undefined. A zero numerator can occur even when the
+denominator is positive.</p>
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">example</span><span class="op">[</span><span class="va">isoyearweek_reference</span> <span class="op">==</span> <span class="va">end_week</span>, <span class="va">numerator</span> <span class="op">:=</span> <span class="fl">0L</span><span class="op">]</span></span>
+<span><span class="va">zero</span> <span class="op">&lt;-</span> <span class="fu">trend_fn</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>hosp <span class="op">=</span> <span class="fu">check_contract</span><span class="op">(</span><span class="va">example</span>, <span class="st">"hosp"</span><span class="op">)</span><span class="op">)</span>, <span class="va">complete</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">zero</span><span class="op">$</span><span class="va">growth_pct</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">zero</span><span class="op">$</span><span class="va">growth_pct_p05</span><span class="op">)</span>,</span>
+<span>          <span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">zero</span><span class="op">$</span><span class="va">growth_pct_p95</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/is.finite.html" class="external-link">is.finite</a></span><span class="op">(</span><span class="va">zero</span><span class="op">$</span><span class="va">p_increasing</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">zero</span><span class="op">[</span>, <span class="fu">.</span><span class="op">(</span><span class="va">growth_pct</span>, <span class="va">p_increasing</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="co">#&gt;    growth_pct p_increasing</span></span>
+<span><span class="co">#&gt;         &lt;num&gt;        &lt;num&gt;</span></span>
+<span><span class="co">#&gt; 1:         NA        0.282</span></span></code></pre></div>
 <p>The hospital estimate uses the latest available release for each
 reference week. To explain the result to someone who saw the earlier
 report, show the revisions to week 1 separately from the estimated

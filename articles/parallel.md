@@ -10,17 +10,37 @@ the estimates with a sequential run.
 
 **Related variants** `Plan$set_progressor()`
 
-A simulation needs eight estimates. Giving R eight workers sounds
-reasonable until you look at which estimates need the same sample.
+A simulation draws four samples. For each sample, the mean and median
+must use the same observations. Different samples can run in separate R
+processes. How much work can run at once depends on which inputs the
+eight analyses share.
 
-The simulation draws four samples and calculates a mean and a median for
-each. The two estimates for a sample use the same observations.
-Different samples can run in separate R processes.
+| Term | Meaning | In this simulation |
+|----|----|----|
+| [Data key](https://www.rwhite.no/plnr/articles/inputs.html#when-the-sample-must-change) | Values that identify the data to load | The sample number |
+| Analysis | One calculation with its arguments | The mean of sample 1 |
+| Task | Analyses that must run together | The mean and median of sample 1 share its observations |
+| Worker | An R process that runs tasks | One process can handle several samples in sequence |
 
-Each R process that takes on work is a **worker**. The unit of work is a
-**task**. Analyses that share a [data
-key](https://www.rwhite.no/plnr/articles/inputs.html#when-the-sample-must-change)
-stay in the same task so the worker can load those data once.
+Four workers can process the samples at the same time. Why would adding
+the words “mean” and “median” to the output leave three workers idle?
+
+Each pair of dots represents the mean and median of one sample. A line
+joins estimates that share an input. Watch the links when the plan loads
+labels by measure, then uses a fixed lookup table.
+
+Workers 1 2 4
+
+![](data:image/svg+xml;base64,PHN2ZyBhcmlhLWhpZGRlbj0idHJ1ZSIgZGF0YS1tZWFuPSIwLjEwOSwtMC4wMzEsMC4wMTEsMC4wOTciIGRhdGEtbWVkaWFuPSIwLjExNCwtMC4xNDAsMC4wMzQsLTAuMDE0Ij48L3N2Zz4=)
+
+Each block represents one sample. The schedule assumes equal work per
+sample. Worker assignments and timings are illustrative.
+
+| Workers available | Sample keys only             | With shared labels       |
+|------------------:|------------------------------|--------------------------|
+|                 1 | All four samples in sequence | All four in one task     |
+|                 2 | Two samples per worker       | One worker runs all four |
+|                 4 | One sample per worker        | One worker runs all four |
 
 Start with a sequential run. Save its eight estimates and compare them
 with the results from the method for your system.
@@ -41,7 +61,7 @@ for a replicate use the same observations.
 library(plnr)
 
 draw <- function(sim) {
-  set.seed(sim)
+  set.seed(sim, "Mersenne-Twister", "Inversion")
   return(rnorm(100))
 }
 estimate <- function(data, argset) {
@@ -68,7 +88,7 @@ the plan and calculate its median from the two middle observations. With
 100 observations these are positions 50 and 51 in sorted order.
 
 ``` r
-set.seed(1)
+set.seed(1, "Mersenne-Twister", "Inversion")
 first <- sort(rnorm(100))
 expected <- c(mean = sum(first) / 100,
               median = (first[50] + first[51]) / 2)
@@ -91,27 +111,12 @@ its estimate. Here the same replicate always starts from the same seed.
 ## How keys limit parallelism
 
 The data function `draw()` takes the replicate number, `sim`, as its
-key. That gives four independent tasks, one per sample.
+key. That gives four independent tasks, one per sample. Compare the
+[worker schedules](#sample-tasks) as the keys change.
 
-A second data source can tie those tasks together. Suppose it supplies
-one label for all means and another for all medians. The means now share
-a key across samples. Each mean also shares its sample with the
-corresponding median. All eight analyses belong to one task.
-
-Workers 1 2 4 Replay
-
-![](data:image/svg+xml;base64,PHN2ZyBhcmlhLWhpZGRlbj0idHJ1ZSIgZGF0YS1tZWFuPSIwLjEwOSwtMC4wMzEsMC4wMTEsMC4wOTciIGRhdGEtbWVkaWFuPSIwLjExNCwtMC4xNDAsMC4wMzQsLTAuMDE0Ij48L3N2Zz4=)
-
-Each pair of dots represents the mean and median of one sample. A line
-joins estimates that share an input. Each block shows where the pair
-runs. The schedule assumes equal work per sample. Worker assignments and
-timings are illustrative.
-
-| Workers available | Sample keys only             | With shared labels       |
-|------------------:|------------------------------|--------------------------|
-|                 1 | All four samples in sequence | All four in one task     |
-|                 2 | Two samples per worker       | One worker runs all four |
-|                 4 | One sample per worker        | One worker runs all four |
+Now add a data source with one label for all means and another for all
+medians. Each mean shares its sample with the corresponding median. The
+labels connect the four samples, placing all eight analyses in one task.
 
 The plan returns results in the order of the analyses, even if the
 workers finish in a different order. The added labels affect which
@@ -248,8 +253,8 @@ mismatches(swapped)
 
     ##                           name_analysis index_analysis    sim measure
     ##                                  <char>          <int> <list>  <list>
-    ## 1: 3efe7aa4-fa38-49e1-a9e4-f3ef9b319dd3              1      1    mean
-    ## 2: 249dbbeb-9dc3-474e-b792-47c25b26f2b3              2      1  median
+    ## 1: d751f670-83a1-4487-aa5d-78d54680e8e1              1      1    mean
+    ## 2: 00cb0f89-aa31-48ac-ae22-33a6aad92251              2      1  median
 
 ``` r
 stopifnot(nrow(mismatches(swapped)) == 2L,
@@ -258,7 +263,10 @@ stopifnot(nrow(mismatches(swapped)) == 2L,
 
 Both rows refer to sample 1. Check the measure labels and the order of
 the results before changing the seed. If the labels match, compare the
-observations for that replicate on each system.
+observations for that replicate on each system. A seed alone can give
+different samples when the caller and workers use different generators.
+The example sets both generator types in
+[`set.seed()`](https://rdrr.io/r/base/Random.html).
 
 ## Progress
 
@@ -277,9 +285,10 @@ identical(with_progress, reference)
 
 ### Choose where to show progress
 
-Use `set_verbose()` to change one plan. If a batch script needs progress
-for every new plan, change the default before creating them. Reset it
-afterwards.
+Start with [the simulation and its reference
+estimates](#reproduce-a-simulation). Use `set_verbose()` to change one
+plan. If a batch script needs progress for every new plan, change the
+default before creating them. Reset it afterwards.
 
 ``` r
 set_opts(force_verbose = TRUE)
@@ -308,6 +317,7 @@ sequential plan. Each analysis advances the bar once.
 
 ``` r
 with_bar <- p$clone()
+with_bar$set_verbose(TRUE)
 bar <- progress::progress_bar$new(total = p$x_length())
 with_bar$set_progress(bar)
 stopifnot(identical(with_bar$run_all(), reference), bar$finished)
@@ -320,6 +330,7 @@ expires when the function returns.
 ``` r
 run_report <- function(p) {
   plan <- p$clone()
+  plan$set_verbose(TRUE)
   tick <- progressr::progressor(steps = plan$x_length())
   plan$set_progressor(tick)
   plan$run_all()

@@ -37,7 +37,7 @@ calls](https://www.rwhite.no/plnr/articles/deprecated.md).
 | `Plan$run_all_progress()` |  | [Running analyses in parallel](https://www.rwhite.no/plnr/articles/parallel.html#progress) |
 | `Plan$run_all_with_data()` |  | [Case study, part 2: one pipeline over every registry](https://www.rwhite.no/plnr/articles/case-study-pipeline.html#one-action-function) |
 | `Plan$run_all_with_data()` | `Plan$run_one_with_data()` | [Which analyses can share data?](https://www.rwhite.no/plnr/articles/inputs.html#keep-the-data-you-checked) |
-| `Plan$run_all()` |  | [Your first plan in R](https://www.rwhite.no/plnr/articles/tutorials.html#check-the-calculation) |
+| `Plan$run_all()` |  | [Your first plan in R](https://www.rwhite.no/plnr/articles/tutorials.html#match-each-result-to-a-group) |
 | `Plan$run_one()` |  | [Your first plan in R](https://www.rwhite.no/plnr/articles/tutorials.html#check-the-calculation) |
 | `Plan$set_progress()` | `Plan$set_progressor()` | [Running analyses in parallel](https://www.rwhite.no/plnr/articles/parallel.html#choose-where-to-show-progress) |
 | `Plan$set_use_foreach()` |  | [Running analyses in parallel](https://www.rwhite.no/plnr/articles/parallel.html#socket-workers-with-foreach) |
