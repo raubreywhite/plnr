@@ -4,6 +4,61 @@
   const buttons = stages.selectAll("[role=group] button");
   const play = stages.select(".play");
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+
+  function countdown(figure, before, advance) {
+    const clock = figure.insert("div", before).attr("class", "timing")
+      .attr("role", "timer").attr("aria-label", "Time to the next step");
+    const bar = clock.append("span").append("i");
+    const label = clock.append("span");
+    let duration = 0, remaining = 0, previous, frame;
+    let visible = false, running = false;
+
+    function paint() {
+      bar.style("transform", "scaleX(" + (1 - remaining / duration) + ")");
+      const text = Math.ceil(remaining / 1000) + "s";
+      if (label.text() !== text) label.text(text);
+    }
+    function tick() {
+      const now = performance.now();
+      remaining -= now - previous;
+      previous = now;
+      if (remaining <= 0) return advance();
+      paint();
+      frame = requestAnimationFrame(tick);
+    }
+    function sync() {
+      cancelAnimationFrame(frame);
+      clock.style("visibility", duration ? "visible" : "hidden");
+      if (!duration) return;
+      paint();
+      if (running && visible && !document.hidden) {
+        previous = performance.now();
+        frame = requestAnimationFrame(tick);
+      }
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      const height = Math.min(entry.rootBounds.height, entry.boundingClientRect.height);
+      const inView = entry.isIntersecting && entry.intersectionRect.height >= 0.8 * height;
+      if (visible === inView) return;
+      visible = inView;
+      sync();
+    }, {rootMargin: "-56px 0px -8px", threshold: Array.from({length: 101}, (_, i) => i / 100)});
+    observer.observe(figure.node());
+    document.addEventListener("visibilitychange", sync);
+    return (on, ms) => {
+      running = on;
+      if (ms !== undefined) remaining = duration = ms;
+      sync();
+    };
+  }
+
+  const planTitle = flow.insert("div", ".stages").attr("class", "scene-title");
+  const titles = [
+    "Two analyses of the same data",
+    "Inputs to each function call",
+    "An argset for each age group",
+    "Total visits by age group"
+  ];
   const captions = [
     "A plan specifies the data sources and the analyses to run. Here both analyses use the same data. Each returns its own result.",
     "Each analysis pairs an argument set (argset) with an action function. The function takes two inputs, the shared data and its own argset.",
@@ -20,6 +75,7 @@
   flow.select("svg").attr("role", "group");
   function correction() {
     const monday = corrected ? 9 : 8;
+    planTitle.text(corrected ? "One more visit in the 0–17 group" : titles[3]);
     clinic.select("text").text("Ages 0–17 · " + monday + ", 12");
     child.select("[data-task]").attr("data-value", monday + " + 12").text(monday + " + 12");
     child.select(".answer").text((monday + 12) + " visits");
@@ -52,12 +108,15 @@
       }
     });
   let step = 0;
-  let timer;
   let playing = false;
-  let visible = false;
+  const planClock = countdown(flow, "svg", () => {
+    show(step + 1);
+    playback(step !== 3, true);
+  });
 
   function show(next) {
     step = next;
+    planTitle.text(titles[step]);
     const simple = step === 0;
     clinic.attr("role", step === 3 ? "button" : null).attr("tabindex", step === 3 ? 0 : null);
     if (step !== 3) clinic.attr("aria-label", null);
@@ -82,7 +141,8 @@
     if (reduced.matches) return;
     function reveal(selector, delay) {
       flow.selectAll(selector).each(function() {
-        this.animate([{opacity: 0}, {opacity: 1}], {duration: 480, delay, fill: "backwards"});
+        this.animate([{opacity: 0, transform: "translateY(5px)"}, {opacity: 1, transform: "translateY(0)"}],
+          {duration: 480, delay, fill: "backwards", easing: "ease-out"});
       });
     }
     function trace(selector, delay) {
@@ -102,36 +162,22 @@
     }
   }
 
-  function playback(on) {
-    clearInterval(timer);
+  function playback(on, reset = false) {
     playing = on;
     play.text(on ? "Pause" : step === 3 ? "Replay" : "Play");
-    if (on && visible) {
-      timer = setInterval(() => {
-        show(step + 1);
-        if (step === 3) playback(false);
-      }, 6500);
-    }
+    planClock(on, step === 3 ? 0 : reset ? 6500 : undefined);
   }
   buttons.each(function(_, i) {
-    d3.select(this).on("click", () => { show(i); playback(false); });
+    d3.select(this).on("click", () => { show(i); playback(false, true); });
   });
   play.on("click", () => {
-    if (step === 3) { corrected = false; correction(); show(0); }
-    playback(!playing);
+    const replay = step === 3;
+    if (replay) { corrected = false; correction(); show(0); }
+    playback(!playing, replay);
   });
   stages.property("hidden", false);
   show(reduced.matches ? 3 : 0);
-  playback(!reduced.matches);
-  function watchFigure(figure, update) {
-    const observer = new IntersectionObserver(([entry]) => update(entry.isIntersecting),
-      {rootMargin: "-64px 0px"});
-    observer.observe(figure.select("svg").node());
-  }
-  watchFigure(flow, on => {
-    visible = on;
-    playback(playing);
-  });
+  playback(!reduced.matches, true);
   d3.select('main a[href="#plan-flow"]').on("click", () => {
     show(3);
     playback(false);
@@ -142,6 +188,7 @@
   });
 
   const report = d3.select("#regional-plan");
+  const reportTitle = report.insert("div", ".modes").attr("class", "scene-title");
   const svg = report.select("svg");
   const rules = report.select(".rules");
   const regions = [
@@ -151,25 +198,35 @@
     {name: "West", mon: 11, tue: 8}
   ];
   const scenes = [
-    "North counts visits on both days. Each mark represents one visit.",
-    "South needs its own report. The analyst copies north.R and changes the file it reads.",
-    "East gets another copy. All three scripts include Monday and Tuesday.",
-    "The report changes to Monday only. East still includes four Tuesday visits. Select a script’s period to change just that script.",
-    "Each region has its own argset. Change the period for all regions, or select South to correct one file."
+    {title: "North’s visits over two days", size: 1, both: true,
+      caption: "Each mark represents one visit. North recorded 8 visits on Monday and 12 on Tuesday."},
+    {title: "Copying north.R for South", size: 2, both: true,
+      caption: "The analyst changes the file the script reads. South’s 15 visits on Monday and 18 on Tuesday give 33."},
+    {title: "A third script for East", size: 3, both: true,
+      caption: "All three scripts add the counts for Monday and Tuesday. East recorded 6 visits on Monday and 4 on Tuesday."},
+    {title: "Only East includes Tuesday", size: 3,
+      caption: "The report changes to Monday only. The analyst edits north.R and south.R but misses east.R."},
+    {title: "East and West include Tuesday", size: 4,
+      caption: "The analyst copies east.R for West. West’s report includes 8 Tuesday visits, giving 19 instead of 11."},
+    {title: "Monday only in all four regions", size: 4, shared: true,
+      caption: "The plan calls the same function for each region. It counts Monday’s visits, so East reports 6 and West reports 11."},
+    {title: "South’s Monday count rises from 15 to 16", size: 4, shared: true, corrected: true,
+      caption: "The clinic corrects its file. Running the same plan again changes only the total for South."}
   ];
   let scene, shared, commonPeriod, active;
   let running = false;
-  let inView = false;
-  let timeout;
+  const reportClock = countdown(report, ".network", () => present(scene + 1));
 
   function correctSouth() {
     stopReport();
     const south = regions[1];
     south.mon = south.mon === 15 ? 16 : 15;
-    drawReport("South now has " + south.mon + " visits on Monday. Its file changed. The reporting period and the other totals stay the same.");
+    drawReport("South’s Monday count",
+      "South now has " + south.mon + " visits on Monday. The reporting period and the other totals stay the same.");
   }
 
-  function drawReport(explanation) {
+  function drawReport(title, explanation) {
+    reportTitle.text(title);
     const n = active.length;
     const x = i => 440 * (i + 0.5) / n;
     const both = d => shared ? commonPeriod : d.both;
@@ -238,15 +295,29 @@
       this.animate(previous == null ? [{opacity: 0}, {opacity: 1}] :
         [{transform: "translateX(" + previous + "px)"}, {transform: "translateX(" + center + "px)"}],
         {duration: 330, easing: "ease-out"});
-      file.select(".visit-total").node().animate([{opacity: 0}, {opacity: 1}],
-        {duration: 350, delay: 1300, fill: "backwards"});
+      file.select(".visit-total").node().animate(
+        [{opacity: 0, transform: "translateY(6px)"}, {opacity: 1, transform: "translateY(0)"}],
+        {duration: 350, delay: 1300, fill: "backwards", easing: "ease-out"});
     });
 
+    rules.selectAll(".departing").remove();
+    const split = !rules.select(".shared").empty() && !shared;
     const choices = rules.selectAll("button").data(shared ? [regions[0]] : active).join(enter => {
       const button = enter.append("button").attr("type", "button");
       button.append("b");
       button.append("span");
+      if (split && !reduced.matches) button.each(function(_, i) {
+        this.animate([{left: "50%", opacity: 0}, {left: x(i) / 4.4 + "%", opacity: 1}],
+          {duration: 420, easing: "ease-in-out"});
+      });
       return button;
+    }, update => update, exit => {
+      if (reduced.matches || !shared) return exit.remove();
+      exit.classed("departing", true).attr("inert", "").each(function() {
+        const merge = this.animate([{left: this.style.left, opacity: 1}, {left: "50%", opacity: 0}],
+          {duration: 420, easing: "ease-in-out", fill: "forwards"});
+        merge.onfinish = () => this.remove();
+      });
     });
     choices.style("left", (_, i) => (shared ? 50 : x(i) / 4.4) + "%")
       .style("width", (shared ? 54 : Math.min(32, 94 / n)) + "%")
@@ -255,58 +326,45 @@
         stopReport();
         if (shared) commonPeriod = !commonPeriod;
         else d.both = !d.both;
-        drawReport(shared ? "One edit changes the period for every region." :
-          "Only " + d.name + " changed. Each other script still uses its own reporting period.");
+        drawReport((both(d) ? "Both days in " : "Monday only in ") + (shared ? "all regions" : d.name),
+          shared ? "One edit changes the period for every region." :
+            "Only " + d.name + " changed. Each other script still uses its own reporting period.");
       });
     choices.select("b").text(d => shared ? "Action function" : d.name.toLowerCase() + ".R");
     choices.select("span").text(d => both(d) ? "Both days" : "Monday");
     report.select(".scripts").text(["", "One script", "Two scripts", "Three scripts", "Four scripts"][n]).attr("aria-pressed", !shared);
     report.select(".common").attr("aria-pressed", shared);
-    report.select(".west").property("disabled", n < 3).text(n === 4 ? "Remove West" : "Add West");
     report.select("figcaption span").text(explanation);
     report.select(".visually-hidden").text(" " + active.map(d => d.name + " " + total(d) + " visits").join(", "));
   }
 
   function stopReport() {
     running = false;
-    clearTimeout(timeout);
+    reportClock(false, 0);
     report.select(".play").text("Replay");
-  }
-  function schedule() {
-    clearTimeout(timeout);
-    if (running && inView) timeout = setTimeout(() => present(scene + 1), scene === 3 ? 5400 : 3300);
   }
   function present(i) {
     scene = i;
-    shared = i === 4;
+    const current = scenes[i];
+    shared = Boolean(current.shared);
     commonPeriod = false;
-    active = regions.slice(0, Math.min(i + 1, 3));
-    active.forEach(d => { d.both = i < 3 || d.name === "East"; });
-    if (shared) stopReport();
-    drawReport(scenes[i]);
-    schedule();
+    regions[1].mon = current.corrected ? 16 : 15;
+    active = regions.slice(0, current.size);
+    active.forEach(d => { d.both = current.both || d.name === "East" || d.name === "West"; });
+    if (i === scenes.length - 1) stopReport();
+    drawReport(current.title, current.caption);
+    if (running) reportClock(true, current.both ? 4800 : 6500);
   }
   report.selectAll(".scripts, .common").on("click", function() {
     stopReport();
     shared = this.classList.contains("common");
-    if (active.length < 3) present(shared ? 4 : 3);
-    else drawReport(shared ? "The plan calls one function with each region’s argset. Select its period to change every report." :
+    drawReport(shared ? "A shared reporting period" : "Reporting periods by script",
+      shared ? "The plan calls one function with each region’s argset. Select its period to change every report." :
       "Each script controls its own reporting period. Select a period to edit one script.");
   });
-  report.select(".west").on("click", () => {
-    stopReport();
-    if (active.length === 4) {
-      active.pop();
-      drawReport("West is out of the report. The other three results stay the same.");
-    } else {
-      regions[3].both = regions[2].both;
-      active.push(regions[3]);
-      drawReport(shared ? "West needs a file and another argset. The shared function already knows which days to count." :
-        "The analyst copied east.R for West. West inherits East’s period. Edit either copy and the other stays unchanged.");
-    }
-  });
   function pauseReport() {
-    stopReport();
+    running = false;
+    reportClock(false);
     report.select(".play").text("Play");
   }
   report.on("focusin", event => {
@@ -315,26 +373,22 @@
   report.select(".play").on("click", () => {
     if (running) return pauseReport();
     running = true;
-    if (report.select(".play").text() === "Replay") { regions[1].mon = 15; present(0); }
-    else schedule();
+    if (report.select(".play").text() === "Replay") present(0);
+    else reportClock(true);
     report.select(".play").text("Pause");
   });
   report.property("hidden", false);
   d3.select("#script-example").property("hidden", true);
-  if (reduced.matches) present(3);
+  if (reduced.matches) present(scenes.length - 1);
   else {
     running = true;
     report.select(".play").text("Pause");
     present(0);
   }
-  watchFigure(report, on => {
-    inView = on;
-    schedule();
-  });
   reduced.addEventListener("change", () => {
     if (reduced.matches) {
-      stopReport();
       report.node().getAnimations({subtree: true}).forEach(a => a.cancel());
+      present(scenes.length - 1);
     }
   });
 })();

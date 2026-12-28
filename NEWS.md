@@ -2,7 +2,8 @@
 
 ## Documentation
 
-- Animated the change from separate scripts to a shared function and traced a correction through the clinic plan.
+- Animated the regional reports through West’s arrival and South’s correction. Added step titles and a countdown to the introduction.
+- Traced a correction through the clinic plan.
 - Compared missing and zero counts, checked simulation inputs and traced late reports through the surveillance examples.
 - Kept console debugging inside the action function.
 - Revised the article examples and added interactive figures for regional counts, reporting delays and parallel tasks.

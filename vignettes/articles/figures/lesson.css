@@ -26,7 +26,7 @@
 .plnr-figure .grouping button { padding: .65rem .15rem; display: grid; align-items: center; grid-template-rows: 1fr auto auto }
 .plnr-figure .grouping svg { max-width: 10rem; margin: .25rem auto }
 #plan-flow, #regional-plan { max-width: 34rem; margin-inline: auto; container-type: inline-size }
-#plan-flow .stages:not([hidden]) { display: grid; grid-template-columns: 4fr 1fr; margin-bottom: 1rem }
+#plan-flow .stages:not([hidden]) { display: grid; grid-template-columns: 4fr 1fr }
 #plan-flow .stages [role=group] { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)) }
 #plan-flow button { min-width: 0; font-size: clamp(.85rem, 4cqi, 1rem); padding: 0; border: 0; border-bottom: 2px solid var(--rule) }
 #plan-flow button[aria-pressed=true] { border-color: var(--accent) }
@@ -52,7 +52,7 @@
 #regional-plan .modes { display: grid; grid-template-columns: 2fr 2fr 1fr }
 #regional-plan button { font-size: clamp(.88rem, 4cqi, 1rem); padding: 0; border: 0; border-bottom: 2px solid var(--rule) }
 #regional-plan button[aria-pressed=true] { border-color: var(--accent) }
-#regional-plan .network { position: relative; margin-top: .8rem }
+#regional-plan .network { position: relative; isolation: isolate }
 #regional-plan svg { font: 18px var(--bs-body-font-family); text-anchor: middle }
 #regional-plan .name { font-weight: 650 }
 #regional-plan .visit-total { font: 600 30px var(--bs-body-font-family); fill: var(--mon) }
@@ -66,12 +66,9 @@
 #regional-plan .rules button b { display: block; font-weight: 600 }
 #regional-plan .rules button span { text-decoration: underline; text-underline-offset: .2em; color: var(--accent) }
 #regional-plan .rules .shared { background: #d2e5e5; border-color: #709492 }
-#regional-plan .rules button:hover, #clinic-plan:hover .edit { background: white; fill: white }
-#regional-plan .key { display: flex; align-items: center; gap: 1rem; font-size: .95rem; border-block: 1px solid var(--rule) }
+#regional-plan .key { display: flex; justify-content: center; gap: 1.5rem; padding: .5rem 0; font-size: .95rem; border-block: 1px solid var(--rule) }
 #regional-plan .key span::before { content: ""; display: inline-block; width: .72em; height: .72em; background: var(--mon); margin-right: .3em; border-radius: 50% }
 #regional-plan .key span + span::before { background: var(--tue); border-radius: 1px }
-#regional-plan .west { margin-left: auto; border: none; text-decoration: underline; text-underline-offset: .2em }
-#regional-plan .west:disabled { visibility: hidden }
 #regional-plan figcaption { min-height: 5.6em; font: inherit; color: inherit; margin: .7rem 0; text-align: left }
 #regional-plan .input[role=button] { cursor: pointer }
 #regional-plan .input rect { fill: #fffaf3; stroke: #ac9182 }
@@ -80,6 +77,41 @@
 #regional-plan .input[role=button]:focus-visible rect { stroke: var(--accent); stroke-width: 3 }
 #clinic-plan:focus { outline: none }
 #regional-plan .input:focus { outline: none }
+:is(#plan-flow, #regional-plan) .scene-title {
+  font-size: clamp(1.08rem, 5.3cqi, 1.4rem); font-weight: 650; line-height: 1.25;
+  text-align: left; text-wrap: balance; margin-bottom: .6rem;
+}
+:is(#plan-flow, #regional-plan) .timing {
+  display: grid; grid-template-columns: 1fr auto; align-items: center; gap: .7rem; height: 2rem;
+  color: var(--accent); font-size: .9rem; font-variant-numeric: tabular-nums;
+}
+:is(#plan-flow, #regional-plan) .timing span:first-child { background: var(--rule); height: 3px }
+:is(#plan-flow, #regional-plan) .timing i { display: block; height: 100%; background: currentColor; transform-origin: left }
+@media (prefers-reduced-motion: reduce) {
+  :is(#plan-flow, #regional-plan) .timing span:first-child { visibility: hidden }
+}
+#plan-flow .source rect, #plan-flow .analysis, #plan-flow .data, #plan-flow .action, #plan-flow .argset {
+  filter: drop-shadow(0 2px 2px #38231121);
+}
+#regional-plan .rules button {
+  box-shadow: 0 1px 2px #38231124, 0 4px 9px -3px #38231138, inset 0 1px #ffffffa6;
+}
+#regional-plan .rules .shared { box-shadow: 0 1px 2px #193b3926, 0 6px 12px -4px #193b3959, inset 0 1px #ffffffab }
+#regional-plan .rules .departing { pointer-events: none; z-index: -1 }
+#regional-plan .input rect, #clinic-plan .edit { filter: drop-shadow(0 2px 2px #38231138) }
+#regional-plan .rules button:is(:hover,:focus-visible) {
+  background: #fffdf8;
+  box-shadow: 0 2px 3px #3823111a, 0 8px 15px -4px #3823114d;
+}
+#regional-plan .rules button:active { box-shadow: inset 0 1px 4px #38231136 }
+#clinic-plan:hover .edit { fill: white }
 @media (prefers-reduced-motion: no-preference) {
-  #regional-plan .rules button { transition: left .33s ease, width .33s ease, background-color .33s }
+  #regional-plan .rules button {
+    transition: left .42s ease-in-out, width .42s ease-in-out, background-color .3s, box-shadow .2s, translate .2s;
+  }
+  #regional-plan .rules button:is(:hover,:focus-visible) { translate: 0 -2px }
+  #regional-plan .rules button:active { translate: 0 1px }
+  #regional-plan .input[role=button], #clinic-plan[role=button] { transition: transform .2s }
+  #regional-plan .input[role=button]:is(:hover,:focus-visible), #clinic-plan[role=button]:is(:hover,:focus-visible) { transform: translateY(-2px) }
+  #regional-plan .input[role=button]:active, #clinic-plan[role=button]:active { transform: translateY(1px) }
 }
