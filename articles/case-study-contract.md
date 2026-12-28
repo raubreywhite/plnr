@@ -1,25 +1,27 @@
 # Case study, part 1: a contract for each registry
 
-**What you’ll learn** Convert registry data to a common format and
-detect invalid reporting dates and duplicate counts.
+**What you’ll learn** Check registry extracts for duplicate counts and
+reporting dates that precede the week of admission.
 
-A hospital reports admissions for the same week in two batches. Would
-you count both? Check when each batch arrived.
+Hospitals sometimes report admissions weeks after patients arrive. The
+admission week determines where to count each admission. The reporting
+date tells us when the registry received it.
 
-| Week of admission | Reported | Decision for the same series |
-|----|----|----|
-| 2024-03 | 15 January | Keep the first batch. |
-| 2024-03 | 22 January | Add the later arrivals. |
-| 2024-03 | 22 January again | Check for a duplicate before adding anything. |
+These batches cover the same indicator, location, age group and sex.
 
-The reader combines each day’s arrivals into one count for the series
-and week. Two records with the same reporting date would violate that
-rule.
+| Admission week | Reported in 2024 | Action                        |
+|----------------|------------------|-------------------------------|
+| 2024-03        | 15 January       | Count the first batch.        |
+| 2024-03        | 22 January       | Add admissions reported late. |
+| 2024-03        | 22 January again | Check for a duplicate.        |
 
-The
-[pipeline](https://www.rwhite.no/plnr/articles/case-study-pipeline.md)
-reads consultations, admissions and tests in one format. A series is one
-combination of indicator, location, age and sex.
+The reader aggregates admissions by indicator, location, age and sex.
+This combination defines a series. For a given series and admission
+week, the reader returns one count per reporting date.
+
+The [surveillance
+plan](https://www.rwhite.no/plnr/articles/case-study-pipeline.md)
+expects the same format for consultations and tests.
 
 ## Synthetic inputs
 
@@ -30,8 +32,8 @@ the registry late.
 
 Save
 [case-study-registries.R](https://raw.githubusercontent.com/raubreywhite/plnr/main/vignettes/articles/case-study-registries.R)
-in your working directory. The script uses data.table and cstime. Run
-this command first to create the example tables, readers and validator.
+in your working directory. The script uses data.table and cstime. Run it
+to create the example tables, readers and validator.
 
 ``` r
 source("case-study-registries.R")
@@ -134,9 +136,9 @@ reported so far.
 | `location_code` | The location, for example `national` or `district_a`. |
 | `age`, `sex` | The stratum. `total` where the registry does not split by it. |
 | `isoyearweek_reference` | The ISO week the count belongs to, for example `2024-03`. |
-| `reporting_date` | The reporting date: the date the count reached the registry. |
+| `reporting_date` | The date the count reached the registry. |
 | `numerator` | The count. |
-| `denominator` | The count that the numerator is a share of, for example all tests. `NA` where none exists. |
+| `denominator` | The total, such as all tests for a count of positive tests. Use `NA` if there is no denominator. |
 
 1.  The table MUST have the 8 columns above. It MAY have more, and the
     methods ignore them.
@@ -299,8 +301,7 @@ check_contract <- function(d, registry) {
 }
 ```
 
-`check_contract()` returns the data unchanged when the data meets the
-contract.
+If a table meets the contract, `check_contract()` returns it unchanged.
 
 ``` r
 d_gp <- check_contract(get_data_gp(), "gp")
@@ -316,10 +317,29 @@ rbindlist(lapply(list(gp = d_gp, hosp = d_hosp, lab = d_lab), function(d) {
 #> 3:      lab 13140          2         1
 ```
 
-## What fails the checks?
+## Late reports
 
-Repeat one hospital record with the same reporting date. Which rule
-catches it?
+The hospital extract contains national counts of admissions for severe
+acute respiratory infection. Each column below includes reports received
+by the end of that Sunday. A blank means that the admission week had yet
+to start.
+
+|         | Week    | 07 Jan | 14 Jan | 21 Jan |
+|:--------|:--------|-------:|-------:|-------:|
+| 2024-01 | 2024-01 |     24 |     42 |     45 |
+| 2024-02 | 2024-02 |        |     27 |     37 |
+| 2024-03 | 2024-03 |        |        |     27 |
+
+![](data:image/svg+xml;base64,PHN2ZyBhcmlhLWhpZGRlbj0idHJ1ZSIgZGF0YS1jb3VudHM9IjI0LCwsNDIsMjcsLDQ1LDM3LDI3Ij48L3N2Zz4=)
+
+By 7 January the registry had received 24 reports of admissions in the
+first week of 2024. Another 18 arrived the following week and three more
+the week after that. All 45 admissions belong to the first week. Adding
+the cumulative totals would count early reports more than once.
+
+## Duplicate counts and invalid dates
+
+Copy the first hospital record, including its reporting date.
 
 ``` r
 duplicate <- rbind(d_hosp, d_hosp[1])
@@ -333,8 +353,8 @@ conditionMessage(problem)
 Rule 5 detects the repeated key. Check the source before discarding
 either record.
 
-Now the hospital sends a factor for location and reports an admission
-before its reference week.
+A single file can contain several errors. Here the location is a factor
+and the reporting date falls before the week of admission.
 
 ``` r
 broken <- get_data_hosp()
@@ -349,7 +369,10 @@ problem_text
 #> [1] "registry hosp breaks rule 2: a key column is not character; rule 6: a count is reported before its reference week"
 ```
 
-Rule 2 catches the column type. Rule 6 catches the early date. Fix both
-in the reader.the same validator in the registry package tests. The
+Rule 2 requires a character column for location. Rule 6 rules out the
+early date. Check the date against the source before correcting the
+reader.
+
+Use the same validator in the registry package tests. The
 [pipeline](https://www.rwhite.no/plnr/articles/case-study-pipeline.md)
 uses the checked tables to choose between counts and rates.

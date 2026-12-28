@@ -1,7 +1,7 @@
 # Running analyses in parallel
 
-**What you’ll learn** Choose a worker setup for your system, check the
-results against a sequential run and track progress.
+**What you’ll learn** Run a simulation on several R workers and compare
+the estimates with a sequential run.
 
 **Functions** `Plan$run_all_parallel()`, `Plan$set_use_foreach()`,
 `Plan$clone()`, `Plan$set_verbose()`, `Plan$run_all_progress()`,
@@ -10,17 +10,17 @@ results against a sequential run and track progress.
 
 **Related variants** `Plan$set_progressor()`
 
-A simulation takes a mean and a median from each sample. Can you start
-the next sample while the first is still running?
+This simulation draws four samples and calculates a mean and a median
+for each. The two estimates for a sample use the same observations.
+Different samples can run in separate R processes.
 
-A worker is a separate R process. A task is a group of analyses that one
-worker runs together. Analyses that share a [data
+Each R process that takes on work is a **worker**. The unit of work is a
+**task**. Analyses that share a [data
 key](https://www.rwhite.no/plnr/articles/inputs.html#when-the-sample-must-change)
-stay in the same task.
+stay in the same task so the worker can load those data once.
 
-Do you get the same estimates when several R processes share the work?
-Run the plan sequentially with `run_all()` and save the results. Compare
-each parallel run with those results.
+Start with a sequential run. Save its eight estimates and compare them
+with the results from the method for your system.
 
 | Method | Where the work runs |
 |----|----|
@@ -59,26 +59,36 @@ unlist(reference)
 
 ## How keys limit parallelism
 
-Four replicates give eight estimates. The key of `draw()` is `sim`. The
-mean and median for each replicate share a sample. How many tasks could
-run independently?
+The data function `draw()` takes the replicate number, `sim`, as its
+key. That gives four independent tasks, one per sample.
 
-Share a second input by measure
-![](data:image/svg+xml;base64,PHN2ZyB2aWV3Ym94PSIwIDAgMzA0IDI1MiIgYXJpYS1oaWRkZW49InRydWUiIHN0eWxlPSJkaXNwbGF5OmJsb2NrO21heC13aWR0aDozMHJlbTt3aWR0aDoxMDAlO21hcmdpbjoxcmVtIGF1dG87Zm9udC1zaXplOjE1cHgiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiMyMzFjMTYiIGRhdGEtbWVhbj0iMC4xMDksLTAuMDMxLDAuMDExLDAuMDk3IiBkYXRhLW1lZGlhbj0iMC4xMTQsLTAuMTQwLDAuMDM0LC0wLjAxNCI+PC9zdmc+)
+A second data source can tie those tasks together. Suppose it supplies
+one label for all means and another for all medians. The means now share
+a key across samples. Each mean also shares its sample with the
+corresponding median. All eight analyses belong to one task.
 
-| Inputs that analyses share | Tasks | What runs together |
-|----|---:|----|
-| Sample by replicate | 4 | Each pair uses one sample. |
-| Sample by replicate and a second input by measure | 1 | All four pairs share data through the other analyses. |
+Workers 1 2 4
 
-Follow the mean for sample 1. It shares a sample with its median. Now
-give all the means one common input and all the medians another. The
-mean for sample 1 connects to the mean for sample 2, which connects to
-its median. The same links reach every sample.
+Replay
 
-Try adding labels as the second source. The labels change how plnr
-groups work. The estimates should stay in their original order with the
-same values.
+Share labels by measure
+
+![](data:image/svg+xml;base64,PHN2ZyBhcmlhLWhpZGRlbj0idHJ1ZSIgZGF0YS1tZWFuPSIwLjEwOSwtMC4wMzEsMC4wMTEsMC4wOTciIGRhdGEtbWVkaWFuPSIwLjExNCwtMC4xNDAsMC4wMzQsLTAuMDE0Ij48L3N2Zz4=)
+
+Each block represents the mean and median of one sample. The schedule
+assumes equal work per sample. Worker assignments and timings are
+illustrative.
+
+| Workers available | Sample keys only             | With shared labels       |
+|------------------:|------------------------------|--------------------------|
+|                 1 | All four samples in sequence | All four in one task     |
+|                 2 | Two samples per worker       | One worker runs all four |
+|                 4 | One sample per worker        | One worker runs all four |
+
+The plan returns results in the order of the analyses, even if the
+workers finish in a different order. The added labels affect which
+analyses run together. The estimates stay the same because `estimate()`
+uses only the sample.
 
 ``` r
 linked <- p$clone()
@@ -86,8 +96,7 @@ linked$add_data("label", fn = function(measure) toupper(measure))
 stopifnot(identical(linked$run_all(), reference))
 ```
 
-With one task, extra workers cannot divide the work further. Use the
-original plan `p` below. Choose the method for your system.
+Use the original four-task plan `p` for the parallel runs.
 
 ## Forked processes
 
@@ -137,17 +146,16 @@ The clone keeps the original plan sequential. The cleanup resets the
 session’s foreach backend to sequential execution. It does not restore
 an earlier backend.
 
-Registration alone leaves a default plan sequential. With
+Registering workers leaves a default plan sequential. With
 `use_foreach = NULL`, plnr selects foreach when progressr is installed
 and the backend has multiple workers.
 
 ## Progress
 
-Use `verbose = TRUE` for a sequential progress bar. Forked runs use the
-pbmcapply bar, which counts groups for keyed data. For a foreach backend
-that forwards progress conditions, install progressr and use
-`run_all_progress()`. The socket example above makes no assumption about
-live progress from workers.
+Use `verbose = TRUE` for a sequential progress bar. For keyed data, the
+pbmcapply bar counts groups of analyses. If the foreach backend forwards
+progress conditions, install progressr and use `run_all_progress()`.
+Some backends report progress only after the workers finish.
 
 ``` r
 p$set_verbose(TRUE)

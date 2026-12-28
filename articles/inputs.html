@@ -97,21 +97,21 @@
 
     
     
-<p><strong>What you’ll learn</strong> Decide when to keep a copy of the
-data and when to load a new sample.</p>
+<p><strong>What you’ll learn</strong> Reproduce a clinic report from a
+saved extract and reuse each simulated sample for two outcomes.</p>
 <p><strong>Functions</strong> <code>Plan$get_data()</code>,
 <code>Plan$run_all_with_data()</code></p>
 <p><strong>Related
 variants</strong> <code>Plan$run_one_with_data()</code></p>
-<p>You checked the <a href="tutorials.html">clinic report</a> yesterday.
-This morning the clinic corrected the first count from 8 to 9. Which
-data will reproduce yesterday’s report?</p>
+<p>The <a href="tutorials.html">clinic report</a> gave 20 visits by
+children. After a correction to Monday’s count, the same calculation
+gives 21. Reproducing the published figure requires the original
+data.</p>
 <div class="section level2">
 <h2 id="keep-the-data-you-checked">Keep the data you checked<a class="anchor" aria-label="anchor" href="#keep-the-data-you-checked"></a>
 </h2>
-<p>Keep the extract you inspected. You can rerun the calculation on that
-extract even after the file changes. Run the setup to create the
-original plan <code>p</code> and its <code>results</code>.</p>
+<p>Run the setup to create the original plan <code>p</code> and its
+<code>results</code>.</p>
 <details><summary>
 Set up the clinic plan in a fresh R session
 </summary><div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
@@ -188,14 +188,15 @@ Set up the clinic plan in a fresh R session
 <span><span class="co">##           &lt;char&gt;          &lt;int&gt; &lt;list&gt;    &lt;num&gt;</span></span>
 <span><span class="co">## 1:      children              1   0-17       20</span></span>
 <span><span class="co">## 2:        adults              2    18+       33</span></span></code></pre>
-</details><p>Use <code>direct</code> for an existing dataset. For a file or
-database, give <code>add_data()</code> a function with <code>fn</code>
-or <code>fn_name</code>. A function without required arguments runs once
-per call to <code>run_all()</code>. Each call to <code>get_data()</code>
-or <code>run_one()</code> loads the data afresh.</p>
-<p>If you inspect the data first, pass that same list to
-<code>run_all_with_data()</code>. This keeps the inputs fixed even if
-the source changes.</p>
+</details><p>The clinic example uses <code>direct</code> because the table is
+already in memory. For a file or database, supply a reader with
+<code>fn</code> or <code>fn_name</code>. A reader without required
+arguments runs once per call to <code>run_all()</code>. Separate calls
+to <code>get_data()</code> and <code>run_one()</code> each run the
+reader again.</p>
+<p>Pass the list from <code>get_data()</code> to
+<code>run_all_with_data()</code> to use the exact records you
+inspected.</p>
 <div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">snapshot</span> <span class="op">&lt;-</span> <span class="va">p</span><span class="op">$</span><span class="fu">get_data</span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="va">snapshot</span><span class="op">$</span><span class="va">visits</span><span class="op">$</span><span class="va">age</span><span class="op">)</span></span></code></pre></div>
@@ -203,7 +204,8 @@ the source changes.</p>
 <div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="va">results</span>, <span class="va">p</span><span class="op">$</span><span class="fu">run_all_with_data</span><span class="op">(</span><span class="va">snapshot</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## [1] TRUE</span></span></code></pre>
-<p>Apply the correction to a copy. Which result changes?</p>
+<p>Change Monday’s count for children from 8 to 9 in a copy of the
+extract.</p>
 <div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">updated</span> <span class="op">&lt;-</span> <span class="va">snapshot</span></span>
 <span><span class="va">updated</span><span class="op">$</span><span class="va">visits</span><span class="op">$</span><span class="va">visits_n</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fl">9</span></span>
@@ -213,8 +215,9 @@ the source changes.</p>
 <pre><code><span><span class="co">##      group saved corrected</span></span>
 <span><span class="co">## 1 Children    20        21</span></span>
 <span><span class="co">## 2   Adults    33        33</span></span></code></pre>
-<p>The children’s total rises from 20 to 21. The adult total stays at
-33. Rerun just the children’s analysis on the saved extract.</p>
+<p>Both versions give 33 visits by adults. To reproduce the original
+total for children, pass the saved extract to
+<code>run_one_with_data()</code>.</p>
 <div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">checked</span> <span class="op">&lt;-</span> <span class="va">p</span><span class="op">$</span><span class="fu">run_one_with_data</span><span class="op">(</span><span class="st">"children"</span>, <span class="va">snapshot</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="va">checked</span> <span class="op">==</span> <span class="fl">20</span>, <span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="va">results</span>, <span class="va">p</span><span class="op">$</span><span class="fu">run_all_with_data</span><span class="op">(</span><span class="va">snapshot</span><span class="op">)</span><span class="op">)</span>,</span>
@@ -226,12 +229,12 @@ the source changes.</p>
 <div class="section level2">
 <h2 id="when-the-sample-must-change">When the sample must change<a class="anchor" aria-label="anchor" href="#when-the-sample-must-change"></a>
 </h2>
-<p>What if you pass the same saved sample to every replicate of a
-simulation? Each replicate would reuse the same participants. You need a
-fresh sample for each replicate, but you want both outcomes measured on
-the same people.</p>
-<p>Compare a scenario with no effect (<code>null</code>) against one
-with an effect (<code>real</code>). Combine each scenario with three
+<p>In a simulation, reusing one extract for every replicate would give
+the same participants each time. Each replicate needs a fresh sample.
+Within a replicate, both outcomes refer to the same people.</p>
+<p>In the <code>null</code> scenario, neither outcome depends on
+<code>x</code>. In the <code>real</code> scenario, only outcome
+<code>a</code> depends on <code>x</code>. Pair each scenario with three
 replicates, as in <a href="adding_analyses.html#every-combination">the
 combinations example</a>.</p>
 <table class="table">
@@ -266,9 +269,9 @@ Null, replicate 1<br>Sample N1
 </div>
 <figcaption>
 Both outcomes use the observations from sample N1.
-</figcaption></figure><p>The scenario and replicate together identify the sample. This pair is
-the data <strong>key</strong>. The outcome changes only the analysis.
-How often should the plan load data for all the combinations?</p>
+</figcaption></figure><p>The scenario and replicate together identify a dataset. This pair is
+the data <strong>key</strong>. Changing the outcome changes the
+calculation on that dataset.</p>
 <p>The required arguments of the data function, except <code>...</code>,
 are its key fields. Each argset MUST supply them. The plan compares
 their types and values exactly, so <code>1</code> and <code>1L</code>
@@ -299,10 +302,10 @@ give different keys.</p>
 <span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>analyses <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">estimates</span><span class="op">)</span>, datasets <span class="op">=</span> <span class="va">n_calls</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## analyses datasets </span></span>
 <span><span class="co">##       12        6</span></span></code></pre>
-<p>Six loads supply twelve analyses. Both outcomes share the dataset for
-each scenario and replicate. The same replicate uses the same random
-inputs across scenarios. The plan drops each cached dataset after its
-last use. The next run starts with an empty cache.</p>
+<p>The plan loads six datasets for twelve analyses. The two scenarios
+use the same random draws for a given replicate, but the effect differs.
+The plan drops each dataset after its last use. The next run starts with
+an empty cache.</p>
 <p>For keyed data, give <code>get_data()</code> an analysis name or
 position. Use <code>run_all()</code> to load the appropriate dataset for
 each key. <code>run_all_with_data()</code> passes the same list to every
@@ -316,7 +319,7 @@ analysis.</p>
 <span><span class="co">## 4  1.5952808  0.15802877 -0.3309078</span></span>
 <span><span class="co">## 5  0.3295078 -0.65458464 -2.2852355</span></span>
 <span><span class="co">## 6 -0.8204684  1.76728727  2.4976616</span></span></code></pre>
-<p>This last inspection loads one dataset again. The counter now reads
+<p>The inspection calls the data function again, bringing the count to
 seven.</p>
 <div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="va">n_calls</span> <span class="op">==</span> <span class="fl">7L</span><span class="op">)</span></span></code></pre></div>

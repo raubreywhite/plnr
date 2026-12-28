@@ -98,25 +98,27 @@
 
     
     
-<p><strong>What you’ll learn</strong> Build one analysis per available
-series and estimate growth using the same extract that defined the
-series.</p>
+<p><strong>What you’ll learn</strong> Estimate weekly growth for the
+combinations of indicator and location present in the registry
+extracts.</p>
 <p><strong>Functions</strong> <code>Plan$add_data()</code>,
 <code>Plan$get_data()</code>, <code>Plan$add_argset_from_df()</code>,
 <code>Plan$run_all_with_data()</code></p>
-<p>Which indicators are increasing in the synthetic report? One plan
-estimates growth in consultations, admissions and positive tests. The
-plan uses the latest available week for each series.</p>
-<p>The analysis uses plnr, csalert and ggplot2. Review the <a href="case-study-contract.html">contract checks</a> before fitting the
-trends.(<a href="https://raw.githubusercontent.com/raubreywhite/plnr/main/vignettes/articles/case-study-registries.R" class="external-link uri">https://raw.githubusercontent.com/raubreywhite/plnr/main/vignettes/articles/case-study-registries.R</a>)
-in your working directory. The script uses data.table and cstime. Run
-this command first to create the example tables, readers and
-validator.</p>
+<p>The hospital reports admissions by district and nationally. The
+laboratory reports only national results. A plan that paired every
+indicator with every district would include analyses with no laboratory
+data.</p>
+<p>Instead, build the list of analyses from the <a href="case-study-contract.html">validated extracts</a>. Use those same
+records to estimate growth in consultations, admissions and positive
+tests.</p>
+<p>The example uses plnr, csalert, ggplot2, data.table and cstime. Save
+<a href="https://raw.githubusercontent.com/raubreywhite/plnr/main/vignettes/articles/case-study-registries.R" class="external-link">case-study-registries.R</a>
+in your working directory. Run the script to create the synthetic data,
+readers and validator.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/source.html" class="external-link">source</a></span><span class="op">(</span><span class="st">"case-study-registries.R"</span><span class="op">)</span></span></code></pre></div>
-<p>The laboratory reports national totals only. Asking for every
-indicator in every district would create empty groups. Count the series
-in the extract instead. How many analyses should the plan run?</p>
+<p>The example contains four consultation series, four admission series
+and two national laboratory series.</p>
 <figure style="margin: 1.5em 0;"><style>
 .registry-steps { display:none }
 @media (max-width: 767px) {
@@ -197,10 +199,9 @@ adjustment.</p>
 <p><code>p$get_data()</code> also returns an element <code>hash</code>,
 which the code above skips. A new indicator or location in a registry
 needs no change to the code.</p>
-<p>Four consultation series, four admission series and two national
-laboratory series give ten analyses. If the hospital adds a location,
-the next extract will give eleven. Keep the extract that defined the
-list. Reading the files again might give different data.</p>
+<p>A new hospital district would bring the total to eleven analyses.
+Keep the extract that defined the list. A second read could include
+records that arrived after the plan was built.</p>
 </div>
 <div class="section level2">
 <h2 id="one-action-function">One action function<a class="anchor" aria-label="anchor" href="#one-action-function"></a>
@@ -277,10 +278,9 @@ would read the registries again.</p>
 </h2>
 <p>Check the week for each estimate before comparing trends. Registries
 may report different weeks.</p>
-<p>The table shows the national estimates for the synthetic report, with
-age and sex both set to total. The model estimates relative weekly
-growth over six weeks. The interval runs from the 5th to the 95th
-percentile.</p>
+<p>These national estimates combine all ages and both sexes. Growth is
+the relative change per week over the last six weeks. The interval runs
+from the 5th to the 95th percentile.</p>
 <table class="table">
 <colgroup>
 <col width="57%">
@@ -321,10 +321,10 @@ percentile.</p>
 </tr>
 </tbody>
 </table>
-<p>In ISO week 2024-03, the consultation share and influenza positivity
-both have intervals above zero. The admissions estimate is positive and
-the RSV estimate is negative. Both intervals include zero, so either
-series could have moved in the other direction.</p>
+<p>In ISO week 2024-03, the intervals for consultation share and
+influenza positivity lie above zero. The median suggests an increase in
+admissions and a decrease in RSV positivity. Both intervals include
+zero, so the direction is uncertain.</p>
 <p>Doubling both positive tests and total tests would leave positivity
 unchanged. For admissions the report uses counts. Late reports can
 change the most recent estimates.</p>

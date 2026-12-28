@@ -1,7 +1,7 @@
 # Adding analyses to a plan
 
-**What you’ll learn** Choose which calculations and combinations of
-arguments belong in a report. Check the result against the request.
+**What you’ll learn** Add an overall total to the clinic report and
+specify which places and periods to include in a second report.
 
 **Functions** [`expand_list()`](https://www.rwhite.no/plnr/reference/expand_list.md),
 `Plan$add_argset_from_list()`, `Plan$add_argset_from_df()`,
@@ -13,13 +13,13 @@ arguments belong in a report. Check the result against the request.
 
 ## A different calculation for the same table
 
-The [clinic](https://www.rwhite.no/plnr/articles/tutorials.md) wants a
-total for everyone. The age column contains `0-17` and `18+`. What would
-happen if you asked for `everyone`?
+The [clinic report](https://www.rwhite.no/plnr/articles/tutorials.md)
+gives 20 visits by children and 33 by adults. An age filter of
+`everyone` would return zero because the table contains only `0-17` and
+`18+`.
 
-No record has that label. For the overall total, add all the counts
-without selecting an age group. Run the setup below to create the clinic
-plan `p` and its function `count_visits`.
+For the overall total of 53, sum the counts without an age filter. The
+setup creates the clinic plan `p` and its function `count_visits`.
 
 Set up the clinic plan in a fresh R session
 
@@ -132,13 +132,11 @@ report$add_analysis("all_visits", fn = function(data, argset) {
 
 ## Function names
 
-Use `fn` to pass a function object. Use `fn_name` to look up a function
-when the plan runs. Define local functions before you register their
-names. See
-[`?get_anything`](https://www.rwhite.no/plnr/reference/get_anything.md)
-for the lookup order and
-[`?Plan`](https://www.rwhite.no/plnr/reference/Plan.md) for extra
-arguments.
+Pass a function directly with `fn`. With `fn_name`, the plan looks up
+the function by name when it runs. Define local functions before
+registering their names. See [the lookup
+order](https://www.rwhite.no/plnr/reference/get_anything.md) and [extra
+arguments](https://www.rwhite.no/plnr/reference/Plan.md).
 
 ``` r
 report$add_analysis("adult_visits", fn_name = "count_visits", age = "18+")
@@ -150,16 +148,15 @@ unlist(totals)
     ## child_visits   all_visits adult_visits 
     ##           20           53           33
 
-Which function did the name select? Check it against the one you
-defined.
+Check that the name resolves to the original function.
 
 ``` r
 chosen <- get_anything("count_visits", mode = "function")
 stopifnot(identical(chosen, count_visits), all(unlist(totals) == c(20, 53, 33)))
 ```
 
-For a package function, specify the package in the name, as in
-`"stats::median"`.
+For a function in a package, use the form `package::function`. The
+action function must accept `data` and `argset`.
 
 | Group    | Calculation | Visits |
 |----------|-------------|-------:|
@@ -171,19 +168,19 @@ Adding all three results would count each visit twice.
 
 ## Every combination
 
-Norway and Oslo each need daily and weekly peaks. Your list has both
-daily peaks and Norway’s weekly peak. What is missing?
+The next report compares the dates when reported COVID-19 cases peaked
+in Norway and Oslo. A peak day and a peak week can fall in different
+weeks.
 
 | Location | Daily peak | Weekly peak |
 |----------|------------|-------------|
 | Norway   | Listed     | Listed      |
 | Oslo     | Listed     | Missing     |
 
-Oslo’s weekly peak completes the grid. When did reported COVID-19 cases
-peak in Norway and Oslo? The answer depends on whether you count cases
-by day or by ISO week. The PCR data in plnr cover both locations.
-Compare daily counts for calendar year 2021 with weekly counts for ISO
-year 2021.
+This draft omits the weekly peak for Oslo. To include all four
+combinations, pair each location with both periods. The PCR data in plnr
+cover calendar year 2021 for daily counts and ISO year 2021 for weekly
+counts.
 
 Use
 [`expand_list()`](https://www.rwhite.no/plnr/reference/expand_list.md)
@@ -225,8 +222,9 @@ p$run_one("Oslo/day")
     ##        <Date>   <int>
     ## 1: 2021-12-06    1265
 
-Oslo recorded 1,265 cases on 6 December and Norway recorded 6,646 on 13
-December. Both weekly peaks fell in the week ending 12 December.
+The largest daily count in Oslo was 1,265 cases on 6 December. Norway
+recorded its daily peak of 6,646 cases on 13 December, just after the
+peak week for both locations.
 
 The date of a weekly peak is the Sunday that ends the week. If counts
 tie, the function returns the earliest date.
@@ -255,9 +253,8 @@ stopifnot(nrow(peaks) == 4L, setequal(peaks$name_analysis, expected),
           all(as.character(peaks$date[unlist(peaks$period) == "isoweek"]) == "2021-12-12"))
 ```
 
-Two locations and two periods give four analyses. Check the count with
-`x_length()`. Use `x_seq_along()` to inspect the names at those
-positions.
+Use `x_length()` to check the number of analyses and `x_seq_along()` to
+inspect their names in plan order.
 
 ``` r
 stopifnot(p$x_length() == 4L)
@@ -268,8 +265,9 @@ names(p$analyses)[p$x_seq_along()]
 
 ## Selected combinations
 
-Suppose the report specifies a national weekly peak and a daily peak for
-Oslo. Now only two cells belong in the report.
+A shorter report needs just the national weekly peak and the daily peak
+for Oslo. Expanding both locations across both periods would add two
+unwanted analyses.
 
 | Location | Daily peak | Weekly peak |
 |----------|------------|-------------|
@@ -301,10 +299,9 @@ cbind(spec, rbindlist(selected$run_all()))
 Use `add_analysis()` for a single request. When several requests use the
 same calculation, you can register them together.
 
-For the two selected peaks, use `add_analysis_from_df()` if the requests
-arrive as a table. If they arrive as a list, use
-`add_analysis_from_list()`. Here we create that list from the same table
-so we can compare the results.
+Use `add_analysis_from_df()` for a table of requests and
+`add_analysis_from_list()` for a list. Converting the table to a list
+lets us compare the methods on identical requests.
 
 ``` r
 requests <- lapply(seq_len(nrow(spec)), function(i) as.list(spec[i, ]))
@@ -317,8 +314,8 @@ two_peaks$add_data("cases", fn = cases)
 two_peaks$add_analysis_from_df(fn = peak, df = spec)
 ```
 
-The two routes should give the same dates and counts in the same order.
-Check both before adding the figure.
+Check that both methods return the same dates and counts in the same
+order as the plan built from argsets.
 
 ``` r
 stopifnot(identical(from_list$run_all(), two_peaks$run_all()))
@@ -360,5 +357,5 @@ report$oslo_curve
 ![Oslo weekly confirmed cases peak in the week ending 12 December
 2021.](adding_analyses_files/figure-html/unnamed-chunk-12-1.png)
 
-The curve shows the weeks leading up to Oslo’s peak. Next, [decide which
-analyses can share data](https://www.rwhite.no/plnr/articles/inputs.md).
+[Which analyses can share
+data?](https://www.rwhite.no/plnr/articles/inputs.md)

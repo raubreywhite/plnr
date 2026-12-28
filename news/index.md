@@ -4,6 +4,8 @@
 
 ### Documentation
 
+- Revised the article examples and added interactive figures for
+  regional counts, reporting delays and parallel tasks.
 - Made the introduction conceptual. Moved the R examples to the clinic
   and combinations articles and a new article on data reuse.
 - Linked the function index to article sections. Added an interactive

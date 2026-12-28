@@ -1,22 +1,20 @@
 # Which analyses can share data?
 
-**What you’ll learn** Decide when to keep a copy of the data and when to
-load a new sample.
+**What you’ll learn** Reproduce a clinic report from a saved extract and
+reuse each simulated sample for two outcomes.
 
 **Functions** `Plan$get_data()`, `Plan$run_all_with_data()`
 
 **Related variants** `Plan$run_one_with_data()`
 
-You checked the [clinic
-report](https://www.rwhite.no/plnr/articles/tutorials.md) yesterday.
-This morning the clinic corrected the first count from 8 to 9. Which
-data will reproduce yesterday’s report?
+The [clinic report](https://www.rwhite.no/plnr/articles/tutorials.md)
+gave 20 visits by children. After a correction to Monday’s count, the
+same calculation gives 21. Reproducing the published figure requires the
+original data.
 
 ## Keep the data you checked
 
-Keep the extract you inspected. You can rerun the calculation on that
-extract even after the file changes. Run the setup to create the
-original plan `p` and its `results`.
+Run the setup to create the original plan `p` and its `results`.
 
 Set up the clinic plan in a fresh R session
 
@@ -115,14 +113,13 @@ totals
     ## 1:      children              1   0-17       20
     ## 2:        adults              2    18+       33
 
-Use `direct` for an existing dataset. For a file or database, give
-`add_data()` a function with `fn` or `fn_name`. A function without
-required arguments runs once per call to `run_all()`. Each call to
-`get_data()` or `run_one()` loads the data afresh.
+The clinic example uses `direct` because the table is already in memory.
+For a file or database, supply a reader with `fn` or `fn_name`. A reader
+without required arguments runs once per call to `run_all()`. Separate
+calls to `get_data()` and `run_one()` each run the reader again.
 
-If you inspect the data first, pass that same list to
-`run_all_with_data()`. This keeps the inputs fixed even if the source
-changes.
+Pass the list from `get_data()` to `run_all_with_data()` to use the
+exact records you inspected.
 
 ``` r
 snapshot <- p$get_data()
@@ -137,7 +134,7 @@ identical(results, p$run_all_with_data(snapshot))
 
     ## [1] TRUE
 
-Apply the correction to a copy. Which result changes?
+Change Monday’s count for children from 8 to 9 in a copy of the extract.
 
 ``` r
 updated <- snapshot
@@ -151,8 +148,8 @@ data.frame(group = c("Children", "Adults"),
     ## 1 Children    20        21
     ## 2   Adults    33        33
 
-The children’s total rises from 20 to 21. The adult total stays at 33.
-Rerun just the children’s analysis on the saved extract.
+Both versions give 33 visits by adults. To reproduce the original total
+for children, pass the saved extract to `run_one_with_data()`.
 
 ``` r
 checked <- p$run_one_with_data("children", snapshot)
@@ -166,14 +163,13 @@ checked
 
 ## When the sample must change
 
-What if you pass the same saved sample to every replicate of a
-simulation? Each replicate would reuse the same participants. You need a
-fresh sample for each replicate, but you want both outcomes measured on
-the same people.
+In a simulation, reusing one extract for every replicate would give the
+same participants each time. Each replicate needs a fresh sample. Within
+a replicate, both outcomes refer to the same people.
 
-Compare a scenario with no effect (`null`) against one with an effect
-(`real`). Combine each scenario with three replicates, as in [the
-combinations
+In the `null` scenario, neither outcome depends on `x`. In the `real`
+scenario, only outcome `a` depends on `x`. Pair each scenario with three
+replicates, as in [the combinations
 example](https://www.rwhite.no/plnr/articles/adding_analyses.html#every-combination).
 
 | Scenario | Replicate 1 | Replicate 2 | Replicate 3 |
@@ -189,9 +185,9 @@ Sample N1
 
 Both outcomes use the observations from sample N1.
 
-The scenario and replicate together identify the sample. This pair is
-the data **key**. The outcome changes only the analysis. How often
-should the plan load data for all the combinations?
+The scenario and replicate together identify a dataset. This pair is the
+data **key**. Changing the outcome changes the calculation on that
+dataset.
 
 The required arguments of the data function, except `...`, are its key
 fields. Each argset MUST supply them. The plan compares their types and
@@ -226,10 +222,10 @@ c(analyses = length(estimates), datasets = n_calls)
     ## analyses datasets 
     ##       12        6
 
-Six loads supply twelve analyses. Both outcomes share the dataset for
-each scenario and replicate. The same replicate uses the same random
-inputs across scenarios. The plan drops each cached dataset after its
-last use. The next run starts with an empty cache.
+The plan loads six datasets for twelve analyses. The two scenarios use
+the same random draws for a given replicate, but the effect differs. The
+plan drops each dataset after its last use. The next run starts with an
+empty cache.
 
 For keyed data, give `get_data()` an analysis name or position. Use
 `run_all()` to load the appropriate dataset for each key.
@@ -247,7 +243,7 @@ head(sim_plan$get_data(1)$participants)
     ## 5  0.3295078 -0.65458464 -2.2852355
     ## 6 -0.8204684  1.76728727  2.4976616
 
-This last inspection loads one dataset again. The counter now reads
+The inspection calls the data function again, bringing the count to
 seven.
 
 ``` r

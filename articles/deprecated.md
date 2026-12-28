@@ -1,14 +1,14 @@
 # Replace deprecated calls
 
-**What you’ll learn** Update an older plan and check that the
-replacement gives the same total.
+**What you’ll learn** Replace the deprecated method for assigning one
+function to every argset.
 
 **Deprecated method** `Plan$apply_analysis_fn_to_all()`
 
 ## Give every argset the same function
 
-Older scripts use `apply_analysis_fn_to_all()`. It issues a deprecation
-warning. Replace the method name and keep the same function and
+If `apply_analysis_fn_to_all()` issues a deprecation warning, replace it
+with `apply_action_fn_to_all_argsets()`. Keep the same function and
 arguments.
 
 ``` r
@@ -19,7 +19,7 @@ p$add_argset("children")
 total <- function(data, argset) sum(data$visits)
 ```
 
-The old call still runs in this version.
+Run the old call to save the result for comparison.
 
 ``` r
 p$apply_analysis_fn_to_all(fn = total)
@@ -33,7 +33,7 @@ p$apply_analysis_fn_to_all(fn = total)
 before <- p$run_one("children")
 ```
 
-Use this call in the updated script. Both runs should return 20 visits.
+The replacement should give the same 20 visits.
 
 ``` r
 p$apply_action_fn_to_all_argsets(fn = total)

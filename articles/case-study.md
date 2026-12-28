@@ -1,23 +1,22 @@
 # Case study: weekly surveillance over many registries
 
-**What you’ll learn** Identify which team needs to act when a registry
-changes its file format or a surveillance method changes.
+**What you’ll learn** Separate changes to registry files from changes to
+the methods used in a weekly surveillance report.
 
-A hospital renames its admissions column on the morning the weekly
-report is due. Should the analyst change every calculation that uses
-admissions?
+A hospital changes the name of its admissions column. The weekly report
+still needs the same admission counts, but the function that reads the
+hospital file can no longer find them.
 
-The Norwegian Institute of Public Health (NIPH/FHI) combines registry
-data for its [weekly respiratory surveillance
+The Norwegian Institute of Public Health (NIPH/FHI) combines several
+registries in its [weekly respiratory surveillance
 reports](https://www.fhi.no/publ/statusrapporter/luftveisinfeksjoner/).
-The production pipeline uses a separate function to read each registry.
-In this example, each registry team maintains its reader in a separate
-package.
+Each registry has its own reader. In this example, the registry team
+maintains that reader in an R package.
 
-Follow hospital admissions through the diagram. Which part has to
-recognise the new name?
+The readers return tables with the same columns. This lets the
+surveillance team use one plnr plan across registries.
 
-## Who maintains each layer?
+## Responsibility for changes
 
 1.  Hospital admissions
 2.  Registry team reads the file
@@ -29,20 +28,20 @@ recognise the new name?
 
 Each registry team supplies a table that follows the same data contract.
 
-The hospital team updates its reader. If the reader still supplies the
-agreed columns, the calculations can stay as they are.
+The hospital team updates its reader to recognise the new name. As long
+as the reader returns the agreed columns, the surveillance calculations
+still work.
 
-What if the report needs a different trend method for every registry?
-The methods team can change the shared calculation once.
+The same division of work applies to other changes.
 
-- Registry teams convert their data to a [common
+- The registry team adds a new source field to its reader and checks the
+  [common
   format](https://www.rwhite.no/plnr/articles/case-study-contract.md).
-  When a file format changes, the registry team updates its reader.
-- The methods team maintains
-  [csalert](https://niphr.github.io/csalert/). A change to a method
-  applies to the series that use it.
-- The surveillance team maintains the plnr plan. It derives the analyses
-  from the series in the current extract.
+- The methods team updates the trend calculation in
+  [csalert](https://niphr.github.io/csalert/). The change applies to the
+  series that use it.
+- The surveillance team specifies which series to include in the plan
+  and how to present the results.
 
 ## In production at NIPH/FHI
 

@@ -66,7 +66,7 @@ Functions designed for testing analysis workflows.
 
 - [Introduction to plnr](https://www.rwhite.no/plnr/articles/plnr.md):
 
-  Lessons 1 and 2. Why use a plan? Which inputs determine the result?
+  How a plan specifies which analyses to run and what data they use.
 
 - [Your first plan in
   R](https://www.rwhite.no/plnr/articles/tutorials.md):

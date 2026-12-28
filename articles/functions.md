@@ -1,15 +1,15 @@
 # Find an article by function
 
-Look up a method by the name after `$`. For example, look for
-`Plan$run_one()` if your script uses `p$run_one()`.
+For a call such as `p$run_one()`, look up `Plan$run_one()`. The article
+link opens the section that uses the method.
 
-Variants use the same approach. The linked article explains what changes
-and checks each result.
+The variants column groups methods that perform the same task with
+different inputs.
 
-Start with [why a plan
-helps](https://www.rwhite.no/plnr/articles/plnr.md), then [build your
-first plan in R](https://www.rwhite.no/plnr/articles/tutorials.md). For
-an older script, see [deprecated
+For a first example, read the
+[introduction](https://www.rwhite.no/plnr/articles/plnr.md) and [build a
+plan in R](https://www.rwhite.no/plnr/articles/tutorials.md). For an
+older script, see [deprecated
 calls](https://www.rwhite.no/plnr/articles/deprecated.md).
 
 | Function | Variants | Article |

@@ -1,7 +1,7 @@
 # Your first plan in R
 
-**What you’ll learn** Build a plan that counts clinic visits by age
-group. Correct one count and check which total changes.
+**What you’ll learn** Count clinic visits by age group and trace an
+unexpected zero to the age label.
 
 **Functions** `Plan$new()`, `Plan$add_data()`, `Plan$add_argset()`,
 `Plan$apply_action_fn_to_all_argsets()`, `Plan$run_one()`,
@@ -12,12 +12,12 @@ group. Correct one count and check which total changes.
 
 ## Count visits by age
 
-How many visits did children and adults make to the clinic in the
-[introduction](https://www.rwhite.no/plnr/articles/plnr.md)? The
-fictional data cover two days. A patient can visit more than once.
+The
+[clinic](https://www.rwhite.no/plnr/articles/plnr.html#one-table-two-age-groups)
+recorded 53 visits over two days. A patient can visit more than once, so
+these counts cannot tell us how many patients came.
 
-The plan uses the same function for both age groups. Add the counts
-before running the code. Which totals should you expect?
+Use the totals in the last column to check the results from R.
 
 | Age group | Monday | Tuesday | Total |
 |-----------|-------:|--------:|------:|
@@ -31,9 +31,9 @@ GitHub](https://github.com/raubreywhite/plnr/blob/main/vignettes/articles/tutori
 
 ### Set up the plan
 
-Install plnr if needed. Run the script in order up to **Your turn**. The
-table holds recorded visits. Each argument set selects one age group.
-The plan connects both groups to one calculation.
+Install plnr if needed. Run the script up to **Your turn**. The table
+uses `0-17` for children and `18+` for adults. Each argset supplies one
+of those labels.
 
 ``` r
 # ---- question | Your first plan in R
@@ -80,8 +80,9 @@ p$get_argsets_as_dt()
 
 ### Check the calculation
 
-The children made 8 visits on the first day and 12 on the second. Check
-that the function and `run_one()` both return 20.
+The function selects the records with the requested age label and sums
+their counts. For children, a direct call and `run_one()` should both
+return 20.
 
 ``` r
 # ---- action | Write the calculation once
@@ -140,8 +141,9 @@ order to match each total to its age group.
 
 ### Your turn
 
-The clinic corrects the first count from 8 to 9. Which total changes?
-Try the correction on a copy of the data. Keep the original plan.
+The clinic counted 9 visits by children on Monday. Correct the first
+count in a copy of the data. Run both analyses on the copy and check
+that the original plan still gives 20 and 33.
 
 Show the solution
 
@@ -159,8 +161,8 @@ totals
     ## 1:      children              1   0-17       21
     ## 2:        adults              2    18+       33
 
-The children made 21 visits. The adult total stays at 33. Did the
-correction change the original plan?
+The revised totals are 21 visits by children and 33 by adults. Run the
+original plan again.
 
 ``` r
 original <- p$run_all()
@@ -172,15 +174,16 @@ unlist(original)
 
     ## [1] 20 33
 
-The original still gives 20 and 33. Only the copy changed.
+The original plan still uses the table supplied to `add_data()`.
 
 ## Debugging
 
-A colleague gets zero visits for children. The table contains 8 and 12.
-Before you change the calculation, check which records it selected.
+A total of zero can mean that no records matched the age label. The
+clinic recorded 20 visits by children, but the following call returns
+zero.
 
-Run the [clinic setup and calculation](#set-up-the-plan) first. Try your
-colleague’s label with the original table.
+Run the [clinic setup and calculation](#set-up-the-plan) first. Then try
+the label `Under 18`.
 
 ``` r
 wrong <- list(age = "Under 18")
@@ -189,8 +192,8 @@ count_visits(p$get_data(), wrong)
 
     ## [1] 0
 
-R sums an empty selection to zero. Compare the label with the argset
-stored for children and the values in the table.
+R returns zero for the sum of an empty numeric vector. Compare
+`Under 18` with the stored argset and the labels in the data.
 
 ``` r
 p$get_argset("children")
@@ -219,13 +222,14 @@ p$get_data()$visits
     ## 3 0-17       12
     ## 4  18+       18
 
-The table uses `0-17`. The plan supplies that exact label. Check the
-selection both inside a function and at the console.
+The argset for children uses `0-17`, which matches the table. To inspect
+the records in the console, run the selection separately from the sum.
 
-When you run the body at the console,
+The same lines can run at the console or inside a function. At the
+console,
 [`is_run_directly()`](https://www.rwhite.no/plnr/reference/is_run_directly.md)
-returns true. The next lines load the example inputs. A function call
-uses the inputs you supply.
+returns true and the next two lines load the inputs for children. Inside
+the function, R uses the arguments you pass.
 
 ``` r
 inspect_visits <- function(data, argset) {
@@ -253,7 +257,6 @@ stopifnot(count_visits(p$get_data(), wrong) == 0,
           identical(selected$visits_n, c(8, 12)), p$run_one("children") == 20)
 ```
 
-What if the clinic asks for an overall total too? [Add another
-calculation](https://www.rwhite.no/plnr/articles/adding_analyses.md) or
-look up a method in the [Plan
-reference](https://www.rwhite.no/plnr/reference/Plan.md).
+[Add an overall
+total](https://www.rwhite.no/plnr/articles/adding_analyses.md) or [look
+up a Plan method](https://www.rwhite.no/plnr/reference/Plan.md).
