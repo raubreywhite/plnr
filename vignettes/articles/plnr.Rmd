@@ -11,6 +11,8 @@ For a single count of visits at one clinic, a short R script is enough. A weekly
 
 With plnr, you write the calculation once and specify the groups in a **plan**. You can check the list before running any calculations, then run one group or the whole report.
 
+<iframe style="width:100%;aspect-ratio:16/9;border:0" title="Introduction to plnr" src="https://www.youtube-nocookie.com/embed/WJXck2hJrog" allowfullscreen></iframe>
+
 ## The parts of a plan {#what-a-plan-does}
 
 A plan records where the data come from and lists the analyses to run.
