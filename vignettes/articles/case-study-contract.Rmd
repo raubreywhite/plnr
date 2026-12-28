@@ -137,7 +137,7 @@ counts <- vapply(cutoffs, function(day) {
 stopifnot(identical(as.numeric(counts[1, ]), c(24, 42, 45)))
 colnames(counts) <- format(cutoffs, "%d Jan")
 knitr::kable(data.frame(Week = weeks, ifelse(is.na(counts), "", counts), check.names = FALSE),
-             format = "pipe", align = "lrrr")
+             format = "pipe", align = "lrrr", row.names = FALSE)
 ```
 
 <figure class="plnr-figure" id="admissions" hidden>
