@@ -15,7 +15,7 @@
 #' }
 #' f()
 #' @family plan helpers
-#' @seealso `vignette("plnr")`, whose "Debugging" section shows the pattern.
+#' @seealso [Introduction to plnr](https://www.rwhite.no/plnr/articles/plnr.html), whose "Debugging" section shows the pattern.
 #' @export
 is_run_directly <- function() {
   return(sys.nframe() == 1)

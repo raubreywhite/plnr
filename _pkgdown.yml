@@ -23,7 +23,7 @@ articles:
   navbar: ~
   contents:
   - articles/functions
-  - plnr
+  - articles/plnr
   - articles/tutorials
   - articles/adding_analyses
   - articles/parallel

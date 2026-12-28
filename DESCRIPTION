@@ -23,7 +23,7 @@ License: MIT + file LICENSE
 URL: https://www.rwhite.no/plnr/, https://github.com/raubreywhite/plnr
 BugReports: https://github.com/raubreywhite/plnr/issues
 Encoding: UTF-8
-Config/Needs/website: raubreywhite/rwtemplate, niphr/csalert, ggplot2, doParallel, progressr
+Config/Needs/website: raubreywhite/rwtemplate, niphr/csalert, ggplot2, doParallel, progressr, knitr, rmarkdown
 LazyData: true
 Depends: R (>= 4.1.0)
 Imports: 
@@ -41,9 +41,6 @@ Suggests:
     testthat,
     doParallel,
     parallel,
-    knitr,
-    rmarkdown,
     progressr
 Roxygen: list(markdown = TRUE)
-VignetteBuilder: knitr
 Config/roxygen2/version: 8.1.1

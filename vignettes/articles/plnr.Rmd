@@ -1,10 +1,5 @@
 ---
 title: "Introduction to plnr"
-output: rmarkdown::html_vignette
-vignette: >
-  %\VignetteIndexEntry{Introduction to plnr}
-  %\VignetteEncoding{UTF-8}
-  %\VignetteEngine{knitr::rmarkdown}
 learn: "Choose which inputs to share across analyses and inspect the inputs when a result looks wrong."
 teaches: [Plan$add_analysis, Plan$get_data, Plan$get_argset, Plan$get_analysis, Plan$run_all_with_data, get_anything, is_run_directly]
 variants:

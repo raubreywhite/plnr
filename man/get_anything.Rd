@@ -46,7 +46,7 @@ f <- function() {
 f()
 }
 \seealso{
-\code{vignette("plnr")}, whose "Function names" section shows how a
+\href{https://www.rwhite.no/plnr/articles/plnr.html}{Introduction to plnr}, whose "Function names" section shows how a
 \link{Plan} uses \code{fn_name}.
 
 Other plan helpers:

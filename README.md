@@ -64,6 +64,8 @@ Open the [article index](https://www.rwhite.no/plnr/articles/index.html) and cho
 
 ## Check article coverage
 
+Publish all teaching material on pkgdown. Keep articles and their files in `vignettes/articles/`. The source package excludes this directory.
+
 Give each teaching article a short learning goal in `learn`. List the functions it teaches in `teaches`. Use `Plan$method` for a method and `[]` for an article that explains a concept without teaching a function.
 
 Group related calls under the main function in `variants`. Explain the difference and check the result of each call in the same article.

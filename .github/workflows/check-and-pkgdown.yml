@@ -26,7 +26,13 @@ jobs:
           needs: website
       - name: Build the articles and check every public function
         run: |
-          R CMD INSTALL .
+          R CMD build .
+          tar -tzf plnr_*.tar.gz > "$RUNNER_TEMP/package-files"
+          if grep -E '^plnr/(vignettes|inst/doc)/' "$RUNNER_TEMP/package-files"; then
+            echo "Keep teaching files on pkgdown only."
+            exit 1
+          fi
+          R CMD INSTALL plnr_*.tar.gz
           Rscript -e 'pkgdown::build_articles(lazy = FALSE)'
           Rscript pkgdown/check-articles.R
 

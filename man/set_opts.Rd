@@ -22,7 +22,7 @@ set_opts(force_verbose = TRUE)
 set_opts(force_verbose = FALSE)
 }
 \seealso{
-\code{vignette("plnr")} for the concepts.
+\href{https://www.rwhite.no/plnr/articles/plnr.html}{Introduction to plnr} for the concepts.
 
 Other plan helpers:
 \code{\link{Plan}},

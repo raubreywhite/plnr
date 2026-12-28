@@ -31,7 +31,7 @@ p$add_analysis_from_list(
 p$run_one("analysis_1")
 }
 \seealso{
-\code{vignette("plnr")} for what an action function is.
+\href{https://www.rwhite.no/plnr/articles/plnr.html}{Introduction to plnr} for what an action function is.
 
 Other example and test functions:
 \code{\link[=example_data_fn_nor_covid19_cases_by_time_location]{example_data_fn_nor_covid19_cases_by_time_location()}},

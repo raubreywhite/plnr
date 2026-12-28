@@ -25,7 +25,7 @@ p$add_data(
 names(p$get_data())
 }
 \seealso{
-\code{vignette("plnr")} and the \href{https://www.rwhite.no/plnr/articles/adding_analyses.html}{worked example}.
+\href{https://www.rwhite.no/plnr/articles/plnr.html}{Introduction to plnr} and the \href{https://www.rwhite.no/plnr/articles/adding_analyses.html}{worked example}.
 
 Other example and test functions:
 \code{\link[=example_action_fn]{example_action_fn()}},

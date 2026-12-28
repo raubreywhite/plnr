@@ -24,7 +24,7 @@ argsets <- plnr::expand_list(location = c("oslo", "bergen"), age = c("0-14", "15
 str(argsets)
 }
 \seealso{
-\code{vignette("plnr")} and \href{https://www.rwhite.no/plnr/articles/adding_analyses.html}{combinations of arguments}.
+\href{https://www.rwhite.no/plnr/articles/plnr.html}{Introduction to plnr} and \href{https://www.rwhite.no/plnr/articles/adding_analyses.html}{combinations of arguments}.
 
 Other plan helpers:
 \code{\link{Plan}},

@@ -269,7 +269,7 @@ if (requireNamespace("progressr", quietly = TRUE)) {
 }
 }
 \seealso{
-\code{vignette("plnr")}, \href{https://www.rwhite.no/plnr/articles/adding_analyses.html}{combinations of arguments}
+\href{https://www.rwhite.no/plnr/articles/plnr.html}{Introduction to plnr}, \href{https://www.rwhite.no/plnr/articles/adding_analyses.html}{combinations of arguments}
 and the \href{https://www.rwhite.no/plnr/articles/index.html}{article index} for parallel runs.
 
 Other plan helpers:

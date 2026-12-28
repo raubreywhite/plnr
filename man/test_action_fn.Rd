@@ -26,7 +26,7 @@ p$add_analysis(name = "analysis_1", fn_name = "plnr::test_action_fn")
 p$run_one("analysis_1")
 }
 \seealso{
-\code{vignette("plnr")} for what an action function is.
+\href{https://www.rwhite.no/plnr/articles/plnr.html}{Introduction to plnr} for what an action function is.
 
 Other example and test functions:
 \code{\link[=example_action_fn]{example_action_fn()}},

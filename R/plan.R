@@ -18,7 +18,7 @@
 #' )
 #' p$run_one("analysis_1")
 #' @family example and test functions
-#' @seealso `vignette("plnr")` for what an action function is.
+#' @seealso [Introduction to plnr](https://www.rwhite.no/plnr/articles/plnr.html) for what an action function is.
 #' @export
 example_action_fn <- function(data, argset) {
   print("Data given:")
@@ -43,7 +43,7 @@ example_action_fn <- function(data, argset) {
 #' p$add_analysis(name = "analysis_1", fn_name = "plnr::test_action_fn")
 #' p$run_one("analysis_1")
 #' @family example and test functions
-#' @seealso `vignette("plnr")` for what an action function is.
+#' @seealso [Introduction to plnr](https://www.rwhite.no/plnr/articles/plnr.html) for what an action function is.
 #' @export
 test_action_fn <- function(data, argset) {
   return(1)
@@ -147,7 +147,7 @@ find_fn <- function(fn_name, fn_env) {
 #'
 #' @return `Plan$new()` returns a new `Plan` object.
 #' @family plan helpers
-#' @seealso `vignette("plnr")`, [combinations of arguments](https://www.rwhite.no/plnr/articles/adding_analyses.html)
+#' @seealso [Introduction to plnr](https://www.rwhite.no/plnr/articles/plnr.html), [combinations of arguments](https://www.rwhite.no/plnr/articles/adding_analyses.html)
 #' and the [article index](https://www.rwhite.no/plnr/articles/index.html) for parallel runs.
 #'
 #' @import data.table

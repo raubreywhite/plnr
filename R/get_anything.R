@@ -29,7 +29,7 @@
 #' }
 #' f()
 #' @family plan helpers
-#' @seealso `vignette("plnr")`, whose "Function names" section shows how a
+#' @seealso [Introduction to plnr](https://www.rwhite.no/plnr/articles/plnr.html), whose "Function names" section shows how a
 #' [Plan] uses `fn_name`.
 #' @export
 get_anything <- function(x, envir = parent.frame(), mode = "any") {

@@ -10,7 +10,7 @@
 #' set_opts(force_verbose = TRUE)
 #' set_opts(force_verbose = FALSE)
 #' @family plan helpers
-#' @seealso `vignette("plnr")` for the concepts.
+#' @seealso [Introduction to plnr](https://www.rwhite.no/plnr/articles/plnr.html) for the concepts.
 #' @export
 set_opts <- function(force_verbose = FALSE) {
   config$force_verbose <- force_verbose
