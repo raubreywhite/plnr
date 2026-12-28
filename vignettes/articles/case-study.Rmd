@@ -26,7 +26,11 @@ The weekly report also covers consultations and laboratory tests. A laboratory c
 
 The Norwegian Institute of Public Health (NIPH/FHI) combines several registries in its [weekly respiratory surveillance reports](https://www.fhi.no/publ/statusrapporter/luftveisinfeksjoner/). Each registry has its own reader. In this example, the registry team maintains that reader in an R package.
 
-A **reader** converts a registry’s own records to an agreed table. This agreement is the **data contract**. It specifies what one record means, which columns identify it and how to combine counts. The plan can then use the same action function for every series.
+| Term | Meaning | Hospital example |
+|---|---|---|
+| Reader | Converts the source records into counts | Groups admissions by district, admission week and reporting date |
+| Data contract | Defines the fields and what each count represents | Each batch contains only newly reported admissions |
+| Series | Observations of one indicator for a particular population over time | National admissions for severe respiratory infection |
 
 | Registry | What arrives | What the report follows |
 |---|---|---|
@@ -34,11 +38,34 @@ A **reader** converts a registry’s own records to an agreed table. This agreem
 | Hospital | Individual admissions with registration dates | Number of severe respiratory admissions |
 | Laboratory | Individual test results with reporting dates | Positive results as a share of tests for each virus |
 
-For example, 10 positives among 100 tests and 20 among 200 both give 10% positivity. A report of positive counts alone would suggest that the measured quantity doubled. The denominator decides which interpretation the data support.
+The laboratory reported twice as many positive tests in the second week. Did the share of positive tests rise?
+
+<figure id="positive-tests" style="max-width:32rem;margin:1.5rem auto">
+<svg viewBox="0 0 346 193" width="100%" role="img" aria-labelledby="tests-title tests-desc" style="font:15px var(--bs-body-font-family);fill:currentColor;text-anchor:middle">
+<title id="tests-title">The share of positive tests stayed at 10%</title>
+<desc id="tests-desc">Week 1 had 10 positive tests out of 100. Week 2 had 20 out of 200. Each column represents ten tests, one of them positive.</desc>
+<defs>
+<pattern id="tests-negative" patternUnits="userSpaceOnUse" width="10" height="10"><circle cx="5" cy="5" r="3.3" fill="#adc6c1"/></pattern>
+<pattern id="tests-positive" patternUnits="userSpaceOnUse" width="10" height="10"><rect x="1" y="1" width="8" height="8" rx="1" fill="#984121"/></pattern>
+<g id="hundred-tests">
+<rect width="100" height="10" fill="url(#tests-positive)"/>
+<rect y="10" width="100" height="90" fill="url(#tests-negative)"/>
+</g>
+</defs>
+<text x="58" y="18">Week 1</text><text x="238" y="18">Week 2</text>
+<use href="#hundred-tests" x="8" y="32"/>
+<use href="#hundred-tests" x="138" y="32"/><use href="#hundred-tests" x="238" y="32"/>
+<text x="58" y="155">10 of 100</text><text x="238" y="155">20 of 200</text>
+<g fill="#23615e" font-weight="bold" font-size="21"><text x="58" y="183">10%</text><text x="238" y="183">10%</text></g>
+</svg>
+<figcaption>Each square represents a positive result. Each circle represents a negative result.</figcaption>
+</figure>
+
+The laboratory also ran twice as many tests. A plan that kept only positive results would lose the denominator needed to calculate the share.
 
 ## From one clinic to many series
 
-In the [clinic plan](plnr.html#what-a-plan-does), an argset selected an age group. Here an argset selects a **series**, such as national hospital admissions. It identifies the registry, indicator, location, age group and sex.
+In the [clinic plan](plnr.html#what-a-plan-does), an argset selected an age group. Here it selects a series by registry, indicator, location, age group and sex.
 
 The **data** contain the registry tables. The **action function** selects the records for one series and estimates its trend. Each analysis returns an estimate for one series. A new reporting date updates the observations in a series. It does not create another analysis.
 
@@ -63,7 +90,7 @@ Suppose a hospital starts sending district results alongside a national total. E
 <li>Tables, figures and weekly report</li>
 </ol>
 <svg viewBox="0 0 680 320" role="img" aria-labelledby="flow-title" style="width: 100%; max-width: 680px; height: auto; display: block; margin: 0 auto; font-family: inherit;">
-<title id="flow-title">Each registry has a registry package. Every registry package returns a table that follows one data contract. The pipeline reads these tables and runs the methods packages on every indicator. It makes the tables, the figures and the weekly report.</title>
+<title id="flow-title">Each registry has a registry package. Every registry package returns a table that follows one data contract. The pipeline reads these tables and runs the methods packages on each available series. It makes the tables, the figures and the weekly report.</title>
 <defs><marker id="fa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
 <g stroke="currentColor" stroke-width="1">
 <g fill="#999999" fill-opacity="0.12">
@@ -91,7 +118,7 @@ Suppose a hospital starts sending district results alongside a national total. E
 <text x="345" y="112" font-weight="bold" font-size="13">One&#160;data</text><text x="345" y="128" font-weight="bold" font-size="13">contract</text>
 <text x="345" y="150" font-size="11">checked&#160;on</text><text x="345" y="164" font-size="11">every&#160;load</text>
 <text x="485" y="45" font-weight="bold" font-size="13">Methods&#160;packages</text><text x="485" y="63" font-size="11">nowcasting,&#160;trends,</text><text x="485" y="77" font-size="11">intensity&#160;levels</text>
-<text x="485" y="165" font-weight="bold" font-size="13">The&#160;pipeline</text><text x="485" y="183" font-size="11">every&#160;indicator,</text><text x="485" y="197" font-size="11">every&#160;location</text>
+<text x="485" y="165" font-weight="bold" font-size="13">The&#160;pipeline</text><text x="485" y="183" font-size="11">each&#160;available</text><text x="485" y="197" font-size="11">series</text>
 <text x="622" y="165">Tables,</text><text x="622" y="181">figures,</text><text x="622" y="197">weekly&#160;report</text>
 </g>
 <g font-size="12" fill="currentColor">
@@ -123,7 +150,11 @@ A changed estimate can come from new records, a change to the method or a change
 | Old and new methods | Extract, requests and random seed | The calculation changed the estimate on the same records |
 | Old and new requests | Extract and method | The report includes a different set of series |
 
-For the week 1 revision, compare the admission dates and registration dates before changing the trend model. The 18 late reports in the second batch and the three in the third account for the entire difference.
+Compare the names of the requested series first. In a simulation, earlier calls consume random draws. Changing the order can change an estimate even with the same initial seed.
+
+To investigate a revision, run the affected series alone. Reset the seed before each run and change just the extract or the method.
+
+For the week 1 revision, compare the admission dates and registration dates before changing the trend model. Another 18 reports arrived the following week and three more the week after.
 
 ## In production at NIPH/FHI
 

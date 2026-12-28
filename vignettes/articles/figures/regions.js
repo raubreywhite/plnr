@@ -5,53 +5,6 @@
   const play = stages.select(".play");
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 
-  function countdown(figure, before, advance) {
-    const clock = figure.insert("div", before).attr("class", "timing")
-      .attr("role", "timer").attr("aria-label", "Time to the next step");
-    const bar = clock.append("span").append("i");
-    const label = clock.append("span");
-    let duration = 0, remaining = 0, previous, frame;
-    let visible = false, running = false;
-
-    function paint() {
-      bar.style("transform", "scaleX(" + (1 - remaining / duration) + ")");
-      const text = Math.ceil(remaining / 1000) + "s";
-      if (label.text() !== text) label.text(text);
-    }
-    function tick() {
-      const now = performance.now();
-      remaining -= now - previous;
-      previous = now;
-      if (remaining <= 0) return advance();
-      paint();
-      frame = requestAnimationFrame(tick);
-    }
-    function sync() {
-      cancelAnimationFrame(frame);
-      clock.style("visibility", duration ? "visible" : "hidden");
-      if (!duration) return;
-      paint();
-      if (running && visible && !document.hidden) {
-        previous = performance.now();
-        frame = requestAnimationFrame(tick);
-      }
-    }
-    const observer = new IntersectionObserver(([entry]) => {
-      const height = Math.min(entry.rootBounds.height, entry.boundingClientRect.height);
-      const inView = entry.isIntersecting && entry.intersectionRect.height >= 0.8 * height;
-      if (visible === inView) return;
-      visible = inView;
-      sync();
-    }, {rootMargin: "-56px 0px -8px", threshold: Array.from({length: 101}, (_, i) => i / 100)});
-    observer.observe(figure.node());
-    document.addEventListener("visibilitychange", sync);
-    return (on, ms) => {
-      running = on;
-      if (ms !== undefined) remaining = duration = ms;
-      sync();
-    };
-  }
-
   const planTitle = flow.insert("div", ".stages").attr("class", "scene-title");
   const titles = [
     "Two analyses of the same data",

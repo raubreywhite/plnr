@@ -1,8 +1,8 @@
 ---
 title: "Case study, part 1: a contract for each registry"
 author: "[Richard Aubrey White](https://www.rwhite.no)"
-description: "Lesson 10. Check the reporting dates and catch duplicate records."
-learn: "Check registry extracts for duplicate counts and reporting dates that precede the week of admission."
+description: "Lesson 10. Check the reporting dates and detect duplicate aggregate keys."
+learn: "Find repeated keys in the weekly counts and reports dated before the admission week."
 teaches: []
 ---
 
@@ -34,6 +34,34 @@ The reader aggregates admissions by indicator, location, age and sex. This combi
 
 The [surveillance plan](case-study-pipeline.html) expects the same format for consultations and tests.
 
+## The contract
+
+Each row records what the registry reported on one date for one series and reference week. Sum across reporting dates to find the total reported so far.
+
+Consider one admission on Sunday 7 January. The registry receives the record on Monday 8 January.
+
+| Column | Meaning | District record |
+|---|---|---|
+| `indicator_tag` | Registry and indicator | `hosp_sari` |
+| `location_code` | Area covered | `district_a` |
+| `age`, `sex` | Population groups | `total` for both |
+| `isoyearweek_reference` | Week of admission | `2024-01` |
+| `reporting_date` | Date the registry received the report | `2024-01-08` |
+| `numerator` | Newly reported events | 1 admission |
+| `denominator` | Total used to calculate a share | `NA_integer_` for admissions |
+
+1. The reader MUST return a `data.table` with the 8 columns above. It MAY have more, and the methods ignore them.
+2. The key columns `indicator_tag`, `location_code`, `age`, `sex` and `isoyearweek_reference` MUST be character. `reporting_date` MUST be a plain `Date`.
+3. The key columns, `reporting_date` and `numerator` MUST NOT be missing.
+4. `isoyearweek_reference` MUST be an ISO week of the form `YYYY-WW`, for example `2024-03`.
+5. Two rows MUST NOT share all of `indicator_tag`, `location_code`, `age`, `sex`, `isoyearweek_reference` and `reporting_date`.
+6. `reporting_date` MUST be on or after the Monday of the reference week. Use that Monday for complete weekly counts without reporting dates.
+7. Counts MUST be numeric, finite and non-negative. The numerator MUST be a whole number. Within a series, denominators MUST be present throughout or all `NA`.
+8. A numerator MUST NOT exceed its denominator where one exists.
+9. Each registry MUST include national data.
+
+A column filled with plain `NA` has logical type in R. The validator requires a numeric column even when every count lacks a denominator. Use `NA_integer_` for admissions. A laboratory that performs no tests has a denominator of zero. The proportion positive is undefined for that week.
+
 ## Synthetic inputs
 
 General practice supplies weekly totals by district. Hospitals report individual admissions. The laboratory reports influenza and RSV results for individual tests at national level. Admissions and tests can reach the registry late.
@@ -57,32 +85,6 @@ head(raw_gp, 3)
 head(raw_hosp, 3)
 head(raw_lab, 3)
 ```
-
-## The contract
-
-Each row records what the registry reported on one date for one series and reference week. Sum across reporting dates to find the total reported so far.
-
-| Column | Meaning |
-|---|---|
-| `indicator_tag` | The indicator, prefixed with the registry, for example `hosp_sari`. |
-| `location_code` | The location, for example `national` or `district_a`. |
-| `age`, `sex` | The stratum. `total` where the registry does not split by it. |
-| `isoyearweek_reference` | The ISO week the count belongs to, for example `2024-03`. |
-| `reporting_date` | The date the count reached the registry. |
-| `numerator` | The count. |
-| `denominator` | The total, such as all tests for a count of positive tests. Use `NA_integer_` for counts without a denominator. |
-
-1. The reader MUST return a `data.table` with the 8 columns above. It MAY have more, and the methods ignore them.
-2. The key columns `indicator_tag`, `location_code`, `age`, `sex` and `isoyearweek_reference` MUST be character. `reporting_date` MUST be a `Date`.
-3. The key columns, `reporting_date` and `numerator` MUST NOT be missing.
-4. `isoyearweek_reference` MUST be an ISO week of the form `YYYY-WW`, for example `2024-03`.
-5. Two rows MUST NOT share all of `indicator_tag`, `location_code`, `age`, `sex`, `isoyearweek_reference` and `reporting_date`.
-6. `reporting_date` MUST be on or after the Monday of the reference week. Use that Monday for complete weekly counts without reporting dates.
-7. Counts MUST be numeric, finite and non-negative. The numerator MUST be a whole number. Within a series, denominators MUST be present throughout or all `NA`.
-8. A numerator MUST NOT exceed its denominator where one exists.
-9. Each registry MUST include national data.
-
-A column filled with plain `NA` has logical type in R. The validator requires a numeric column even when every count lacks a denominator. Use `NA_integer_` for admissions. A laboratory that performs no tests has a denominator of zero. The proportion positive is undefined for that week.
 
 ## Convert weekly consultations
 
@@ -115,7 +117,7 @@ stopifnot(nrow(national) == 1L,
 
 ## An admission across a week boundary
 
-The general practice table has a record for each district and week. The hospital file starts with one record per admission. Look at what happens when a patient arrives on a Sunday and the registry receives the record on Monday.
+Run the Sunday example from the [contract](#the-contract). Which week receives the admission?
 
 ```{r}
 sunday <- data.table(
@@ -155,6 +157,22 @@ rbindlist(lapply(list(gp = d_gp, hosp = d_hosp, lab = d_lab), function(d) {
 }), idcol = "registry")
 ```
 
+The reporting triangle expects a plain `Date`. A `data.table` column of class `IDate` also inherits from `Date`. Convert it in the reader before validation.
+
+```{r}
+imported <- copy(d_hosp)
+imported[, reporting_date := as.IDate(reporting_date)]
+problem <- tryCatch(check_contract(imported, "hosp"), error = identity)
+stopifnot(inherits(problem, "error"), grepl("plain Date", conditionMessage(problem)))
+
+imported[, reporting_date := as.Date(reporting_date)]
+checked <- check_contract(imported, "hosp")
+triangle <- csalert::csfmt_reporting_triangle_v3(
+  checked, id_cols = c("indicator_tag", "location_code", "age", "sex")
+)
+stopifnot(identical(checked$reporting_date, d_hosp$reporting_date))
+```
+
 ### A valid table can still describe the wrong week
 
 A reader can accidentally use the registration date for both dates. Test that mistake with the Sunday record.
@@ -186,8 +204,6 @@ counts <- vapply(cutoffs, function(day) {
 }, numeric(3))
 stopifnot(identical(as.numeric(counts[1, ]), c(24, 42, 45)))
 colnames(counts) <- format(cutoffs, "%d Jan")
-knitr::kable(data.frame(Week = weeks, ifelse(is.na(counts), "", counts), check.names = FALSE),
-             format = "pipe", align = "lrrr", row.names = FALSE)
 ```
 
 <figure class="plnr-figure" id="admissions" hidden>
@@ -197,6 +213,11 @@ knitr::kable(data.frame(Week = weeks, ifelse(is.na(counts), "", counts), check.n
 </figure>
 
 `r local({ source("figures/draw.R", local = TRUE); draw_figure("figures/admissions.js") })`
+
+```{r, echo=FALSE, results="asis"}
+knitr::kable(data.frame(Week = weeks, ifelse(is.na(counts), "", counts), check.names = FALSE),
+             format = "pipe", align = "lrrr", row.names = FALSE)
+```
 
 By 7 January the registry had received 24 reports of admissions in the first week of 2024. Another 18 arrived the following week and three more the week after that. All 45 admissions belong to the first week. Adding the cumulative totals would count early reports more than once.
 
@@ -236,7 +257,15 @@ stopifnot(grepl("rule 5:", conditionMessage(problem), fixed = TRUE))
 conditionMessage(problem)
 ```
 
-Rule 5 detects the repeated key. Check the source before discarding either record.
+Rule 5 detects a repeated key in the counts. A duplicate admission in the raw file presents a different problem. The hospital reader counts records before the validator sees them.
+
+```{r}
+twice <- check_contract(get_data_hosp(rbind(sunday, sunday)), "hosp")
+stopifnot(twice[location_code == "national", numerator] == 2L)
+twice[location_code == "national", .(isoyearweek_reference, numerator)]
+```
+
+Two people could share the same district and dates. When the registry supplies admission identifiers, check them for duplicates before aggregation. The synthetic records lack identifiers, so the count alone cannot distinguish these cases.
 
 A single file can contain several errors. Here the location is a factor and the reporting date falls before the week of admission.
 

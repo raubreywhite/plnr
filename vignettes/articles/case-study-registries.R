@@ -162,8 +162,8 @@ check_contract <- function(d, registry) {
       call. = FALSE
     )
   }
-  if (!inherits(d$reporting_date, "Date")) {
-    stop("registry ", registry, " breaks rule 2: reporting_date is not a Date", call. = FALSE)
+  if (!identical(class(d$reporting_date), "Date")) {
+    stop("registry ", registry, " breaks rule 2: reporting_date must be a plain Date", call. = FALSE)
   }
   if (!is.numeric(d$numerator) || !is.numeric(d$denominator)) {
     stop("registry ", registry, " breaks rule 7: counts must be numeric", call. = FALSE)

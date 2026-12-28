@@ -51,10 +51,10 @@ totals <- p$get_argsets_as_dt()
 totals$visits_n <- unlist(results)
 totals
 
-# ---- exercise | Correct Monday's count for children
-monday <- visits$day == "Monday"
-children <- visits$age == "0-17"
-visits$visits_n[monday & children] <- 9
+# ---- exercise | Correct Tuesday's count for adults
+tuesday <- visits$day == "Tuesday"
+adults <- visits$age == "18+"
+visits$visits_n[tuesday & adults] <- 19
 visits
 
 # ---- rebuild | Run the plan with the corrected table

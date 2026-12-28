@@ -5,7 +5,8 @@ learn: "Count clinic visits by age group and trace an unexpected zero to the age
 teaches: [Plan$new, Plan$add_data, Plan$add_argset, Plan$apply_action_fn_to_all_argsets, Plan$run_one, Plan$run_all, Plan$get_argsets_as_dt, Plan$get_data, Plan$get_argset, Plan$get_analysis, is_run_directly]
 sections:
   set-up-the-plan: [Plan$new, Plan$add_data, Plan$add_argset, Plan$get_argsets_as_dt]
-  check-the-calculation: [Plan$apply_action_fn_to_all_argsets, Plan$run_one, Plan$run_all]
+  check-the-calculation: [Plan$apply_action_fn_to_all_argsets, Plan$run_one]
+  match-each-result-to-a-group: [Plan$run_all]
   debugging: [Plan$get_argset, Plan$get_analysis, Plan$get_data, is_run_directly]
 ---
 
@@ -15,7 +16,7 @@ sections:
 
 ## Count visits by age
 
-The [clinic](plnr.html#one-table-two-age-groups) recorded 53 visits over two days. A patient can visit more than once, so these counts cannot tell us how many patients came.
+Start with the original [clinic data](plnr.html#which-input-changed), before any corrections. The clinic recorded 53 visits over two days. A patient can visit more than once, so these counts cannot tell us how many patients came.
 
 Use the totals in the last column to check the results from R.
 
@@ -24,7 +25,15 @@ Use the totals in the last column to check the results from R.
 | Children | 8 | 12 | 20 |
 | Adults | 15 | 18 | 33 |
 
-Counting visits for children is one **analysis**. Counting visits for adults is another. Each analysis pairs a calculation (the **action function**) with a set of arguments (the **argset**). Both analyses use the same table and function. Only the age group differs.
+How does the plan know which counts to add? Compare the two [analyses](plnr.html#which-input-changed).
+
+| Part of the analysis | Children | Adults |
+|---|---|---|
+| Name in the plan | `children` | `adults` |
+| Data | Visits on both days | Same table |
+| Argset | Age `0-17` | Age `18+` |
+| Action function | Select the age group and add its counts | Same function |
+| Result | 8 + 12 = 20 | 15 + 18 = 33 |
 
 In R, `sum` on the whole column would give 53. The report needs two subtotals. Write the selection and sum once, then give the plan a list of groups. You can check the selection on one group before using it for both.
 
@@ -67,14 +76,7 @@ Create a plan called `p`. The table already exists, so pass it directly. The nam
 ```{r, code=script[plan:(children - 1)]}
 ```
 
-The plan needs a name for each analysis and an argument that selects the records. These serve different purposes.
-
-| Name in the plan | Value in the age column | What the function should select |
-|---|---|---|
-| `children` | `0-17` | Monday’s 8 and Tuesday’s 12 |
-| `adults` | `18+` | Monday’s 15 and Tuesday’s 18 |
-
-You can name the first analysis `children` even though the word never appears in the data. Using `children` as the age value would select nothing.
+The analysis name lets you ask the plan for `children`. The age value lets the function find `0-17` in the table. Using `children` as the age value would select nothing.
 
 ```{r, code=script[children:(action - 1)]}
 ```
@@ -117,9 +119,9 @@ stopifnot(by_group[["children"]] == 20, by_group[["adults"]] == 33,
 
 Swapping the labels would pass the last check. The first two checks catch that mistake.
 
-### Correct Monday's count for children {#your-turn}
+### Correct Tuesday's count for adults {#your-turn}
 
-The clinic recorded 9 visits by children on Monday. Correct that record in `visits` and rebuild the plan. Which total changes?
+The clinic recorded 19 adult visits on Tuesday. The table shows 18. Select the record by day and age, correct it in `visits` and rebuild the plan. Predict both totals before running the plan.
 
 <details>
 <summary>Show the correction and the results</summary>
@@ -129,11 +131,12 @@ The age label alone selects both days. The day alone selects both age groups. To
 ```{r, code=script[exercise:length(script)]}
 ```
 
-The new plan uses the corrected table. The total for children rises from 20 to 21. The adult total stays at 33. The original plan `p` still holds the table it received before the correction.
+The adult total rises from 33 to 34. The children’s total stays at 20. The original plan `p` still holds the table it received before the correction.
 
 ```{r}
 stopifnot(identical(unname(unlist(p$run_all())), c(20, 33)),
-          identical(totals$visits_n, c(21, 33)))
+          identical(totals$name_analysis, c("children", "adults")),
+          identical(totals$visits_n, c(20, 34)))
 ```
 
 </details>
@@ -141,6 +144,10 @@ stopifnot(identical(unname(unlist(p$run_all())), c(20, 33)),
 ## Debugging
 
 A total of zero can mean that no records matched the age label. The original plan `p` gives 20 visits for children. The following call uses the same data and returns zero.
+
+<figure class="plnr-figure" id="clinic-filter" hidden></figure>
+
+`r local({ source("figures/draw.R", local = TRUE); draw_figure("figures/clinic.js", diagram = TRUE) })`
 
 Run the [clinic setup and calculation](#set-up-the-plan) first. Then try the label `Under 18`.
 
@@ -157,7 +164,9 @@ p$get_analysis("children")$argset
 p$get_data()$visits
 ```
 
-The stored argset uses `0-17`, which matches the table. To inspect the selection line by line, put the console setup inside `count_visits()`.
+Both calls show `age = "0-17"`, which matches the table. `get_analysis()` adds `index_analysis` to its copy of the argset. It records the name or position you used to request the analysis.
+
+To inspect the selection line by line, put the console setup inside `count_visits()`.
 
 ```{r}
 count_visits <- function(data, argset) {

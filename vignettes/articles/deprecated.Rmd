@@ -18,9 +18,10 @@ p <- Plan$new()
 p$add_data("visits", direct = c(8, 12))
 p$add_argset("children")
 total <- function(data, argset) sum(data$visits)
+replacement <- p$clone()
 ```
 
-Run the old call to save the result for comparison.
+Clone the plan before assigning either function. This keeps the old assignment out of the replacement test.
 
 ```{r}
 p$apply_analysis_fn_to_all(fn = total)
@@ -30,8 +31,8 @@ before <- p$run_one("children")
 The replacement should give the same 20 visits.
 
 ```{r}
-p$apply_action_fn_to_all_argsets(fn = total)
-after <- p$run_one("children")
+replacement$apply_action_fn_to_all_argsets(fn = total)
+after <- replacement$run_one("children")
 stopifnot(identical(before, after), after == 20)
 after
 ```

@@ -20,7 +20,7 @@ example_helpers <- function() {
 }
 
 # Follow direct assignments from Plan$new() and clones in the displayed R code.
-calls <- function(expr) {
+calls <- function(blocks) {
   plans <- character()
   method <- function(fn) {
     if (!is.call(fn) || !identical(fn[[1]], quote(`$`))) return(NULL)
@@ -54,7 +54,10 @@ calls <- function(expr) {
     }
     c(name, unlist(lapply(as.list(x)[-1], visit)))
   }
-  unique(unlist(lapply(as.list(expr), visit)))
+  # Track plan names across chunks, but keep the calls in their original sections.
+  lapply(xml2::xml_text(blocks), function(code) {
+    return(unique(unlist(lapply(as.list(parse(text = code)), visit))))
+  })
 }
 
 check_articles <- function(site) {
@@ -69,11 +72,24 @@ check_articles <- function(site) {
     meta <- articles[[id]]
     declared <- c(unlist(meta$teaches), unlist(meta$variants))
     page <- xml2::read_html(file.path(site, "articles", paste0(id, ".html")))
-    anchors <- xml2::xml_attr(xml2::xml_find_all(page, "//main//*[@id]"), "id")
-    absent <- setdiff(names(meta$sections), anchors)
-    if (length(absent)) errors <- c(errors, paste(id, "missing section", toString(absent)))
     blocks <- xml2::xml_find_all(page, "//main//pre[contains(@class, 'sourceCode') and contains(@class, ' r')]")
-    found <- calls(parse(text = xml2::xml_text(blocks)))
+    by_block <- calls(blocks)
+    found <- unique(unlist(by_block))
+    for (key in names(meta$sections)) {
+      heading <- xml2::xml_find_first(page, sprintf("//main//*[self::h2 or self::h3 or self::h4][@id='%s']", key))
+      if (inherits(heading, "xml_missing")) {
+        errors <- c(errors, paste(id, "missing section", key))
+        next
+      }
+      section <- xml2::xml_parent(heading)
+      inside <- xml2::xml_path(blocks) %in% xml2::xml_path(xml2::xml_find_all(section, ".//pre"))
+      main <- meta$sections[[key]]
+      required <- c(main, unlist(meta$variants[main]))
+      missing_here <- setdiff(required, unlist(by_block[inside]))
+      if (length(missing_here)) {
+        errors <- c(errors, paste0(id, "#", key, " lacks calls to ", toString(missing_here)))
+      }
+    }
     goal <- xml2::xml_text(xml2::xml_find_first(page, "//main//p[normalize-space(strong)='What you’ll learn']"))
     if (!isTRUE(grepl(meta$learn, gsub("[[:space:]]+", " ", goal), fixed = TRUE))) {
       errors <- c(errors, paste(id, "learning goal missing from the page"))
