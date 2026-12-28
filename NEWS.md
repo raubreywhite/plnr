@@ -1,3 +1,9 @@
+# Version 2026.12.29
+
+## Documentation
+
+- Embedded the video for the first lesson on the tutorials page.
+
 # Version 2026.12.28
 
 ## Documentation

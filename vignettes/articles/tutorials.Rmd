@@ -11,7 +11,7 @@ You will create a plan, use one function for both age groups and check the resul
 [Download the R script](https://raw.githubusercontent.com/raubreywhite/plnr/main/vignettes/articles/tutorial-01-first-plan.R) or [view it on GitHub](https://github.com/raubreywhite/plnr/blob/main/vignettes/articles/tutorial-01-first-plan.R).
 
 ```{r, echo=FALSE, results='asis'}
-video <- ""
+video <- "-4UQFluKVK8"
 if (nzchar(video)) {
   cat(sprintf(
     '<iframe style="width:100%%;aspect-ratio:16/9;border:0" title="Your first plan in R" src="https://www.youtube-nocookie.com/embed/%s" allowfullscreen></iframe>',
