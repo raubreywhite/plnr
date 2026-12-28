@@ -1,7 +1,11 @@
 ---
 title: "Case study: weekly surveillance over many registries"
 author: "[Richard Aubrey White](https://www.rwhite.no)"
+learn: "Identify which team needs to act when a registry changes its file format or a surveillance method changes."
+teaches: []
 ---
+
+**What you’ll learn** `r rmarkdown::metadata$learn`
 
 The Norwegian Institute of Public Health (NIPH/FHI) combines registry data for its [weekly respiratory surveillance reports](https://www.fhi.no/publ/statusrapporter/luftveisinfeksjoner/). The production pipeline uses a separate function to read each registry. In this example, each registry team maintains its reader in a separate package.
 

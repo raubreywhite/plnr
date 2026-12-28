@@ -1,7 +1,13 @@
 ---
 title: "Case study, part 2: one pipeline over every registry"
 author: "[Richard Aubrey White](https://www.rwhite.no)"
+learn: "Build one analysis per available series and estimate growth using the same extract that defined the series."
+teaches: [Plan$add_data, Plan$get_data, Plan$add_argset_from_df, Plan$run_all_with_data]
 ---
+
+**What you’ll learn** `r rmarkdown::metadata$learn`
+
+**Functions** `r paste(sprintf("\x60%s()\x60", rmarkdown::metadata$teaches), collapse = ", ")`
 
 ```{r, include = FALSE}
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>")

@@ -1,6 +1,12 @@
 ---
 title: "Tutorials"
+learn: "Build a plan that counts clinic visits by age group. Correct one count and check which total changes."
+teaches: [Plan$new, Plan$add_data, Plan$add_argset, Plan$apply_action_fn_to_all_argsets, Plan$run_one, Plan$run_all, Plan$get_argsets_as_dt, Plan$run_all_with_data]
 ---
+
+**What you’ll learn** `r rmarkdown::metadata$learn`
+
+**Functions** `r paste(sprintf("\x60%s()\x60", rmarkdown::metadata$teaches), collapse = ", ")`
 
 ## Lesson 1. Your first plan in R
 

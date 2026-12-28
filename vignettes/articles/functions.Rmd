@@ -1,0 +1,17 @@
+---
+title: "Find an article by function"
+---
+
+Look up a method by the name after `$`. For example, look for `Plan$run_one()` if your script uses `p$run_one()`.
+
+Variants use the same approach. The linked article explains what changes and checks each result.
+
+For a first plan, start with [the clinic tutorial](tutorials.html). For an older script, see [deprecated calls](deprecated.html).
+
+```{r, echo=FALSE, results='asis'}
+source("../../pkgdown/articles.R", local = TRUE)
+articles <- article_metadata("..")
+knitr::kable(article_links(articles[names(articles) != "deprecated"]), format = "pipe", row.names = FALSE)
+```
+
+The [function reference](../reference/index.html) also lists the example and test functions.

@@ -1,6 +1,16 @@
 ---
 title: "Building plans from combinations of arguments"
+learn: "Choose the combinations of location and period for a report. Check that the plan includes every requested analysis."
+teaches: [expand_list, Plan$add_argset_from_list, Plan$add_argset_from_df, Plan$x_length, Plan$x_seq_along, Plan$add_analysis]
+variants:
+  Plan$add_analysis: [Plan$add_analysis_from_list, Plan$add_analysis_from_df]
 ---
+
+**What you’ll learn** `r rmarkdown::metadata$learn`
+
+**Functions** `r paste(sprintf("\x60%s()\x60", rmarkdown::metadata$teaches), collapse = ", ")`
+
+**Related variants** `r paste(sprintf("\x60%s()\x60", unlist(rmarkdown::metadata$variants)), collapse = ", ")`
 
 When did reported Covid-19 cases peak in Norway and Oslo? The answer depends on whether you count cases by day or by ISO week. The PCR data in plnr cover both locations. Compare daily counts for calendar year 2021 with weekly counts for ISO year 2021.
 
@@ -46,6 +56,13 @@ results <- p$run_all()
 cbind(p$get_argsets_as_dt(), rbindlist(results))
 ```
 
+Two locations and two periods give four analyses. Check the count with `x_length()`. Use `x_seq_along()` to inspect the names at those positions.
+
+```{r}
+stopifnot(p$x_length() == 4L)
+names(p$analyses)[p$x_seq_along()]
+```
+
 ## Selected combinations
 
 Suppose the report specifies a national weekly peak and a daily peak for Oslo. Pass that specification to `add_argset_from_df()`. The `name` column identifies each analysis. The other columns supply its arguments.
@@ -61,6 +78,30 @@ selected$add_data("cases", fn = cases)
 selected$add_argset_from_df(spec)
 selected$apply_action_fn_to_all_argsets(fn = peak)
 cbind(spec, rbindlist(selected$run_all()))
+```
+
+## When you already know the function
+
+Use `add_analysis()` for a single request. When several requests use the same calculation, you can register them together.
+
+For the two selected peaks, use `add_analysis_from_df()` if the requests arrive as a table. If they arrive as a list, use `add_analysis_from_list()`. Here we create that list from the same table so we can compare the results.
+
+```{r}
+requests <- lapply(seq_len(nrow(spec)), function(i) as.list(spec[i, ]))
+from_list <- Plan$new()
+from_list$add_data("cases", fn = cases)
+from_list$add_analysis_from_list(fn = peak, l = requests)
+
+two_peaks <- Plan$new()
+two_peaks$add_data("cases", fn = cases)
+two_peaks$add_analysis_from_df(fn = peak, df = spec)
+```
+
+The two routes should give the same dates and counts in the same order. Check both before adding the figure.
+
+```{r}
+stopifnot(identical(from_list$run_all(), two_peaks$run_all()))
+stopifnot(identical(two_peaks$run_all(), selected$run_all()))
 ```
 
 ## A table and a figure

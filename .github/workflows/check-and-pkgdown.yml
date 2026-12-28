@@ -8,7 +8,30 @@ on:
 name: Check and pkgdown
 
 jobs:
+  article-coverage:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: r-lib/actions/setup-pandoc@v2
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          extra-packages: any::pkgdown, any::xml2
+          needs: website
+      - name: Build the articles and check every public function
+        run: |
+          R CMD INSTALL .
+          Rscript -e 'pkgdown::build_articles(lazy = FALSE)'
+          Rscript pkgdown/check-articles.R
+
   r-package:
+    needs: article-coverage
     permissions:
       contents: write
     uses: raubreywhite/rwtemplate/.github/workflows/r-package.yml@main

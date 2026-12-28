@@ -1,0 +1,37 @@
+---
+title: "Replace deprecated calls"
+learn: "Update an older plan and check that the replacement gives the same total."
+teaches: [Plan$apply_analysis_fn_to_all]
+---
+
+**What you’ll learn** `r rmarkdown::metadata$learn`
+
+**Deprecated method** `r paste(sprintf("\x60%s()\x60", rmarkdown::metadata$teaches), collapse = ", ")`
+
+## Give every argset the same function
+
+Older scripts use `apply_analysis_fn_to_all()`. It issues a deprecation warning. Replace the method name and keep the same function and arguments.
+
+```{r, message=FALSE}
+library(plnr)
+p <- Plan$new()
+p$add_data("visits", direct = c(8, 12))
+p$add_argset("children")
+total <- function(data, argset) sum(data$visits)
+```
+
+The old call still runs in this version.
+
+```{r}
+p$apply_analysis_fn_to_all(fn = total)
+before <- p$run_one("children")
+```
+
+Use this call in the updated script. Both runs should return 20 visits.
+
+```{r}
+p$apply_action_fn_to_all_argsets(fn = total)
+after <- p$run_one("children")
+stopifnot(identical(before, after), after == 20)
+after
+```

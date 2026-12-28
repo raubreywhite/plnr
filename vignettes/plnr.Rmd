@@ -5,7 +5,17 @@ vignette: >
   %\VignetteIndexEntry{Introduction to plnr}
   %\VignetteEncoding{UTF-8}
   %\VignetteEngine{knitr::rmarkdown}
+learn: "Choose which inputs to share across analyses and inspect the inputs when a result looks wrong."
+teaches: [Plan$add_analysis, Plan$get_data, Plan$get_argset, Plan$get_analysis, Plan$run_all_with_data, get_anything, is_run_directly]
+variants:
+  Plan$run_all_with_data: [Plan$run_one_with_data]
 ---
+
+**What you’ll learn** `r rmarkdown::metadata$learn`
+
+**Functions** `r paste(sprintf("\x60%s()\x60", rmarkdown::metadata$teaches), collapse = ", ")`
+
+**Related variants** `r paste(sprintf("\x60%s()\x60", unlist(rmarkdown::metadata$variants)), collapse = ", ")`
 
 Which age group made more visits to the clinic? Both groups need the same calculation. Only the age group changes.
 
@@ -71,6 +81,15 @@ names(totals) <- report$get_argsets_as_dt()$name_analysis
 unlist(totals)
 ```
 
+If two packages supply functions with the same name, which one will run? Check what the name resolves to before you run the plan.
+
+```{r}
+chosen <- get_anything("count_visits", mode = "function")
+stopifnot(identical(chosen, count_visits))
+```
+
+For a package function, specify the package in the name, as in `"stats::median"`.
+
 ## Reuse a dataset
 
 Use `direct` for an existing dataset. For a file or database, give `add_data()` a function with `fn` or `fn_name`. A function without required arguments runs once per call to `run_all()`. Each call to `get_data()` or `run_one()` loads the data afresh.
@@ -81,6 +100,14 @@ If you inspect the data first, pass that same list to `run_all_with_data()`. Thi
 snapshot <- p$get_data()
 unique(snapshot$visits$age)
 identical(results, p$run_all_with_data(snapshot))
+```
+
+If only the children’s total looks wrong, rerun that analysis on the extract you just inspected. The total should still be 20.
+
+```{r}
+checked <- p$run_one_with_data("children", snapshot)
+stopifnot(checked == 20)
+checked
 ```
 
 ## Data that depends on the argset

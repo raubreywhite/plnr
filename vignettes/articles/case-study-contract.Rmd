@@ -1,7 +1,11 @@
 ---
 title: "Case study, part 1: a contract for each registry"
 author: "[Richard Aubrey White](https://www.rwhite.no)"
+learn: "Convert registry data to a common format and detect invalid reporting dates and duplicate counts."
+teaches: []
 ---
+
+**What you’ll learn** `r rmarkdown::metadata$learn`
 
 ```{r, include = FALSE}
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>")

@@ -54,8 +54,28 @@ unlist(results)
 
 ## Learn more
 
+Open the [article index](https://www.rwhite.no/plnr/articles/index.html) and choose **Find an article by function**.
+
 - [Introduction](https://www.rwhite.no/plnr/articles/plnr.html): build a plan and combine its results.
 - [Adding analyses](https://www.rwhite.no/plnr/articles/adding_analyses.html): combinations of arguments and a report.
 - [Article index](https://www.rwhite.no/plnr/articles/index.html), including parallel runs with forked processes or socket workers.
 - [Surveillance pipeline](https://www.rwhite.no/plnr/articles/case-study-pipeline.html) with synthetic registry data.
-- [Reference](https://www.rwhite.no/plnr/reference/index.html): every function.
+- [Reference](https://www.rwhite.no/plnr/reference/index.html) lists every function.
+
+## Check article coverage
+
+Give each teaching article a short learning goal in `learn`. List the functions it teaches in `teaches`. Use `Plan$method` for a method and `[]` for an article that explains a concept without teaching a function.
+
+Group related calls under the main function in `variants`. Explain the difference and check the result of each call in the same article.
+
+```yaml
+teaches: [Plan$add_analysis]
+variants:
+  Plan$add_analysis: [Plan$add_analysis_from_list, Plan$add_analysis_from_df]
+```
+
+Every supported function MUST appear in a visible R example in an article that lists it. The index uses these lists. A call in setup code alone does not qualify.
+
+Use the roxygen family `example and test functions` for reference helpers. Document calls to `.Deprecated()` and their replacements in the migration guide in `vignettes/articles/deprecated.Rmd`.
+
+Install the current checkout and build the site. Run `Rscript pkgdown/check-articles.R` from the package root. CI runs this check before publication.

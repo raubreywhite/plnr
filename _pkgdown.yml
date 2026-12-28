@@ -22,6 +22,7 @@ articles:
 - title: "Get started"
   navbar: ~
   contents:
+  - articles/functions
   - plnr
   - articles/tutorials
   - articles/adding_analyses
@@ -32,6 +33,10 @@ articles:
   - articles/case-study
   - articles/case-study-contract
   - articles/case-study-pipeline
+- title: "Maintaining older scripts"
+  navbar: ~
+  contents:
+  - articles/deprecated
 
 reference:
 - title: "Plan Management"
