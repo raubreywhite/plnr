@@ -47,7 +47,7 @@ Run [case-study-registries.R](https://github.com/raubreywhite/plnr/blob/main/vig
 <text x="442" y="240" font-size="11">the&#160;same&#160;action&#160;function&#160;in&#160;each&#160;analysis</text>
 </g>
 </svg>
-<figcaption>The plan of this article. A new indicator or location adds analyses without a change to the code.</figcaption>
+<figcaption>The plan creates analyses for the indicators and locations it finds in the data.</figcaption>
 </figure>
 
 ## Load each registry once
@@ -130,7 +130,7 @@ res
 
 ## One table and one figure for every registry
 
-Read the week beside each estimate. Registries can deliver their extracts on different schedules.
+Check the week for each estimate before comparing trends. Registries may report different weeks.
 
 ```{r, fig.width = 7, fig.height = 4.5}
 library(ggplot2)

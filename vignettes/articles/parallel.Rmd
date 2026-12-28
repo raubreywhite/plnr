@@ -2,7 +2,7 @@
 title: "Running analyses in parallel"
 ---
 
-Use `run_all()` in sequence first. The result gives you a comparison when you move the same plan to workers.
+Do you get the same estimates when several R processes share the work? Run the plan sequentially with `run_all()` and save the results. Compare each parallel run with those results.
 
 | Method | Where the work runs |
 |---|---|

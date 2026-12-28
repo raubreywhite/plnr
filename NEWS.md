@@ -2,6 +2,7 @@
 
 ## Documentation
 
+- Clarified how to check visit totals, compare parallel runs and interpret reporting dates.
 - Embedded the video for the first lesson on the tutorials page.
 
 # Version 2026.12.28
