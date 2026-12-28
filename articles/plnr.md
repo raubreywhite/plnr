@@ -1,13 +1,13 @@
 # Introduction to plnr
 
-**What you’ll learn** How to specify which analyses belong in a regional
-report.
+**What you’ll learn** How to run the same calculation for several
+regions in one plan.
 
 A short R script can count clinic visits for a single region. A regional
 comparison needs the same calculation for North, South and East.
 
 With plnr, you write the calculation once and list the regions in a
-**plan**. You can run the full list or just one analysis.
+**plan**. You can run the report for one region or all three.
 
 ## A change in the reporting period
 
@@ -30,9 +30,10 @@ analyst change the reporting period in one place.
 Even with a shared function, running only `north.R` and `south.R` would
 leave East out of the report.
 
-The plan records the data sources and the analyses to run. Before
-running the plan, the analyst can check the list against the regions in
-the report. The full run includes every region on the list.
+A plan records the data sources and the analyses to run. An **analysis**
+pairs a function with a set of arguments. Counting visits for North is
+one analysis. Counting them for South is another. The analyst can check
+the list against the regions in the report before running the plan.
 
 ## Inputs to the calculation
 
@@ -48,9 +49,10 @@ In plnr, the function receives both inputs directly.
 | **Data** | The three regional tables, each with daily visit counts |
 | **Argument set** (argset) | The name of the region to include, for example North |
 
-The **action function** selects the region’s table and counts Monday’s
-visits. An **analysis** pairs that function with one argset. Running the
-full plan gives 8, 15 and 6 visits in the order of the analyses.
+The function that performs the calculation is the **action function**.
+Here it selects the regional table named in the argset and counts
+Monday’s visits. Running the full plan gives 8, 15 and 6 visits in the
+order of the analyses.
 
 ### Changing the region or the data
 
@@ -58,10 +60,8 @@ To run the analysis for South, use the South argset with the same data.
 If South corrects its count from 15 to 16, update the South table. The
 list of analyses stays the same.
 
-Include Tuesday in every region
-
-Correct Monday in South from 15 to 16
-![](data:image/svg+xml;base64,PHN2ZyBhcmlhLWhpZGRlbj0idHJ1ZSI+PC9zdmc+)
+Select a region and the last day to include. Edit Monday’s count for
+South to see the effect on the report.
 
 The correction adds one visit to either report for South. The figures
 for North and East stay the same.
@@ -86,10 +86,14 @@ in the same table, and the report covers both days.
 | 18 and over |     15 |      18 |           33 |
 
 Here the argset specifies an age group. The action function selects the
-records for that group and adds the counts. A correction to Monday’s
-count for children affects just the first total, even though both
-analyses use the same table.
+records for that group and adds the counts for both days.
 
-[Build the clinic plan in
-R](https://www.rwhite.no/plnr/articles/tutorials.md) and check the
-effect of changing 8 visits to 9.
+Select an age group to trace its visits. Change Monday’s count for
+children from 8 to 9.
+
+The correction brings the total for children to 21 visits. Both analyses
+use the same table, but the adult total stays at 33 because the function
+selects only adult records.
+
+[Build this clinic plan in
+R](https://www.rwhite.no/plnr/articles/tutorials.md).

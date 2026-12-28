@@ -121,15 +121,16 @@ Set up the clinic plan in a fresh R session
 <span><span class="co"># install.packages("plnr")</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://www.rwhite.no/plnr/">plnr</a></span><span class="op">)</span></span>
 <span><span class="va">visits</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>  day <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Monday"</span>, <span class="st">"Tuesday"</span><span class="op">)</span>, each <span class="op">=</span> <span class="fl">2</span><span class="op">)</span>,</span>
 <span>  age <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"0-17"</span>, <span class="st">"18+"</span>, <span class="st">"0-17"</span>, <span class="st">"18+"</span><span class="op">)</span>,</span>
 <span>  visits_n <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">8</span>, <span class="fl">15</span>, <span class="fl">12</span>, <span class="fl">18</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">visits</span></span></code></pre></div>
-<pre><code><span><span class="co">##    age visits_n</span></span>
-<span><span class="co">## 1 0-17        8</span></span>
-<span><span class="co">## 2  18+       15</span></span>
-<span><span class="co">## 3 0-17       12</span></span>
-<span><span class="co">## 4  18+       18</span></span></code></pre>
+<pre><code><span><span class="co">##       day  age visits_n</span></span>
+<span><span class="co">## 1  Monday 0-17        8</span></span>
+<span><span class="co">## 2  Monday  18+       15</span></span>
+<span><span class="co">## 3 Tuesday 0-17       12</span></span>
+<span><span class="co">## 4 Tuesday  18+       18</span></span></code></pre>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># ---- plan | Give the data a name</span></span>
 <span><span class="va">p</span> <span class="op">&lt;-</span> <span class="va"><a href="../reference/Plan.html">Plan</a></span><span class="op">$</span><span class="fu">new</span><span class="op">(</span><span class="op">)</span></span>
@@ -156,7 +157,7 @@ Set up the clinic plan in a fresh R session
 <span>  <span class="kw"><a href="https://rdrr.io/r/base/function.html" class="external-link">return</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">visits_n</span><span class="op">[</span><span class="va">keep</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
 <span></span>
-<span><span class="co"># ---- inspect | Try the function by hand</span></span>
+<span><span class="co"># ---- inspect | Check the 20 visits by children</span></span>
 <span><span class="va">data</span> <span class="op">&lt;-</span> <span class="va">p</span><span class="op">$</span><span class="fu">get_data</span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="va">argset</span> <span class="op">&lt;-</span> <span class="va">p</span><span class="op">$</span><span class="fu">get_argset</span><span class="op">(</span><span class="st">"children"</span><span class="op">)</span></span>
 <span><span class="fu">count_visits</span><span class="op">(</span><span class="va">data</span>, <span class="va">argset</span><span class="op">)</span></span></code></pre></div>
@@ -204,11 +205,11 @@ inspected.</p>
 <div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="va">results</span>, <span class="va">p</span><span class="op">$</span><span class="fu">run_all_with_data</span><span class="op">(</span><span class="va">snapshot</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## [1] TRUE</span></span></code></pre>
-<p>Change Monday’s count for children from 8 to 9 in a copy of the
-extract.</p>
+<p>The clinic sends a corrected extract. To reproduce that change here,
+select the record by day and age group.</p>
 <div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">updated</span> <span class="op">&lt;-</span> <span class="va">snapshot</span></span>
-<span><span class="va">updated</span><span class="op">$</span><span class="va">visits</span><span class="op">$</span><span class="va">visits_n</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fl">9</span></span>
+<code class="sourceCode R"><span><span class="va">visits</span><span class="op">$</span><span class="va">visits_n</span><span class="op">[</span><span class="va">visits</span><span class="op">$</span><span class="va">day</span> <span class="op">==</span> <span class="st">"Monday"</span> <span class="op">&amp;</span> <span class="va">visits</span><span class="op">$</span><span class="va">age</span> <span class="op">==</span> <span class="st">"0-17"</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fl">9</span></span>
+<span><span class="va">updated</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>visits <span class="op">=</span> <span class="va">visits</span><span class="op">)</span></span>
 <span><span class="va">revised</span> <span class="op">&lt;-</span> <span class="va">p</span><span class="op">$</span><span class="fu">run_all_with_data</span><span class="op">(</span><span class="va">updated</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>group <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Children"</span>, <span class="st">"Adults"</span><span class="op">)</span>,</span>
 <span>           saved <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/unlist.html" class="external-link">unlist</a></span><span class="op">(</span><span class="va">results</span><span class="op">)</span>, corrected <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/unlist.html" class="external-link">unlist</a></span><span class="op">(</span><span class="va">revised</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>

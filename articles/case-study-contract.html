@@ -517,13 +517,29 @@ week had yet to start.</p>
 }
 .plnr-figure button[aria-pressed=true] { color: #fff; background: var(--accent); border-color: var(--accent) }
 .plnr-figure label { display: inline-flex; gap: .5rem; align-items: center; min-height: 44px }
-.plnr-figure > label { display: flex }
-.plnr-figure input { accent-color: var(--accent); width: 1.15rem; height: 1.15rem }
 .plnr-figure [role=status] { display: block; margin: .75rem 0; color: var(--accent); text-align: left }
 .plnr-figure svg { display: block; width: 100%; overflow: visible; fill: currentColor }
 @media (prefers-reduced-motion: no-preference) {
   .plnr-figure .moving { transition: transform .45s, width .45s, x .45s }
 }
+.plnr-figure.report, .plnr-figure .grouping { max-width: 32rem }
+.plnr-figure .grouping { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem }
+.plnr-figure .grouping button { padding: .65rem .15rem; display: grid; align-items: center; grid-template-rows: 1fr auto auto }
+.plnr-figure .grouping svg { max-width: 10rem; margin: .25rem auto }
+.plnr-figure.report table { display: table; margin: 1rem 0 0; width: 100%; table-layout: fixed; font: inherit }
+.plnr-figure.report :is(th,td) { text-align: center; padding: .25rem 0; border-bottom: 1px solid var(--rule) }
+.plnr-figure.report th { font-weight: 500 }
+.plnr-figure.report thead { background: #e9e3da }
+.plnr-figure.report tr.selected { background: #eee2d8 }
+.plnr-figure.report button { border: none; text-decoration: underline; text-underline-offset: .2em; padding: .4rem .2rem; width: 100% }
+.plnr-figure.report button[aria-pressed=true] { text-decoration: none }
+.plnr-figure.report input { width: 4rem; height: 44px; text-align: center; font: inherit; background: #fffaf3; border: 1px solid var(--accent); color: var(--accent) }
+.plnr-figure.report td.total { font-weight: 600 }
+.plnr-figure.report .excluded { text-decoration: line-through; color: #705e51 }
+.plnr-figure.report [role=status] { text-align: center }
+.plnr-figure.report svg { font-size: 14px }
+.plnr-figure.report .dot { fill: var(--accent) }
+.plnr-figure.report .dot.tuesday { fill: #376865 }
 </style>
 <script>
 /*

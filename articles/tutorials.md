@@ -5,9 +5,8 @@ unexpected zero to the age label.
 
 **Functions** `Plan$new()`, `Plan$add_data()`, `Plan$add_argset()`,
 `Plan$apply_action_fn_to_all_argsets()`, `Plan$run_one()`,
-`Plan$run_all()`, `Plan$get_argsets_as_dt()`,
-`Plan$run_all_with_data()`, `Plan$get_data()`, `Plan$get_argset()`,
-`Plan$get_analysis()`,
+`Plan$run_all()`, `Plan$get_argsets_as_dt()`, `Plan$get_data()`,
+`Plan$get_argset()`, `Plan$get_analysis()`,
 [`is_run_directly()`](https://www.rwhite.no/plnr/reference/is_run_directly.md)
 
 ## Count visits by age
@@ -24,6 +23,16 @@ Use the totals in the last column to check the results from R.
 | Children  |      8 |      12 |    20 |
 | Adults    |     15 |      18 |    33 |
 
+Counting visits for children is one **analysis**. Counting visits for
+adults is another. Each analysis pairs a calculation (the **action
+function**) with a set of arguments (the **argset**). Both analyses use
+the same table and function. Only the age group differs.
+
+The plan `p` stores the table and the instructions for both analyses.
+First check the function directly, then run it through the plan. The
+video uses an earlier version of the exercise. The script below corrects
+the clinic record by day and age group.
+
 [Download the R
 script](https://raw.githubusercontent.com/raubreywhite/plnr/main/vignettes/articles/tutorial-01-first-plan.R)
 or [view it on
@@ -31,9 +40,9 @@ GitHub](https://github.com/raubreywhite/plnr/blob/main/vignettes/articles/tutori
 
 ### Set up the plan
 
-Install plnr if needed. Run the script up to **Your turn**. The table
-uses `0-17` for children and `18+` for adults. Each argset supplies one
-of those labels.
+Install plnr if needed. Run the script up to **Correct Monday’s count
+for children**. The table uses `0-17` for children and `18+` for adults.
+Each argset supplies one of those labels.
 
 ``` r
 # ---- question | Your first plan in R
@@ -42,17 +51,18 @@ of those labels.
 # install.packages("plnr")
 library(plnr)
 visits <- data.frame(
+  day = rep(c("Monday", "Tuesday"), each = 2),
   age = c("0-17", "18+", "0-17", "18+"),
   visits_n = c(8, 15, 12, 18)
 )
 visits
 ```
 
-    ##    age visits_n
-    ## 1 0-17        8
-    ## 2  18+       15
-    ## 3 0-17       12
-    ## 4  18+       18
+    ##       day  age visits_n
+    ## 1  Monday 0-17        8
+    ## 2  Monday  18+       15
+    ## 3 Tuesday 0-17       12
+    ## 4 Tuesday  18+       18
 
 ``` r
 # ---- plan | Give the data a name
@@ -80,9 +90,8 @@ p$get_argsets_as_dt()
 
 ### Check the calculation
 
-The function selects the records with the requested age label and sums
-their counts. For children, a direct call and `run_one()` should both
-return 20.
+The plan holds the visits table and two argsets. It still needs a
+function to select the records for each age group and sum the counts.
 
 ``` r
 # ---- action | Write the calculation once
@@ -91,14 +100,24 @@ count_visits <- function(data, argset) {
   keep <- d$age == argset$age
   return(sum(d$visits_n[keep]))
 }
+```
 
-# ---- inspect | Try the function by hand
+Test the function for children before assigning it to both groups.
+`p$get_data()` supplies the table in a list called `data`. The argset
+named `children` supplies the age label `0-17`. The first and third
+records match, so the function should return 20.
+
+``` r
+# ---- inspect | Check the 20 visits by children
 data <- p$get_data()
 argset <- p$get_argset("children")
 count_visits(data, argset)
 ```
 
     ## [1] 20
+
+Assign the function to both groups. Check that the plan also returns 20
+visits for children.
 
 ``` r
 # ---- assign | Connect the function
@@ -139,20 +158,39 @@ totals
 `run_all()` returns results in the order of the argument sets. Use that
 order to match each total to its age group.
 
-### Your turn
+### Correct Monday’s count for children
 
-The clinic counted 9 visits by children on Monday. Correct the first
-count in a copy of the data. Run both analyses on the copy and check
-that the original plan still gives 20 and 33.
+The clinic recorded 9 visits by children on Monday. Correct that record
+in `visits` and rebuild the plan. Which total changes?
 
-Show the solution
+Show the correction and the results
+
+The age label alone selects both days. The day alone selects both age
+groups. Together they identify the record, even if the order changes.
 
 ``` r
-# ---- exercise | Your turn
-updated <- p$get_data()
-updated$visits$visits_n[1] <- 9
-revised <- p$run_all_with_data(updated)
-totals$visits_n <- unlist(revised)
+# ---- exercise | Correct Monday's count for children
+monday <- visits$day == "Monday"
+children <- visits$age == "0-17"
+visits$visits_n[monday & children] <- 9
+visits
+```
+
+    ##       day  age visits_n
+    ## 1  Monday 0-17        9
+    ## 2  Monday  18+       15
+    ## 3 Tuesday 0-17       12
+    ## 4 Tuesday  18+       18
+
+``` r
+# ---- rebuild | Run the plan with the corrected table
+revised <- Plan$new()
+revised$add_data("visits", direct = visits)
+revised$add_argset("children", age = "0-17")
+revised$add_argset("adults", age = "18+")
+revised$apply_action_fn_to_all_argsets(fn = count_visits)
+totals <- revised$get_argsets_as_dt()
+totals$visits_n <- unlist(revised$run_all())
 totals
 ```
 
@@ -161,26 +199,20 @@ totals
     ## 1:      children              1   0-17       21
     ## 2:        adults              2    18+       33
 
-The revised totals are 21 visits by children and 33 by adults. Run the
-original plan again.
+The new plan uses the corrected table. The total for children rises from
+20 to 21. The adult total stays at 33. The original plan `p` still holds
+the table it received before the correction.
 
 ``` r
-original <- p$run_all()
-stopifnot(identical(original, results),
-          identical(unname(unlist(original)), c(20, 33)),
-          identical(unname(unlist(revised)), c(21, 33)))
-unlist(original)
+stopifnot(identical(unname(unlist(p$run_all())), c(20, 33)),
+          identical(totals$visits_n, c(21, 33)))
 ```
-
-    ## [1] 20 33
-
-The original plan still uses the table supplied to `add_data()`.
 
 ## Debugging
 
 A total of zero can mean that no records matched the age label. The
-clinic recorded 20 visits by children, but the following call returns
-zero.
+original plan `p` gives 20 visits for children. The following call uses
+the same data and returns zero.
 
 Run the [clinic setup and calculation](#set-up-the-plan) first. Then try
 the label `Under 18`.
@@ -216,46 +248,54 @@ p$get_analysis("children")$argset
 p$get_data()$visits
 ```
 
-    ##    age visits_n
-    ## 1 0-17        8
-    ## 2  18+       15
-    ## 3 0-17       12
-    ## 4  18+       18
+    ##       day  age visits_n
+    ## 1  Monday 0-17        8
+    ## 2  Monday  18+       15
+    ## 3 Tuesday 0-17       12
+    ## 4 Tuesday  18+       18
 
-The argset for children uses `0-17`, which matches the table. To inspect
-the records in the console, run the selection separately from the sum.
-
-The same lines can run at the console or inside a function. At the
-console,
-[`is_run_directly()`](https://www.rwhite.no/plnr/reference/is_run_directly.md)
-returns true and the next two lines load the inputs for children. Inside
-the function, R uses the arguments you pass.
+The stored argset uses `0-17`, which matches the table. To inspect the
+selection line by line, put the console setup inside `count_visits()`.
 
 ``` r
-inspect_visits <- function(data, argset) {
+count_visits <- function(data, argset) {
   if (plnr::is_run_directly()) {
     data <- p$get_data()
     argset <- p$get_argset("children")
   }
   d <- data$visits
-  d[d$age == argset$age, ]
+  keep <- d$age == argset$age
+  return(sum(d$visits_n[keep]))
 }
-inspect_visits(p$get_data(), p$get_argset("children"))
 ```
 
-    ##    age visits_n
-    ## 1 0-17        8
-    ## 3 0-17       12
-
-Run the lines inside the outer braces at the console, starting with
-`if`. Both routes select 8 and 12 visits. Inside a knitr chunk the
-condition is false, so call the function there.
+At the R console, select the lines from `if` through `keep <-` and run
+them together. At the top level,
+[`is_run_directly()`](https://www.rwhite.no/plnr/reference/is_run_directly.md)
+returns true and the block loads the inputs for children. Leave
+[`return()`](https://rdrr.io/r/base/function.html) inside the function.
 
 ``` r
-selected <- inspect_visits(p$get_data(), p$get_argset("children"))
-stopifnot(count_visits(p$get_data(), wrong) == 0,
-          identical(selected$visits_n, c(8, 12)), p$run_one("children") == 20)
+d$visits_n[keep]
 ```
+
+The selected counts are 8 and 12. Inside a function or a knitr chunk,
+[`is_run_directly()`](https://www.rwhite.no/plnr/reference/is_run_directly.md)
+returns false. Call the function with both inputs there.
+
+The plan still holds the original function. Register the new definition
+and check both groups. If the console setup ran inside the function,
+both groups would get the children’s total.
+
+``` r
+p$apply_action_fn_to_all_argsets(fn = count_visits)
+checked <- p$run_all()
+stopifnot(count_visits(p$get_data(), wrong) == 0,
+          identical(unname(unlist(checked)), c(20, 33)))
+unlist(checked)
+```
+
+    ## [1] 20 33
 
 [Add an overall
 total](https://www.rwhite.no/plnr/articles/adding_analyses.md) or [look

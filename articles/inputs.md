@@ -25,17 +25,18 @@ Set up the clinic plan in a fresh R session
 # install.packages("plnr")
 library(plnr)
 visits <- data.frame(
+  day = rep(c("Monday", "Tuesday"), each = 2),
   age = c("0-17", "18+", "0-17", "18+"),
   visits_n = c(8, 15, 12, 18)
 )
 visits
 ```
 
-    ##    age visits_n
-    ## 1 0-17        8
-    ## 2  18+       15
-    ## 3 0-17       12
-    ## 4  18+       18
+    ##       day  age visits_n
+    ## 1  Monday 0-17        8
+    ## 2  Monday  18+       15
+    ## 3 Tuesday 0-17       12
+    ## 4 Tuesday  18+       18
 
 ``` r
 # ---- plan | Give the data a name
@@ -69,7 +70,7 @@ count_visits <- function(data, argset) {
   return(sum(d$visits_n[keep]))
 }
 
-# ---- inspect | Try the function by hand
+# ---- inspect | Check the 20 visits by children
 data <- p$get_data()
 argset <- p$get_argset("children")
 count_visits(data, argset)
@@ -134,11 +135,12 @@ identical(results, p$run_all_with_data(snapshot))
 
     ## [1] TRUE
 
-Change Monday’s count for children from 8 to 9 in a copy of the extract.
+The clinic sends a corrected extract. To reproduce that change here,
+select the record by day and age group.
 
 ``` r
-updated <- snapshot
-updated$visits$visits_n[1] <- 9
+visits$visits_n[visits$day == "Monday" & visits$age == "0-17"] <- 9
+updated <- list(visits = visits)
 revised <- p$run_all_with_data(updated)
 data.frame(group = c("Children", "Adults"),
            saved = unlist(results), corrected = unlist(revised))

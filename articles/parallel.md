@@ -67,17 +67,14 @@ one label for all means and another for all medians. The means now share
 a key across samples. Each mean also shares its sample with the
 corresponding median. All eight analyses belong to one task.
 
-Workers 1 2 4
-
-Replay
-
-Share labels by measure
+Workers 1 2 4 Replay
 
 ![](data:image/svg+xml;base64,PHN2ZyBhcmlhLWhpZGRlbj0idHJ1ZSIgZGF0YS1tZWFuPSIwLjEwOSwtMC4wMzEsMC4wMTEsMC4wOTciIGRhdGEtbWVkaWFuPSIwLjExNCwtMC4xNDAsMC4wMzQsLTAuMDE0Ij48L3N2Zz4=)
 
-Each block represents the mean and median of one sample. The schedule
-assumes equal work per sample. Worker assignments and timings are
-illustrative.
+Each pair of dots represents the mean and median of one sample. A line
+joins estimates that share an input. Each block shows where the pair
+runs. The schedule assumes equal work per sample. Worker assignments and
+timings are illustrative.
 
 | Workers available | Sample keys only             | With shared labels       |
 |------------------:|------------------------------|--------------------------|
