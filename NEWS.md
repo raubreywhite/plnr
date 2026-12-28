@@ -2,6 +2,8 @@
 
 ## Documentation
 
+- Added an animated diagram of a plan, its data and the inputs to each action function.
+- Compared missing and zero counts, checked simulation inputs and traced late reports through the surveillance examples.
 - Added interactive counts by age and kept console debugging inside the action function.
 - Revised the article examples and added interactive figures for regional counts, reporting delays and parallel tasks.
 - Made the introduction conceptual. Moved the R examples to the clinic and combinations articles and a new article on data reuse.

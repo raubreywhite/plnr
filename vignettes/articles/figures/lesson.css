@@ -36,6 +36,21 @@
 .plnr-figure.report td.total { font-weight: 600 }
 .plnr-figure.report .excluded { text-decoration: line-through; color: #705e51 }
 .plnr-figure.report [role=status] { text-align: center }
-.plnr-figure.report svg { font-size: 14px }
-.plnr-figure.report .dot { fill: var(--accent) }
-.plnr-figure.report .dot.tuesday { fill: #376865 }
+#plan-flow { max-width: 34rem; margin-inline: auto; container-type: inline-size }
+#plan-flow .stages:not([hidden]) { display: grid; grid-template-columns: 4fr 1fr; margin-bottom: 1rem }
+#plan-flow .stages [role=group] { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)) }
+#plan-flow button { min-width: 0; font-size: clamp(.85rem, 4cqi, 1rem); padding: 0; border: 0; border-bottom: 2px solid var(--rule) }
+#plan-flow button[aria-pressed=true] { border-color: var(--accent) }
+#plan-flow .play { font-weight: 600 }
+@container (max-width: 25rem) { #plan-flow button span { display: none } }
+#plan-flow svg { font: 17px var(--bs-body-font-family); text-anchor: middle; overflow: hidden }
+#plan-flow .term, #plan-flow .answer { font-size: 18px; font-weight: 650 }
+#plan-flow .note { font-size: 15px; fill: var(--accent) }
+#plan-flow .answer { fill: var(--accent); font-size: 20px }
+#plan-flow .source rect { fill: #fffaf3; stroke: #afa28e }
+#plan-flow .boundary { fill: #e9e3da; stroke: #a19685 }
+#plan-flow .analysis { fill: #fff5da; stroke: #c4aa78 }
+#plan-flow .data, #plan-flow .action { fill: #d2e5e5; stroke: #709492 }
+#plan-flow .argset { fill: #dbe9cc; stroke: #82a071 }
+#plan-flow .link { fill: none; stroke: var(--accent); stroke-width: 2; marker-end: url(#plan-arrow) }
+#plan-flow figcaption { min-height: 5.6em; text-align: left; hyphens: none; text-wrap: pretty; font: inherit; color: inherit; margin: .65rem 0 0 }

@@ -1,19 +1,120 @@
 ---
 title: "Introduction to plnr"
 description: "How a plan specifies which analyses to run and what data they use."
-learn: "How to run the same calculation for several regions in one plan."
+learn: "How a plan supplies the data and arguments for each analysis, and when to use a different function."
 teaches: []
 ---
 
 **What you’ll learn** `r rmarkdown::metadata$learn`
 
-A short R script can count clinic visits for a single region. A regional comparison needs the same calculation for North, South and East.
+A short R script can count visits at a clinic. A weekly report might need a separate count for each age group at every clinic.
 
-With plnr, you write the calculation once and list the regions in a **plan**. You can run the report for one region or all three.
+With plnr, you write the calculation once and specify the groups in a **plan**. You can check the list before running any calculations, then run one group or the whole report.
+
+## The parts of a plan {#what-a-plan-does}
+
+A plan records where the data come from and lists the analyses to run.
+
+An **analysis** specifies one calculation and the arguments for that calculation. A plan can run the same calculation with different arguments or perform different calculations on the same data.
+
+<figure id="plan-flow" class="plnr-figure">
+<div class="stages" hidden>
+<div role="group" aria-label="Diagram layers">
+<button type="button"><span>1. </span>Plan</button>
+<button type="button"><span>2. </span>Analysis</button>
+<button type="button"><span>3. </span>Inputs</button>
+<button type="button"><span>4. </span>Run</button>
+</div>
+<button type="button" class="play">Pause</button>
+</div>
+<svg viewBox="0 0 440 464" role="img" aria-labelledby="plan-title plan-desc">
+<title id="plan-title">How a plan runs two analyses</title>
+<desc id="plan-desc">The plan loads a table into a named list. Each analysis pairs its own argument set with an action function. The function receives the shared data and its argument set. The two calls return separate results.</desc>
+<defs>
+<marker id="plan-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#8a1c1c"/></marker>
+</defs>
+<g class="source">
+<rect x="68" y="2" width="304" height="50"/>
+<text x="220" y="23" class="term">Data source</text>
+<text x="220" y="43" class="example" data-role="A table or a function that reads it">Clinic visits by age and day</text>
+</g>
+<rect class="boundary" x="1" y="70" width="438" height="323" rx="5"/>
+<text x="12" y="92" text-anchor="start" class="term">Plan</text>
+<path class="link" d="M220 52V101"/>
+<text x="235" y="92" text-anchor="start" class="note" data-role="Load data">Load once</text>
+<rect class="data" x="12" y="103" width="416" height="56" rx="3"/>
+<text class="term" x="220" y="125">Data</text>
+<text class="data-label" x="220" y="147" visibility="hidden">Named list of datasets</text>
+<text class="counts" x="113" y="147">Ages 0–17 · 8, 12</text>
+<text class="counts" x="327" y="147">Ages 18+ · 15, 18</text>
+<g class="lane" transform="translate(12 0)">
+<rect class="analysis" x="0" y="189" width="202" height="192" rx="4"/>
+<text x="101" y="213" class="term">Analysis 1</text>
+<path class="link shared" d="M20 159V313"/>
+<g class="inside">
+<rect class="argset" x="40" y="225" width="152" height="60" rx="3"/>
+<text x="116" y="247" class="term">Argset</text>
+<text x="116" y="271" data-role="Named arguments">Age 0–17</text>
+<path class="link argument" d="M116 285V313"/>
+<rect class="action" x="10" y="315" width="182" height="56" rx="3"/>
+<text x="101" y="337" class="term">Action function</text>
+<text x="101" y="359" data-role="Calculation" data-task="Add visits">8 + 12</text>
+</g>
+<path class="link outgoing" d="M101 371V416"/>
+<text x="101" y="437" class="term">Result 1</text>
+<text x="101" y="459" class="answer">20 visits</text>
+</g>
+<g class="lane" transform="translate(226 0)">
+<rect class="analysis" x="0" y="189" width="202" height="192" rx="4"/>
+<text x="101" y="213" class="term">Analysis 2</text>
+<path class="link shared" d="M20 159V313"/>
+<g class="inside">
+<rect class="argset" x="40" y="225" width="152" height="60" rx="3"/>
+<text x="116" y="247" class="term">Argset</text>
+<text x="116" y="271" data-role="Named arguments">Age 18+</text>
+<path class="link argument" d="M116 285V313"/>
+<rect class="action" x="10" y="315" width="182" height="56" rx="3"/>
+<text x="101" y="337" class="term">Action function</text>
+<text x="101" y="359" data-role="Calculation" data-task="Add visits">15 + 18</text>
+</g>
+<path class="link outgoing" d="M101 371V416"/>
+<text x="101" y="437" class="term">Result 2</text>
+<text x="101" y="459" class="answer">33 visits</text>
+</g>
+</svg>
+<figcaption>The function receives two named lists. The data contain the visits table. The argset selects an age group. Adding the daily counts gives 20 visits for children and 33 for adults.</figcaption>
+</figure>
+
+### How the data reach each analysis {#which-input-changed}
+
+The clinic wants separate totals for children and adults. Counting visits for children is one analysis. Counting visits for adults is another. Both use the same visits table.
+
+The plan records where to find the data. It can hold a table already in memory or a function that reads a file. When the plan runs, it collects the datasets in a named list called **data**. A name such as **visits** lets the calculation find the right table even if the plan also loads a table of clinic addresses.
+
+An **argument set**, or **argset**, is another named list. It contains the choices for one analysis. For children the argument is called **age** and its value is **0–17**. A breakdown by clinic as well as age would need a second argument, the clinic name.
+
+An **action function** does the work. Its first input is data and its second is the argset. In this example it selects the records for the requested age group and adds the counts. The long arrow carries all the records to both calls. The short arrow supplies the age label for that call.
+
+An analysis pairs one action function with one argset. The plan stores these pairs in order. Running the first analysis alone returns the children’s total. Running the plan returns a list of results in the order of the analyses.
+
+### One function or several
+
+The clinic can use a single function for every age group. A second report might need a table of visit counts and a graph of daily visits for the same children.
+
+| Output | Argset | Action function |
+|---|---|---|
+| Total for children | Age 0–17 | Add visits |
+| Total for adults | Age 18+ | Add visits |
+| Daily graph for children | Age 0–17 | Plot visits by day |
+
+The first two analyses form a **single-function plan**. Adding the graph makes it a **multi-function plan**. The first and third analyses use the same argset. They produce different results because they do different things with the same records.
+
+This example loads one table for the whole run. In a simulation, different replicates need different samples. The [data reuse guide](inputs.html#when-the-sample-must-change) shows how the plan uses arguments to decide when to load another dataset.
+
 
 ## A change in the reporting period {#when-the-request-changes}
 
-The original script, `north.R`, counted visits on Monday and Tuesday. The analyst copied it for South and East. When the report changed to Monday only, the analyst updated `north.R` and `south.R`.
+A regional report began with a single script. `north.R` counted visits on Monday and Tuesday. The analyst copied it for South and East. When the report changed to Monday only, the analyst updated `north.R` and `south.R`.
 
 | Script | Monday | Tuesday | Reported |
 |---|---:|---:|---:|
@@ -23,34 +124,21 @@ The original script, `north.R`, counted visits on Monday and Tuesday. The analys
 
 East recorded 6 visits on Monday. Its script still includes the 4 visits on Tuesday, so the report gives 10. A shared function would let the analyst change the reporting period in one place.
 
-## The list of analyses {#what-a-plan-does}
+### One analysis for each regional file
 
-Even with a shared function, running only `north.R` and `south.R` would leave East out of the report.
+The clinic used one table for both age groups. The regional plan has a separate table for each region. Each file reader supplies a table under its region’s name. Each argset specifies a region. The action function uses that name to select the table and counts visits over the reporting period.
 
-A plan records the data sources and the analyses to run. An **analysis** pairs a function with a set of arguments. Counting visits for North is one analysis. Counting them for South is another. The analyst can check the list against the regions in the report before running the plan.
-
-## Inputs to the calculation {#which-input-changed}
-
-The function needs the clinic records and the name of the region. If it takes the region from the R workspace, it can pick up a value left over from a previous analysis. The report for North could then give South's count of 15.
-
-In plnr, the function receives both inputs directly.
-
-| Input | Contents in this report |
-|---|---|
-| **Data** | The three regional tables, each with daily visit counts |
-| **Argument set** (argset) | The name of the region to include, for example North |
-
-The function that performs the calculation is the **action function**. Here it selects the regional table named in the argset and counts Monday's visits. Running the full plan gives 8, 15 and 6 visits in the order of the analyses.
+The plan supplies both inputs directly. If the function took the region from the R workspace, it could reuse the previous region by mistake. East could then report South’s 15 visits. Listing the analyses also makes it possible to spot an omitted region before running the report.
 
 ### Changing the region or the data
 
 To run the analysis for South, use the South argset with the same data. If South corrects its count from 15 to 16, update the South table. The list of analyses stays the same.
 
 <figure class="plnr-figure report" id="regional-plan" hidden>
-<figcaption>Select a region and the last day to include. Edit Monday's count for South to see the effect on the report.</figcaption>
+<figcaption>Select a region and the last day to include. Change Monday’s count for South from 15 to 16.</figcaption>
 </figure>
 
-The correction adds one visit to either report for South. The figures for North and East stay the same.
+Changing 15 to 16 adds one visit to either report for South. The figures for North and East stay the same.
 
 <details>
 <summary>Compare the reports before and after the correction</summary>
@@ -66,7 +154,7 @@ The correction adds one visit to either report for South. The figures for North 
 
 ## One table, two age groups
 
-The same approach works within a single clinic. Both age groups appear in the same table, and the report covers both days.
+Return to the clinic in the diagram. The report covers both days. The clinic has corrected Monday’s count for children.
 
 <div id="clinic-source">
 
@@ -85,6 +173,6 @@ Here the argset specifies an age group. The action function selects the records 
 
 `r local({ source("figures/draw.R", local = TRUE); draw_figure("figures/regions.js") })`
 
-The correction brings the total for children to 21 visits. Both analyses use the same table, but the adult total stays at 33 because the function selects only adult records.
+Changing 8 to 9 brings the total for children to 21 visits. Both analyses use the same table, but the adult total stays at 33 because the function selects only adult records.
 
 [Build this clinic plan in R](tutorials.html).
