@@ -25,8 +25,24 @@ readers and validator.
 source("case-study-registries.R")
 ```
 
-The example contains four consultation series, four admission series and
-two national laboratory series.
+## Work out the expected analyses first
+
+The hospital and general practice extracts each cover three districts
+and the whole country. The laboratory measures two viruses nationally.
+All three sources combine age groups and sexes in this example.
+
+| Indicator            | District A | District B | District C | National |
+|----------------------|------------|------------|------------|----------|
+| Consultation share   | Yes        | Yes        | Yes        | Yes      |
+| Admissions           | Yes        | Yes        | Yes        | Yes      |
+| Influenza positivity | No         | No         | No         | Yes      |
+| RSV positivity       | No         | No         | No         | Yes      |
+
+The plan should contain ten analyses. Crossing all four indicators with
+all four locations would give sixteen. The six extra requests would ask
+for district laboratory results. Reporting a zero for each missing
+series would suggest that the laboratory had tested people in those
+districts and found no positives.
 
 1.  GP, hospital and laboratory extracts
 2.  Check the three tables
@@ -94,12 +110,151 @@ A new hospital district would bring the total to eleven analyses. Keep
 the extract that defined the list. A second read could include records
 that arrived after the plan was built.
 
+### Check the requests against the reporting schedule
+
+A registry can stop sending a series while its historical records remain
+in the extract. The contract checks the records present in each extract.
+A separate check against the reporting schedule detects missing series.
+
+``` r
+places <- c("district_a", "district_b", "district_c", "national")
+expected <- c(paste("gp_ili", places, sep = "/"),
+              paste("hosp_sari", places, sep = "/"),
+              "lab_influenza/national", "lab_rsv/national")
+scheduled <- function(requests) {
+  paste(requests$indicator_tag, requests$location_code, sep = "/")
+}
+latest <- rbindlist(lapply(c("gp", "hosp", "lab"), function(src) {
+  d[[src]][isoyearweek_reference == "2024-03",
+           .(total = sum(denominator)), by = .(indicator_tag, location_code)]
+}))
+received <- scheduled(latest)
+stopifnot(!anyDuplicated(received), setequal(expected, received),
+          setequal(expected, scheduled(argsets)))
+```
+
+This report expects all ten series in week 3. Remove RSV from that week
+alone. The historical list of argsets still contains RSV. The check on
+the current extract identifies the omission.
+
+``` r
+partial <- latest[indicator_tag != "lab_rsv"]
+missing <- setdiff(expected, scheduled(partial))
+stopifnot(identical(missing, "lab_rsv/national"))
+missing
+#> [1] "lab_rsv/national"
+```
+
+For a new district, confirm that the reporting schedule has changed
+before updating `expected`. If the registries start splitting results by
+age or sex, include both fields in the comparison.
+
+A missing series needs investigation. A week with zero tests has a
+record but no measurable positivity. Check the weekly denominator after
+adding the batches. One empty batch alone does not imply that nobody was
+tested that week.
+
+``` r
+undefined <- function(weeks) {
+  weeks[!is.na(total) & total == 0, .(indicator_tag, location_code)]
+}
+no_tests <- copy(latest)
+no_tests[indicator_tag == "lab_rsv", total := 0]
+stopifnot(nrow(undefined(latest)) == 0L,
+          identical(undefined(no_tests)$indicator_tag, "lab_rsv"))
+```
+
+For this report, stop and investigate a zero weekly denominator before
+estimating a trend. Apply the same check to the rest of the history used
+by the model. A missing denominator throughout a series, as for
+admissions, calls for a count.
+
+``` r
+for (src in c("gp", "hosp", "lab")) {
+  weeks <- d[[src]][, .(total = sum(denominator)),
+                    by = .(indicator_tag, location_code, age, sex, isoyearweek_reference)]
+  stopifnot(nrow(undefined(weeks)) == 0L)
+}
+```
+
+### Follow the hospital argset
+
+``` r
+hospital <- argsets[indicator_tag == "hosp_sari" & location_code == "national"]
+hospital[, .(source, indicator_tag, location_code, has_denominator, arrives_late)]
+#>    source indicator_tag location_code has_denominator arrives_late
+#>    <char>        <char>        <char>          <lgcl>       <lgcl>
+#> 1:   hosp     hosp_sari      national           FALSE         TRUE
+stopifnot(nrow(hospital) == 1L, !hospital$has_denominator, hospital$arrives_late)
+```
+
+The source selects the hospital table. The remaining labels select one
+series within it. Every reporting date for that series belongs to the
+same analysis. That is why the 24, 42 and 45 admissions reported for
+week 1 do not generate three requests.
+
+### A change of direction after late reports
+
+Compare the last week of 2023 with the first week of 2024. Keep those
+two weeks fixed. Calculate the percentage change using only reports
+received by 7 January, then repeat with reports received by 21 January.
+
+``` r
+change_at <- function(cutoff) {
+  x <- d$hosp[location_code == "national" & reporting_date <= cutoff]
+  previous <- x[isoyearweek_reference == "2023-52", sum(numerator)]
+  current <- x[isoyearweek_reference == "2024-01", sum(numerator)]
+  return(data.table(cutoff, previous, current,
+                    change_pct = round(100 * (current / previous - 1), 1)))
+}
+comparison <- rbind(change_at(as.Date("2024-01-07")),
+                    change_at(as.Date("2024-01-21")))
+stopifnot(all(comparison$previous == c(34, 37)),
+          all(comparison$current == c(24, 45)),
+          all(comparison$change_pct == c(-29.4, 21.6)))
+comparison
+#>        cutoff previous current change_pct
+#>        <Date>    <int>   <int>      <num>
+#> 1: 2024-01-07       34      24      -29.4
+#> 2: 2024-01-21       37      45       21.6
+```
+
+The first release suggests a fall of 29.4%. Two weeks later the same
+comparison suggests a rise of 21.6%. The registry added 21 admissions to
+the recent week and only three to the previous week. The recent week had
+less time to accumulate reports.
+
+This calculation uses two observed totals. It explains why the analysis
+below estimates the counts still to arrive before fitting a trend over
+six weeks. Neither comparison tells us that all admissions have arrived
+by 21 January.
+
 ## One action function
 
 [csalert](https://niphr.github.io/csalert/articles/pipeline.html)
 estimates final counts from reporting delays. Complete series pass
 directly to the trend model. For each simulated draw, the model fits a
 trend over the last six weeks.
+
+Two decisions determine what enters the trend model. A reporting delay
+affects the estimate of how many events occurred. A denominator
+determines whether to calculate a share.
+
+| Series | Treatment of reports | Quantity for the trend |
+|----|----|----|
+| Consultations | Use the complete weekly totals | Influenza-like illness consultations per 100 consultations |
+| Admissions | Estimate the events still to arrive | Number of admissions |
+| Laboratory tests | Estimate positive and total tests | Positive results per 100 tests |
+
+In this example the readers assign complete weekly totals to Monday.
+This makes the date comparison a useful rule for these particular
+extracts. A registry that sends complete totals on Friday would also
+trigger the rule. Check the reporting convention before applying it
+elsewhere.
+
+For week 1, moving from 24 to 45 is a revision to one observation.
+Weekly growth compares different reference weeks. Fitting a trend to the
+successive releases of week 1 would measure the arrival of reports.
 
 The function returns the median weekly growth and the 5th and 95th
 percentiles. The share of draws with a positive slope gives
@@ -167,6 +322,26 @@ res
 supplied the argsets. A call to `run_all()` here would read the
 registries again.
 
+### Match each estimate to the request that produced it
+
+A table with ten estimates could still contain two entries for one
+series and none for another. Compare the full identifiers. The source
+and the strata matter even when the example uses just one age group.
+
+``` r
+returned <- res[, paste(source, indicator_tag, location_code, age, sex, sep = "/")]
+stopifnot(identical(returned, argsets$name))
+res[returned == hospital$name, .(isoyearweek, growth_pct, growth_pct_p05, growth_pct_p95)]
+#>    isoyearweek growth_pct growth_pct_p05 growth_pct_p95
+#>         <char>      <num>          <num>          <num>
+#> 1:     2024-03   9.394064       -1.31426       16.32688
+```
+
+The match lets you trace a surprising estimate back to its series in
+`d`. Check the selected weeks and reporting dates in that extract before
+querying the current registry. A later extract may contain additional
+reports.
+
 ## One table and one figure for every registry
 
 Check the week for each estimate before comparing trends. Registries may
@@ -211,4 +386,18 @@ q
 ![Weekly growth with 90% intervals for ten synthetic series. National
 consultation share and influenza positivity have intervals above zero.
 National admissions and RSV intervals cross
-zero.](case-study-pipeline_files/figure-html/unnamed-chunk-9-1.png)
+zero.](case-study-pipeline_files/figure-html/unnamed-chunk-16-1.png)
+
+### Read the estimate in the units of the series
+
+A weekly increase of 10% in positivity would take a starting value of
+20% to 22% in one week. That is a rise of two percentage points. For a
+count starting at 20 admissions the same relative increase gives 22
+admissions.
+
+The hospital estimate uses the latest available release for each
+reference week. To explain the result to someone who saw the earlier
+report, show the revisions to week 1 separately from the estimated
+trend. The [reporting
+triangle](https://www.rwhite.no/plnr/articles/case-study-contract.html#late-reports)
+gives the evidence for those revisions.

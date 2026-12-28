@@ -3,17 +3,23 @@
 **What you’ll learn** Check registry extracts for duplicate counts and
 reporting dates that precede the week of admission.
 
-Hospitals sometimes report admissions weeks after patients arrive. The
-admission week determines where to count each admission. The reporting
-date tells us when the registry received it.
+The [first report](https://www.rwhite.no/plnr/articles/case-study.md)
+included 24 admissions in week 1. The later extract contained 45 for
+that week. To reconstruct either report, keep the week of admission and
+the date the register received each batch.
+
+A contract specifies what one record means after conversion. Here the
+numerator is the number of newly reported events in the batch. The
+registry can send another batch for the same week. A running total in
+that column would lead the analysis to add some events twice.
 
 These batches cover the same indicator, location, age group and sex.
 
-| Admission week | Reported in 2024 | Action                        |
-|----------------|------------------|-------------------------------|
-| 2024-03        | 15 January       | Count the first batch.        |
-| 2024-03        | 22 January       | Add admissions reported late. |
-| 2024-03        | 22 January again | Check for a duplicate.        |
+| Admission week | Reported in 2024 | Action                           |
+|----------------|------------------|----------------------------------|
+| 2024-01        | 7 January        | Include in the 7 January report. |
+| 2024-01        | 8 January        | Add admissions reported late.    |
+| 2024-01        | 8 January again  | Check for a duplicate.           |
 
 The reader aggregates admissions by indicator, location, age and sex.
 This combination defines a series. For a given series and admission
@@ -138,10 +144,10 @@ reported so far.
 | `isoyearweek_reference` | The ISO week the count belongs to, for example `2024-03`. |
 | `reporting_date` | The date the count reached the registry. |
 | `numerator` | The count. |
-| `denominator` | The total, such as all tests for a count of positive tests. Use `NA` if there is no denominator. |
+| `denominator` | The total, such as all tests for a count of positive tests. Use `NA_integer_` for counts without a denominator. |
 
-1.  The table MUST have the 8 columns above. It MAY have more, and the
-    methods ignore them.
+1.  The reader MUST return a `data.table` with the 8 columns above. It
+    MAY have more, and the methods ignore them.
 2.  The key columns `indicator_tag`, `location_code`, `age`, `sex` and
     `isoyearweek_reference` MUST be character. `reporting_date` MUST be
     a `Date`.
@@ -159,6 +165,11 @@ reported so far.
     throughout or all `NA`.
 8.  A numerator MUST NOT exceed its denominator where one exists.
 9.  Each registry MUST include national data.
+
+A column filled with plain `NA` has logical type in R. The validator
+requires a numeric column even when every count lacks a denominator. Use
+`NA_integer_` for admissions. A laboratory that performs no tests has a
+denominator of zero. The proportion positive is undefined for that week.
 
 ## Convert weekly consultations
 
@@ -203,18 +214,60 @@ get_data_gp <- function(raw = raw_gp) {
 ```
 
 ``` r
-head(get_data_gp(), 3)
-#>    indicator_tag location_code    age    sex isoyearweek_reference
-#>           <char>        <char> <char> <char>                <char>
-#> 1:        gp_ili    district_a  total  total               2018-35
-#> 2:        gp_ili    district_a  total  total               2018-36
-#> 3:        gp_ili    district_a  total  total               2018-37
-#>    reporting_date numerator denominator
-#>            <Date>     <int>       <int>
-#> 1:     2018-08-27        15        2009
-#> 2:     2018-09-03        14        1975
-#> 3:     2018-09-10         7        1971
+gp_week <- get_data_gp()[isoyearweek_reference == "2024-01"]
+gp_week[, .(location_code, numerator, denominator)]
+#>    location_code numerator denominator
+#>           <char>     <int>       <int>
+#> 1:    district_a       105        1955
+#> 2:    district_b        92        2025
+#> 3:    district_c        98        2069
+#> 4:      national       295        6049
 ```
+
+District A recorded 105 consultations for influenza-like illness among
+1,955 consultations. The national numerator is 105 + 92 + 98. The
+denominator is 1,955 + 2,025 + 2,069. Dividing these totals gives each
+consultation the same weight. An average of district percentages would
+give each district the same weight regardless of size.
+
+``` r
+parts <- gp_week[location_code != "national"]
+national <- gp_week[location_code == "national"]
+stopifnot(nrow(national) == 1L,
+          national$numerator == sum(parts$numerator),
+          national$denominator == sum(parts$denominator))
+100 * national$numerator / national$denominator
+#> [1] 4.876839
+```
+
+## An admission across a week boundary
+
+The general practice table has a record for each district and week. The
+hospital file starts with one record per admission. Look at what happens
+when a patient arrives on a Sunday and the registry receives the record
+on Monday.
+
+``` r
+sunday <- data.table(
+  admission_date = as.Date("2024-01-07"),
+  registered_date = as.Date("2024-01-08"),
+  district = "district_a", diagnosis = "SARI"
+)
+converted <- get_data_hosp(sunday)
+converted[, .(location_code, isoyearweek_reference, reporting_date, numerator)]
+#>    location_code isoyearweek_reference reporting_date numerator
+#>           <char>                <char>         <Date>     <int>
+#> 1:    district_a               2024-01     2024-01-08         1
+#> 2:      national               2024-01     2024-01-08         1
+stopifnot(all(converted$isoyearweek_reference == "2024-01"),
+          all(converted$reporting_date == as.Date("2024-01-08")),
+          converted[location_code == "national", sum(numerator)] == 1L)
+```
+
+The reader returns two records for one admission. One contributes to the
+district series and one to the national series. Both belong to week 1.
+The reporting date prevents either from appearing in the 7 January
+extract.
 
 ## Check the registry before analysis
 
@@ -317,6 +370,28 @@ rbindlist(lapply(list(gp = d_gp, hosp = d_hosp, lab = d_lab), function(d) {
 #> 3:      lab 13140          2         1
 ```
 
+### A valid table can still describe the wrong week
+
+A reader can accidentally use the registration date for both dates. Test
+that mistake with the Sunday record.
+
+``` r
+misdated <- copy(sunday)
+misdated[, admission_date := registered_date]
+wrong_week <- check_contract(get_data_hosp(misdated), "hosp")
+stopifnot(all(wrong_week$isoyearweek_reference == "2024-02"))
+wrong_week[location_code == "national",
+           .(isoyearweek_reference, reporting_date)]
+#>    isoyearweek_reference reporting_date
+#>                   <char>         <Date>
+#> 1:               2024-02     2024-01-08
+```
+
+The validator accepts week 2 because a report on 8 January is possible
+in week 2. Only the source record tells us the patient arrived in
+week 1. Keep the Sunday example as a test of the reader alongside the
+checks on the output table.
+
 ## Late reports
 
 The hospital extract contains national counts of admissions for severe
@@ -336,6 +411,39 @@ By 7 January the registry had received 24 reports of admissions in the
 first week of 2024. Another 18 arrived the following week and three more
 the week after that. All 45 admissions belong to the first week. Adding
 the cumulative totals would count early reports more than once.
+
+### Reconstruct the two reports
+
+Fix the admission week and change only the reporting cutoff. Include the
+national series alone. Compare the result with a count of individual
+admissions in the raw file.
+
+``` r
+week_one <- d_hosp[location_code == "national" &
+                     isoyearweek_reference == "2024-01"]
+by_cutoff <- function(day) {
+  total <- week_one[reporting_date <= day, sum(numerator)]
+  raw_total <- raw_hosp[diagnosis == "SARI" &
+                          admission_date >= as.Date("2024-01-01") &
+                          admission_date <= as.Date("2024-01-07") &
+                          registered_date <= day, .N]
+  stopifnot(total == raw_total)
+  return(total)
+}
+reported <- vapply(as.Date(c("2024-01-07", "2024-01-14", "2024-01-21")),
+                   by_cutoff, numeric(1))
+stopifnot(all(reported == c(24, 42, 45)))
+data.frame(cumulative = reported, new = diff(c(0, reported)))
+#>   cumulative new
+#> 1         24  24
+#> 2         42  18
+#> 3         45   3
+```
+
+Adding the published totals would give 111. The first 24 would enter
+that sum three times. Adding just the new reports gives 45. If another
+registry sends cumulative counts, the reader must establish how to
+interpret corrections before converting them into batches.
 
 ## Duplicate counts and invalid dates
 

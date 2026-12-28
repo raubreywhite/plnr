@@ -3,9 +3,32 @@
 **What you’ll learn** Separate changes to registry files from changes to
 the methods used in a weekly surveillance report.
 
-A hospital changes the name of its admissions column. The weekly report
-still needs the same admission counts, but the function that reads the
-hospital file can no longer find them.
+The report published on 7 January counted 24 hospital admissions in the
+first week of the year. On 21 January the count for that same week was
+45. Both reports used the same definition of an admission.
+
+These figures come from the synthetic hospital registry used throughout
+this case study. The hospital records two dates. One tells us when the
+patient arrived. The other tells us when the registry learned about the
+admission.
+
+| Report date | New reports for week 1 | Week 1 total known by then |
+|-------------|-----------------------:|---------------------------:|
+| 7 January   |                     24 |                         24 |
+| 14 January  |                     18 |                         42 |
+| 21 January  |                      3 |                         45 |
+
+The extra 21 admissions belong to the first week. Assigning them to the
+week when the report arrived would move admissions into later weeks and
+distort the trend. Overwriting 24 with 45 would lose the information
+needed to reproduce the first report.
+
+## What each registry can tell us
+
+The weekly report also covers consultations and laboratory tests. A
+laboratory can report more positive tests simply because it performed
+more tests. The hospital file contains admissions alone. A common
+reporting system has to preserve that difference.
 
 The Norwegian Institute of Public Health (NIPH/FHI) combines several
 registries in its [weekly respiratory surveillance
@@ -13,8 +36,40 @@ reports](https://www.fhi.no/publ/statusrapporter/luftveisinfeksjoner/).
 Each registry has its own reader. In this example, the registry team
 maintains that reader in an R package.
 
-The readers return tables with the same columns. This lets the
-surveillance team use one plnr plan across registries.
+A **reader** converts a registry’s own records to an agreed table. This
+agreement is the **data contract**. It specifies what one record means,
+which columns identify it and how to combine counts. The plan can then
+use the same action function for every series.
+
+| Registry | What arrives | What the report follows |
+|----|----|----|
+| General practice | Weekly counts by district | Consultations for influenza-like illness as a share of all consultations |
+| Hospital | Individual admissions with registration dates | Number of severe respiratory admissions |
+| Laboratory | Individual test results with reporting dates | Positive results as a share of tests for each virus |
+
+For example, 10 positives among 100 tests and 20 among 200 both give 10%
+positivity. A report of positive counts alone would suggest that the
+measured quantity doubled. The denominator decides which interpretation
+the data support.
+
+## From one clinic to many series
+
+In the [clinic
+plan](https://www.rwhite.no/plnr/articles/plnr.html#what-a-plan-does),
+an argset selected an age group. Here an argset selects a **series**,
+such as national hospital admissions. It identifies the registry,
+indicator, location, age group and sex.
+
+The **data** contain the registry tables. The **action function**
+selects the records for one series and estimates its trend. Each
+analysis returns an estimate for one series. A new reporting date
+updates the observations in a series. It does not create another
+analysis.
+
+Suppose a hospital starts sending district results alongside a national
+total. Each district now needs an analysis of its own. Adding those
+district counts to the national count would include the same admissions
+twice. The series overlap even though their names differ.
 
 ## Responsibility for changes
 
@@ -28,9 +83,16 @@ surveillance team use one plnr plan across registries.
 
 Each registry team supplies a table that follows the same data contract.
 
-The hospital team updates its reader to recognise the new name. As long
-as the reader returns the agreed columns, the surveillance calculations
-still work.
+A hospital renames its admission date column. The hospital team changes
+the reader and runs it on the same records under both column names. The
+two converted tables should agree. Replacing the missing admission date
+with the registration date would produce a valid date but assign some
+admissions to the wrong week.
+
+A useful test is an admission on Sunday 7 January that the registry
+received on Monday 8 January. The reader should put it in week 1. A
+report cut off on 7 January should exclude it. A later report should add
+it to week 1.
 
 The same division of work applies to other changes.
 
@@ -42,6 +104,23 @@ The same division of work applies to other changes.
   series that use it.
 - The surveillance team specifies which series to include in the plan
   and how to present the results.
+
+### Investigate a revised result
+
+A changed estimate can come from new records, a change to the method or
+a change to the list of analyses. Keep the original extract, the
+requests and the version of the calculation. Otherwise, rerunning
+everything against the latest registry cannot distinguish these causes.
+
+| Comparison | Hold fixed | What a difference tells you |
+|----|----|----|
+| Old and new extracts | Requests, method and random seed | A change in the records affects this estimate |
+| Old and new methods | Extract, requests and random seed | The calculation changed the estimate on the same records |
+| Old and new requests | Extract and method | The report includes a different set of series |
+
+For the week 1 revision, compare the admission dates and registration
+dates before changing the trend model. The 18 late reports in the second
+batch and the three in the third account for the entire difference.
 
 ## In production at NIPH/FHI
 

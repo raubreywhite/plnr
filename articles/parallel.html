@@ -105,7 +105,9 @@ workers and compare the estimates with a sequential run.</p>
 <code>Plan$set_progress()</code>, <code><a href="../reference/set_opts.html">set_opts()</a></code></p>
 <p><strong>Related
 variants</strong> <code>Plan$set_progressor()</code></p>
-<p>This simulation draws four samples and calculates a mean and a median
+<p>A simulation needs eight estimates. Giving R eight workers sounds
+reasonable until you look at which estimates need the same sample.</p>
+<p>The simulation draws four samples and calculates a mean and a median
 for each. The two estimates for a sample use the same observations.
 Different samples can run in separate R processes.</p>
 <p>Each R process that takes on work is a <strong>worker</strong>. The
@@ -167,6 +169,33 @@ and median for a replicate use the same observations.</p>
 <span><span class="fu"><a href="https://rdrr.io/r/base/unlist.html" class="external-link">unlist</a></span><span class="op">(</span><span class="va">reference</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## [1]  0.10888737  0.11390916 -0.03069816 -0.14022391  0.01103557  0.03418798</span></span>
 <span><span class="co">## [7]  0.09652497 -0.01424227</span></span></code></pre>
+<div class="section level3">
+<h3 id="check-a-result-before-distributing-the-work">Check a result before distributing the work<a class="anchor" aria-label="anchor" href="#check-a-result-before-distributing-the-work"></a>
+</h3>
+<p>Matching the sequential run only tells you whether the two runs
+agree. They can agree on the wrong answer. Reproduce the first sample
+outside the plan and calculate its median from the two middle
+observations. With 100 observations these are positions 50 and 51 in
+sorted order.</p>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
+<span><span class="va">first</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sort.html" class="external-link">sort</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">100</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">expected</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>mean <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">first</span><span class="op">)</span> <span class="op">/</span> <span class="fl">100</span>,</span>
+<span>              median <span class="op">=</span> <span class="op">(</span><span class="va">first</span><span class="op">[</span><span class="fl">50</span><span class="op">]</span> <span class="op">+</span> <span class="va">first</span><span class="op">[</span><span class="fl">51</span><span class="op">]</span><span class="op">)</span> <span class="op">/</span> <span class="fl">2</span><span class="op">)</span></span>
+<span><span class="va">design</span> <span class="op">&lt;-</span> <span class="va">p</span><span class="op">$</span><span class="fu">get_argsets_as_dt</span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="va">first_index</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/which.html" class="external-link">which</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unlist.html" class="external-link">unlist</a></span><span class="op">(</span><span class="va">design</span><span class="op">$</span><span class="va">sim</span><span class="op">)</span> <span class="op">==</span> <span class="fl">1</span><span class="op">)</span></span>
+<span><span class="va">actual</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/setNames.html" class="external-link">setNames</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unlist.html" class="external-link">unlist</a></span><span class="op">(</span><span class="va">reference</span><span class="op">[</span><span class="va">first_index</span><span class="op">]</span><span class="op">)</span>,</span>
+<span>                   <span class="fu"><a href="https://rdrr.io/r/base/unlist.html" class="external-link">unlist</a></span><span class="op">(</span><span class="va">design</span><span class="op">$</span><span class="va">measure</span><span class="op">)</span><span class="op">[</span><span class="va">first_index</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Logic.html" class="external-link">isTRUE</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/all.equal.html" class="external-link">all.equal</a></span><span class="op">(</span><span class="va">actual</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">expected</span><span class="op">)</span><span class="op">]</span>, <span class="va">expected</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="va">expected</span>, actual <span class="op">=</span> <span class="va">actual</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">expected</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span></code></pre></div>
+<pre><code><span><span class="co">##               mean    median</span></span>
+<span><span class="co">## expected 0.1088874 0.1139092</span></span>
+<span><span class="co">## actual   0.1088874 0.1139092</span></span></code></pre>
+<p>With a seed per worker, the sample would depend on which worker ran
+the replicate. Moving a replicate to a different worker could then
+change its estimate. Here the same replicate always starts from the same
+seed.</p>
+</div>
 </div>
 <div class="section level2">
 <h2 id="how-keys-limit-parallelism">How keys limit parallelism<a class="anchor" aria-label="anchor" href="#how-keys-limit-parallelism"></a>
@@ -235,9 +264,24 @@ timings are illustrative.
 .plnr-figure.report td.total { font-weight: 600 }
 .plnr-figure.report .excluded { text-decoration: line-through; color: #705e51 }
 .plnr-figure.report [role=status] { text-align: center }
-.plnr-figure.report svg { font-size: 14px }
-.plnr-figure.report .dot { fill: var(--accent) }
-.plnr-figure.report .dot.tuesday { fill: #376865 }
+#plan-flow { max-width: 34rem; margin-inline: auto; container-type: inline-size }
+#plan-flow .stages:not([hidden]) { display: grid; grid-template-columns: 4fr 1fr; margin-bottom: 1rem }
+#plan-flow .stages [role=group] { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)) }
+#plan-flow button { min-width: 0; font-size: clamp(.85rem, 4cqi, 1rem); padding: 0; border: 0; border-bottom: 2px solid var(--rule) }
+#plan-flow button[aria-pressed=true] { border-color: var(--accent) }
+#plan-flow .play { font-weight: 600 }
+@container (max-width: 25rem) { #plan-flow button span { display: none } }
+#plan-flow svg { font: 17px var(--bs-body-font-family); text-anchor: middle; overflow: hidden }
+#plan-flow .term, #plan-flow .answer { font-size: 18px; font-weight: 650 }
+#plan-flow .note { font-size: 15px; fill: var(--accent) }
+#plan-flow .answer { fill: var(--accent); font-size: 20px }
+#plan-flow .source rect { fill: #fffaf3; stroke: #afa28e }
+#plan-flow .boundary { fill: #e9e3da; stroke: #a19685 }
+#plan-flow .analysis { fill: #fff5da; stroke: #c4aa78 }
+#plan-flow .data, #plan-flow .action { fill: #d2e5e5; stroke: #709492 }
+#plan-flow .argset { fill: #dbe9cc; stroke: #82a071 }
+#plan-flow .link { fill: none; stroke: var(--accent); stroke-width: 2; marker-end: url(#plan-arrow) }
+#plan-flow figcaption { min-height: 5.6em; text-align: left; hyphens: none; text-wrap: pretty; font: inherit; color: inherit; margin: .65rem 0 0 }
 </style>
 <script>
 /*
@@ -372,12 +416,73 @@ THIS SOFTWARE.
 workers finish in a different order. The added labels affect which
 analyses run together. The estimates stay the same because
 <code>estimate()</code> uses only the sample.</p>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">linked</span> <span class="op">&lt;-</span> <span class="va">p</span><span class="op">$</span><span class="fu">clone</span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="va">linked</span><span class="op">$</span><span class="fu">add_data</span><span class="op">(</span><span class="st">"label"</span>, fn <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="va">measure</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/chartr.html" class="external-link">toupper</a></span><span class="op">(</span><span class="va">measure</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="va">linked</span><span class="op">$</span><span class="fu">run_all</span><span class="op">(</span><span class="op">)</span>, <span class="va">reference</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<p>Use the original four-task plan <code>p</code> for the parallel
-runs.</p>
+<div class="section level3">
+<h3 id="recover-independent-tasks">Recover independent tasks<a class="anchor" aria-label="anchor" href="#recover-independent-tasks"></a>
+</h3>
+<p>The label source takes <code>measure</code> as a required argument.
+Follow the path from the mean for sample 1 to the median for sample
+2.</p>
+<table class="table">
+<thead><tr class="header">
+<th>From</th>
+<th>Shared input</th>
+<th>To</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>Mean for sample 1</td>
+<td>Label for means</td>
+<td>Mean for sample 2</td>
+</tr>
+<tr class="even">
+<td>Mean for sample 2</td>
+<td>Sample 2</td>
+<td>Median for sample 2</td>
+</tr>
+</tbody>
+</table>
+<p>The first and last calculations share no key directly. The middle
+calculation connects them. Adding workers cannot break that
+connection.</p>
+<p>Both labels fit in a small lookup table. Load that table directly and
+select the label inside the action function. The only remaining data
+function with a required argument is <code>draw()</code>. Each sample
+can now run independently again.</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">labelled</span> <span class="op">&lt;-</span> <span class="va">p</span><span class="op">$</span><span class="fu">clone</span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="va">labelled</span><span class="op">$</span><span class="fu">add_data</span><span class="op">(</span><span class="st">"labels"</span>, direct <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>mean <span class="op">=</span> <span class="st">"Mean"</span>, median <span class="op">=</span> <span class="st">"Median"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">labelled</span><span class="op">$</span><span class="fu">apply_action_fn_to_all_argsets</span><span class="op">(</span>fn <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="va">data</span>, <span class="va">argset</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">x</span> <span class="op">&lt;-</span> <span class="va">data</span><span class="op">$</span><span class="va">sample</span></span>
+<span>  <span class="va">value</span> <span class="op">&lt;-</span> <span class="kw"><a href="https://rdrr.io/r/base/switch.html" class="external-link">switch</a></span><span class="op">(</span><span class="va">argset</span><span class="op">$</span><span class="va">measure</span>, mean <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span>, median <span class="op">=</span> <span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/median.html" class="external-link">median</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="kw"><a href="https://rdrr.io/r/base/function.html" class="external-link">return</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>sample <span class="op">=</span> <span class="va">argset</span><span class="op">$</span><span class="va">sim</span>, label <span class="op">=</span> <span class="va">data</span><span class="op">$</span><span class="va">labels</span><span class="op">[[</span><span class="va">argset</span><span class="op">$</span><span class="va">measure</span><span class="op">]</span><span class="op">]</span>,</span>
+<span>                    value <span class="op">=</span> <span class="va">value</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">}</span><span class="op">)</span></span>
+<span><span class="va">labelled_results</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">rbind</span>, <span class="va">labelled</span><span class="op">$</span><span class="fu">run_all</span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="va">labelled_results</span><span class="op">$</span><span class="va">value</span>, <span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unlist.html" class="external-link">unlist</a></span><span class="op">(</span><span class="va">reference</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>          <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">labelled_results</span><span class="op">$</span><span class="va">sample</span>, <span class="va">labelled_results</span><span class="op">$</span><span class="va">label</span><span class="op">)</span> <span class="op">==</span> <span class="fl">1L</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">labelled_results</span></span></code></pre></div>
+<pre><code><span><span class="co">##   sample  label       value</span></span>
+<span><span class="co">## 1      1   Mean  0.10888737</span></span>
+<span><span class="co">## 2      1 Median  0.11390916</span></span>
+<span><span class="co">## 3      2   Mean -0.03069816</span></span>
+<span><span class="co">## 4      2 Median -0.14022391</span></span>
+<span><span class="co">## 5      3   Mean  0.01103557</span></span>
+<span><span class="co">## 6      3 Median  0.03418798</span></span>
+<span><span class="co">## 7      4   Mean  0.09652497</span></span>
+<span><span class="co">## 8      4 Median -0.01424227</span></span></code></pre>
+<p>This change makes sense for a small table that every worker can hold.
+If a source contains a large extract for each measure, loading every
+extract on every worker could cost more than sharing the work.</p>
+<p>Use the original four-task plan <code>p</code> for the parallel runs.
+These small samples make the estimates easy to verify. Starting workers
+and moving data can take longer than computing the estimates. Measure
+the complete run on a representative workload before choosing a worker
+count.</p>
+</div>
 </div>
 <div class="section level2">
 <h2 id="forked-processes">Forked processes<a class="anchor" aria-label="anchor" href="#forked-processes"></a>
@@ -385,7 +490,7 @@ runs.</p>
 <p>Use this method in a standalone R script on Linux or macOS. Avoid
 forking from a graphical interface. On Windows, pbmcapply reduces the
 worker count to one and runs in sequence.</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw">if</span> <span class="op">(</span><span class="va">.Platform</span><span class="op">$</span><span class="va">OS.type</span> <span class="op">!=</span> <span class="st">"windows"</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">forked</span> <span class="op">&lt;-</span> <span class="va">p</span><span class="op">$</span><span class="fu">run_all_parallel</span><span class="op">(</span>mc.cores <span class="op">=</span> <span class="fl">2L</span><span class="op">)</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="va">forked</span>, <span class="va">reference</span><span class="op">)</span><span class="op">)</span></span>
@@ -397,11 +502,12 @@ affect other analyses in the same process.</p>
 <div class="section level2">
 <h2 id="socket-workers-with-foreach">Socket workers with foreach<a class="anchor" aria-label="anchor" href="#socket-workers-with-foreach"></a>
 </h2>
-<p>Start a fresh session with doParallel installed. Run the simulation
-setup before this example. Socket workers start separate R sessions. Use
-package-qualified calls and pass inputs through the plan. Workers cannot
-assume access to your global workspace.</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<p>Start a fresh session with doParallel installed. Run both code blocks
+under <a href="#reproduce-a-simulation">Reproduce a simulation</a> to
+create the reference results and their design. Socket workers start
+separate R sessions. Use package-qualified calls and pass inputs through
+the plan. Workers cannot assume access to your global workspace.</p>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">run_on_sockets</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">p</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">plan</span> <span class="op">&lt;-</span> <span class="va">p</span><span class="op">$</span><span class="fu">clone</span><span class="op">(</span><span class="op">)</span></span>
 <span>  <span class="va">cl</span> <span class="op">&lt;-</span> <span class="fu">parallel</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/parallel/makeCluster.html" class="external-link">makePSOCKcluster</a></span><span class="op">(</span><span class="fl">2L</span><span class="op">)</span></span>
@@ -424,6 +530,32 @@ an earlier backend.</p>
 <p>Registering workers leaves a default plan sequential. With
 <code>use_foreach = NULL</code>, plnr selects foreach when progressr is
 installed and the backend has multiple workers.</p>
+<div class="section level3">
+<h3 id="find-the-first-disagreement">Find the first disagreement<a class="anchor" aria-label="anchor" href="#find-the-first-disagreement"></a>
+</h3>
+<p>If a comparison fails, use the saved design to identify the analysis.
+Sorting the numbers before comparing them would lose that information.
+To test the check, reverse the first pair of results in a copy.</p>
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">mismatches</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">candidate</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">candidate</span><span class="op">)</span> <span class="op">==</span> <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">reference</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="va">match_result</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/mapply.html" class="external-link">mapply</a></span><span class="op">(</span><span class="va">identical</span>, <span class="va">reference</span>, <span class="va">candidate</span><span class="op">)</span></span>
+<span>  <span class="kw"><a href="https://rdrr.io/r/base/function.html" class="external-link">return</a></span><span class="op">(</span><span class="va">design</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/which.html" class="external-link">which</a></span><span class="op">(</span><span class="op">!</span><span class="va">match_result</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span><span class="va">swapped</span> <span class="op">&lt;-</span> <span class="va">reference</span></span>
+<span><span class="va">swapped</span><span class="op">[</span><span class="va">first_index</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/rev.html" class="external-link">rev</a></span><span class="op">(</span><span class="va">reference</span><span class="op">[</span><span class="va">first_index</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="fu">mismatches</span><span class="op">(</span><span class="va">swapped</span><span class="op">)</span></span></code></pre></div>
+<pre><code><span><span class="co">##                           name_analysis index_analysis    sim measure</span></span>
+<span><span class="co">##                                  &lt;char&gt;          &lt;int&gt; &lt;list&gt;  &lt;list&gt;</span></span>
+<span><span class="co">## 1: 27f7eab3-63b7-4d5d-9e81-0955388e525f              1      1    mean</span></span>
+<span><span class="co">## 2: 24ebacea-3825-4225-866b-eaa58797cdf0              2      1  median</span></span></code></pre>
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="fu">mismatches</span><span class="op">(</span><span class="va">swapped</span><span class="op">)</span><span class="op">)</span> <span class="op">==</span> <span class="fl">2L</span>,</span>
+<span>          <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="fu">mismatches</span><span class="op">(</span><span class="va">sockets</span><span class="op">)</span><span class="op">)</span> <span class="op">==</span> <span class="fl">0L</span><span class="op">)</span></span></code></pre></div>
+<p>Both rows refer to sample 1. Check the measure labels and the order
+of the results before changing the seed. If the labels match, compare
+the observations for that replicate on each system.</p>
+</div>
 </div>
 <div class="section level2">
 <h2 id="progress">Progress<a class="anchor" aria-label="anchor" href="#progress"></a>
@@ -433,7 +565,7 @@ keyed data, the pbmcapply bar counts groups of analyses. If the foreach
 backend forwards progress conditions, install progressr and use
 <code>run_all_progress()</code>. Some backends report progress only
 after the workers finish.</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">p</span><span class="op">$</span><span class="fu">set_verbose</span><span class="op">(</span><span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="va">with_progress</span> <span class="op">&lt;-</span> <span class="va">p</span><span class="op">$</span><span class="fu">run_all_progress</span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="va">with_progress</span>, <span class="va">reference</span><span class="op">)</span></span></code></pre></div>
@@ -444,7 +576,7 @@ after the workers finish.</p>
 <p>Use <code>set_verbose()</code> to change one plan. If a batch script
 needs progress for every new plan, change the default before creating
 them. Reset it afterwards.</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/set_opts.html">set_opts</a></span><span class="op">(</span>force_verbose <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="va">batch</span> <span class="op">&lt;-</span> <span class="va"><a href="../reference/Plan.html">Plan</a></span><span class="op">$</span><span class="fu">new</span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/set_opts.html">set_opts</a></span><span class="op">(</span>force_verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
@@ -465,7 +597,7 @@ The second stays quiet. In an interactive session, plans already report
 progress by default.</p>
 <p>If the report already has a progress bar, pass it to a copy of the
 sequential plan. Each analysis advances the bar once.</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">with_bar</span> <span class="op">&lt;-</span> <span class="va">p</span><span class="op">$</span><span class="fu">clone</span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="va">bar</span> <span class="op">&lt;-</span> <span class="fu">progress</span><span class="fu">::</span><span class="va"><a href="http://r-lib.github.io/progress/reference/progress_bar.html" class="external-link">progress_bar</a></span><span class="op">$</span><span class="fu">new</span><span class="op">(</span>total <span class="op">=</span> <span class="va">p</span><span class="op">$</span><span class="fu">x_length</span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">with_bar</span><span class="op">$</span><span class="fu">set_progress</span><span class="op">(</span><span class="va">bar</span><span class="op">)</span></span>
@@ -473,7 +605,7 @@ sequential plan. Each analysis advances the bar once.</p>
 <p>If the report uses progressr, give a separate copy its progressor
 instead. Create the progressor inside the reporting function so it
 expires when the function returns.</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">run_report</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">p</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">plan</span> <span class="op">&lt;-</span> <span class="va">p</span><span class="op">$</span><span class="fu">clone</span><span class="op">(</span><span class="op">)</span></span>
 <span>  <span class="va">tick</span> <span class="op">&lt;-</span> <span class="fu">progressr</span><span class="fu">::</span><span class="fu"><a href="https://progressr.futureverse.org/reference/progressor.html" class="external-link">progressor</a></span><span class="op">(</span>steps <span class="op">=</span> <span class="va">plan</span><span class="op">$</span><span class="fu">x_length</span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span>

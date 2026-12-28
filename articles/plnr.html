@@ -97,21 +97,130 @@
 
     
     
-<p><strong>What you’ll learn</strong> How to run the same calculation
-for several regions in one plan.</p>
-<p>A short R script can count clinic visits for a single region. A
-regional comparison needs the same calculation for North, South and
-East.</p>
-<p>With plnr, you write the calculation once and list the regions in a
-<strong>plan</strong>. You can run the report for one region or all
-three.</p>
+<p><strong>What you’ll learn</strong> How a plan supplies the data and
+arguments for each analysis, and when to use a different function.</p>
+<p>A short R script can count visits at a clinic. A weekly report might
+need a separate count for each age group at every clinic.</p>
+<p>With plnr, you write the calculation once and specify the groups in a
+<strong>plan</strong>. You can check the list before running any
+calculations, then run one group or the whole report.</p>
+<div class="section level2">
+<h2 id="what-a-plan-does">The parts of a plan<a class="anchor" aria-label="anchor" href="#what-a-plan-does"></a>
+</h2>
+<p>A plan records where the data come from and lists the analyses to
+run.</p>
+<p>An <strong>analysis</strong> specifies one calculation and the
+arguments for that calculation. A plan can run the same calculation with
+different arguments or perform different calculations on the same
+data.</p>
+<figure id="plan-flow" class="plnr-figure"><div class="stages" hidden="">
+<div role="group" aria-label="Diagram layers">
+<button type="button">
+<span>1. </span>Plan
+</button>
+<button type="button">
+<span>2. </span>Analysis
+</button>
+<button type="button">
+<span>3. </span>Inputs
+</button>
+<button type="button">
+<span>4. </span>Run
+</button>
+</div>
+<button type="button" class="play">
+Pause
+</button>
+</div>
+<svg viewbox="0 0 440 464" role="img" aria-labelledby="plan-title plan-desc"><title id="plan-title">
+How a plan runs two analyses
+</title>
+<desc id="plan-desc">The plan loads a table into a named list. Each
+analysis pairs its own argument set with an action function. The
+function receives the shared data and its argument set. The two calls
+return separate results.</desc><defs><marker id="plan-arrow" viewbox="0 0 10 10" refx="9" refy="5" markerwidth="5" markerheight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#8a1c1c"></path></marker></defs><g class="source"><rect x="68" y="2" width="304" height="50"></rect><text x="220" y="23" class="term">Data source</text><text x="220" y="43" class="example" data-role="A table or a function that reads it">Clinic
+visits by age and day</text></g><rect class="boundary" x="1" y="70" width="438" height="323" rx="5"></rect><text x="12" y="92" text-anchor="start" class="term">Plan</text><path class="link" d="M220 52V101"></path><text x="235" y="92" text-anchor="start" class="note" data-role="Load data">Load
+once</text><rect class="data" x="12" y="103" width="416" height="56" rx="3"></rect><text class="term" x="220" y="125">Data</text><text class="data-label" x="220" y="147" visibility="hidden">Named list
+of datasets</text><text class="counts" x="113" y="147">Ages 0–17 · 8,
+12</text><text class="counts" x="327" y="147">Ages 18+ · 15, 18</text><g class="lane" transform="translate(12 0)"><rect class="analysis" x="0" y="189" width="202" height="192" rx="4"></rect><text x="101" y="213" class="term">Analysis 1</text><path class="link shared" d="M20 159V313"></path><g class="inside"><rect class="argset" x="40" y="225" width="152" height="60" rx="3"></rect><text x="116" y="247" class="term">Argset</text><text x="116" y="271" data-role="Named arguments">Age 0–17</text><path class="link argument" d="M116 285V313"></path><rect class="action" x="10" y="315" width="182" height="56" rx="3"></rect><text x="101" y="337" class="term">Action function</text><text x="101" y="359" data-role="Calculation" data-task="Add visits">8 +
+12</text></g><path class="link outgoing" d="M101 371V416"></path><text x="101" y="437" class="term">Result 1</text><text x="101" y="459" class="answer">20 visits</text></g><g class="lane" transform="translate(226 0)"><rect class="analysis" x="0" y="189" width="202" height="192" rx="4"></rect><text x="101" y="213" class="term">Analysis 2</text><path class="link shared" d="M20 159V313"></path><g class="inside"><rect class="argset" x="40" y="225" width="152" height="60" rx="3"></rect><text x="116" y="247" class="term">Argset</text><text x="116" y="271" data-role="Named arguments">Age 18+</text><path class="link argument" d="M116 285V313"></path><rect class="action" x="10" y="315" width="182" height="56" rx="3"></rect><text x="101" y="337" class="term">Action function</text><text x="101" y="359" data-role="Calculation" data-task="Add visits">15
++ 18</text></g><path class="link outgoing" d="M101 371V416"></path><text x="101" y="437" class="term">Result 2</text><text x="101" y="459" class="answer">33 visits</text></g></svg><figcaption>
+The function receives two named lists. The data contain the visits
+table. The argset selects an age group. Adding the daily counts gives 20
+visits for children and 33 for adults.
+</figcaption></figure><div class="section level3">
+<h3 id="which-input-changed">How the data reach each analysis<a class="anchor" aria-label="anchor" href="#which-input-changed"></a>
+</h3>
+<p>The clinic wants separate totals for children and adults. Counting
+visits for children is one analysis. Counting visits for adults is
+another. Both use the same visits table.</p>
+<p>The plan records where to find the data. It can hold a table already
+in memory or a function that reads a file. When the plan runs, it
+collects the datasets in a named list called <strong>data</strong>. A
+name such as <strong>visits</strong> lets the calculation find the right
+table even if the plan also loads a table of clinic addresses.</p>
+<p>An <strong>argument set</strong>, or <strong>argset</strong>, is
+another named list. It contains the choices for one analysis. For
+children the argument is called <strong>age</strong> and its value is
+<strong>0–17</strong>. A breakdown by clinic as well as age would need a
+second argument, the clinic name.</p>
+<p>An <strong>action function</strong> does the work. Its first input is
+data and its second is the argset. In this example it selects the
+records for the requested age group and adds the counts. The long arrow
+carries all the records to both calls. The short arrow supplies the age
+label for that call.</p>
+<p>An analysis pairs one action function with one argset. The plan
+stores these pairs in order. Running the first analysis alone returns
+the children’s total. Running the plan returns a list of results in the
+order of the analyses.</p>
+</div>
+<div class="section level3">
+<h3 id="one-function-or-several">One function or several<a class="anchor" aria-label="anchor" href="#one-function-or-several"></a>
+</h3>
+<p>The clinic can use a single function for every age group. A second
+report might need a table of visit counts and a graph of daily visits
+for the same children.</p>
+<table class="table">
+<thead><tr class="header">
+<th>Output</th>
+<th>Argset</th>
+<th>Action function</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>Total for children</td>
+<td>Age 0–17</td>
+<td>Add visits</td>
+</tr>
+<tr class="even">
+<td>Total for adults</td>
+<td>Age 18+</td>
+<td>Add visits</td>
+</tr>
+<tr class="odd">
+<td>Daily graph for children</td>
+<td>Age 0–17</td>
+<td>Plot visits by day</td>
+</tr>
+</tbody>
+</table>
+<p>The first two analyses form a <strong>single-function plan</strong>.
+Adding the graph makes it a <strong>multi-function plan</strong>. The
+first and third analyses use the same argset. They produce different
+results because they do different things with the same records.</p>
+<p>This example loads one table for the whole run. In a simulation,
+different replicates need different samples. The <a href="inputs.html#when-the-sample-must-change">data reuse guide</a>
+shows how the plan uses arguments to decide when to load another
+dataset.</p>
+</div>
+</div>
 <div class="section level2">
 <h2 id="when-the-request-changes">A change in the reporting period<a class="anchor" aria-label="anchor" href="#when-the-request-changes"></a>
 </h2>
-<p>The original script, <code>north.R</code>, counted visits on Monday
-and Tuesday. The analyst copied it for South and East. When the report
-changed to Monday only, the analyst updated <code>north.R</code> and
-<code>south.R</code>.</p>
+<p>A regional report began with a single script. <code>north.R</code>
+counted visits on Monday and Tuesday. The analyst copied it for South
+and East. When the report changed to Monday only, the analyst updated
+<code>north.R</code> and <code>south.R</code>.</p>
 <table class="table">
 <thead><tr class="header">
 <th>Script</th>
@@ -143,51 +252,20 @@ changed to Monday only, the analyst updated <code>north.R</code> and
 <p>East recorded 6 visits on Monday. Its script still includes the 4
 visits on Tuesday, so the report gives 10. A shared function would let
 the analyst change the reporting period in one place.</p>
+<div class="section level3">
+<h3 id="one-analysis-for-each-regional-file">One analysis for each regional file<a class="anchor" aria-label="anchor" href="#one-analysis-for-each-regional-file"></a>
+</h3>
+<p>The clinic used one table for both age groups. The regional plan has
+a separate table for each region. Each file reader supplies a table
+under its region’s name. Each argset specifies a region. The action
+function uses that name to select the table and counts visits over the
+reporting period.</p>
+<p>The plan supplies both inputs directly. If the function took the
+region from the R workspace, it could reuse the previous region by
+mistake. East could then report South’s 15 visits. Listing the analyses
+also makes it possible to spot an omitted region before running the
+report.</p>
 </div>
-<div class="section level2">
-<h2 id="what-a-plan-does">The list of analyses<a class="anchor" aria-label="anchor" href="#what-a-plan-does"></a>
-</h2>
-<p>Even with a shared function, running only <code>north.R</code> and
-<code>south.R</code> would leave East out of the report.</p>
-<p>A plan records the data sources and the analyses to run. An
-<strong>analysis</strong> pairs a function with a set of arguments.
-Counting visits for North is one analysis. Counting them for South is
-another. The analyst can check the list against the regions in the
-report before running the plan.</p>
-</div>
-<div class="section level2">
-<h2 id="which-input-changed">Inputs to the calculation<a class="anchor" aria-label="anchor" href="#which-input-changed"></a>
-</h2>
-<p>The function needs the clinic records and the name of the region. If
-it takes the region from the R workspace, it can pick up a value left
-over from a previous analysis. The report for North could then give
-South’s count of 15.</p>
-<p>In plnr, the function receives both inputs directly.</p>
-<table class="table">
-<colgroup>
-<col width="50%">
-<col width="50%">
-</colgroup>
-<thead><tr class="header">
-<th>Input</th>
-<th>Contents in this report</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td><strong>Data</strong></td>
-<td>The three regional tables, each with daily visit counts</td>
-</tr>
-<tr class="even">
-<td>
-<strong>Argument set</strong> (argset)</td>
-<td>The name of the region to include, for example North</td>
-</tr>
-</tbody>
-</table>
-<p>The function that performs the calculation is the <strong>action
-function</strong>. Here it selects the regional table named in the
-argset and counts Monday’s visits. Running the full plan gives 8, 15 and
-6 visits in the order of the analyses.</p>
 <div class="section level3">
 <h3 id="changing-the-region-or-the-data">Changing the region or the data<a class="anchor" aria-label="anchor" href="#changing-the-region-or-the-data"></a>
 </h3>
@@ -195,10 +273,10 @@ argset and counts Monday’s visits. Running the full plan gives 8, 15 and
 data. If South corrects its count from 15 to 16, update the South table.
 The list of analyses stays the same.</p>
 <figure class="plnr-figure report" id="regional-plan" hidden><figcaption>
-Select a region and the last day to include. Edit Monday’s count for
-South to see the effect on the report.
-</figcaption></figure><p>The correction adds one visit to either report for South. The figures
-for North and East stay the same.</p>
+Select a region and the last day to include. Change Monday’s count for
+South from 15 to 16.
+</figcaption></figure><p>Changing 15 to 16 adds one visit to either report for South. The
+figures for North and East stay the same.</p>
 <details><summary>
 Compare the reports before and after the correction
 </summary><table class="table">
@@ -240,8 +318,8 @@ Compare the reports before and after the correction
 <div class="section level2">
 <h2 id="one-table-two-age-groups">One table, two age groups<a class="anchor" aria-label="anchor" href="#one-table-two-age-groups"></a>
 </h2>
-<p>The same approach works within a single clinic. Both age groups
-appear in the same table, and the report covers both days.</p>
+<p>Return to the clinic in the diagram. The report covers both days. The
+clinic has corrected Monday’s count for children.</p>
 <div id="clinic-source">
 <table class="table">
 <thead><tr class="header">
@@ -310,9 +388,24 @@ children from 8 to 9.
 .plnr-figure.report td.total { font-weight: 600 }
 .plnr-figure.report .excluded { text-decoration: line-through; color: #705e51 }
 .plnr-figure.report [role=status] { text-align: center }
-.plnr-figure.report svg { font-size: 14px }
-.plnr-figure.report .dot { fill: var(--accent) }
-.plnr-figure.report .dot.tuesday { fill: #376865 }
+#plan-flow { max-width: 34rem; margin-inline: auto; container-type: inline-size }
+#plan-flow .stages:not([hidden]) { display: grid; grid-template-columns: 4fr 1fr; margin-bottom: 1rem }
+#plan-flow .stages [role=group] { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)) }
+#plan-flow button { min-width: 0; font-size: clamp(.85rem, 4cqi, 1rem); padding: 0; border: 0; border-bottom: 2px solid var(--rule) }
+#plan-flow button[aria-pressed=true] { border-color: var(--accent) }
+#plan-flow .play { font-weight: 600 }
+@container (max-width: 25rem) { #plan-flow button span { display: none } }
+#plan-flow svg { font: 17px var(--bs-body-font-family); text-anchor: middle; overflow: hidden }
+#plan-flow .term, #plan-flow .answer { font-size: 18px; font-weight: 650 }
+#plan-flow .note { font-size: 15px; fill: var(--accent) }
+#plan-flow .answer { fill: var(--accent); font-size: 20px }
+#plan-flow .source rect { fill: #fffaf3; stroke: #afa28e }
+#plan-flow .boundary { fill: #e9e3da; stroke: #a19685 }
+#plan-flow .analysis { fill: #fff5da; stroke: #c4aa78 }
+#plan-flow .data, #plan-flow .action { fill: #d2e5e5; stroke: #709492 }
+#plan-flow .argset { fill: #dbe9cc; stroke: #82a071 }
+#plan-flow .link { fill: none; stroke: var(--accent); stroke-width: 2; marker-end: url(#plan-arrow) }
+#plan-flow figcaption { min-height: 5.6em; text-align: left; hyphens: none; text-wrap: pretty; font: inherit; color: inherit; margin: .65rem 0 0 }
 </style>
 <script>
 /*
@@ -333,6 +426,98 @@ THIS SOFTWARE.
 // https://d3js.org/d3-selection/ v3.0.0 Copyright 2010-2021 Mike Bostock
 !function(t,n){"object"==typeof exports&&"undefined"!=typeof module?n(exports):"function"==typeof define&&define.amd?define(["exports"],n):n((t="undefined"!=typeof globalThis?globalThis:t||self).d3=t.d3||{})}(this,(function(t){"use strict";var n="http://www.w3.org/1999/xhtml",e={svg:"http://www.w3.org/2000/svg",xhtml:n,xlink:"http://www.w3.org/1999/xlink",xml:"http://www.w3.org/XML/1998/namespace",xmlns:"http://www.w3.org/2000/xmlns/"};function r(t){var n=t+="",r=n.indexOf(":");return r>=0&&"xmlns"!==(n=t.slice(0,r))&&(t=t.slice(r+1)),e.hasOwnProperty(n)?{space:e[n],local:t}:t}function i(t){return function(){var e=this.ownerDocument,r=this.namespaceURI;return r===n&&e.documentElement.namespaceURI===n?e.createElement(t):e.createElementNS(r,t)}}function o(t){return function(){return this.ownerDocument.createElementNS(t.space,t.local)}}function u(t){var n=r(t);return(n.local?o:i)(n)}function s(){}function c(t){return null==t?s:function(){return this.querySelector(t)}}function l(t){return null==t?[]:Array.isArray(t)?t:Array.from(t)}function a(){return[]}function f(t){return null==t?a:function(){return this.querySelectorAll(t)}}function h(t){return function(){return this.matches(t)}}function p(t){return function(n){return n.matches(t)}}var _=Array.prototype.find;function d(){return this.firstElementChild}var y=Array.prototype.filter;function m(){return Array.from(this.children)}function v(t){return new Array(t.length)}function g(t,n){this.ownerDocument=t.ownerDocument,this.namespaceURI=t.namespaceURI,this._next=null,this._parent=t,this.__data__=n}function w(t){return function(){return t}}function A(t,n,e,r,i,o){for(var u,s=0,c=n.length,l=o.length;s<l;++s)(u=n[s])?(u.__data__=o[s],r[s]=u):e[s]=new g(t,o[s]);for(;s<c;++s)(u=n[s])&&(i[s]=u)}function x(t,n,e,r,i,o,u){var s,c,l,a=new Map,f=n.length,h=o.length,p=new Array(f);for(s=0;s<f;++s)(c=n[s])&&(p[s]=l=u.call(c,c.__data__,s,n)+"",a.has(l)?i[s]=c:a.set(l,c));for(s=0;s<h;++s)l=u.call(t,o[s],s,o)+"",(c=a.get(l))?(r[s]=c,c.__data__=o[s],a.delete(l)):e[s]=new g(t,o[s]);for(s=0;s<f;++s)(c=n[s])&&a.get(p[s])===c&&(i[s]=c)}function b(t){return t.__data__}function S(t){return"object"==typeof t&&"length"in t?t:Array.from(t)}function E(t,n){return t<n?-1:t>n?1:t>=n?0:NaN}function N(t){return function(){this.removeAttribute(t)}}function C(t){return function(){this.removeAttributeNS(t.space,t.local)}}function L(t,n){return function(){this.setAttribute(t,n)}}function P(t,n){return function(){this.setAttributeNS(t.space,t.local,n)}}function T(t,n){return function(){var e=n.apply(this,arguments);null==e?this.removeAttribute(t):this.setAttribute(t,e)}}function B(t,n){return function(){var e=n.apply(this,arguments);null==e?this.removeAttributeNS(t.space,t.local):this.setAttributeNS(t.space,t.local,e)}}function M(t){return t.ownerDocument&&t.ownerDocument.defaultView||t.document&&t||t.defaultView}function q(t){return function(){this.style.removeProperty(t)}}function D(t,n,e){return function(){this.style.setProperty(t,n,e)}}function O(t,n,e){return function(){var r=n.apply(this,arguments);null==r?this.style.removeProperty(t):this.style.setProperty(t,r,e)}}function V(t,n){return t.style.getPropertyValue(n)||M(t).getComputedStyle(t,null).getPropertyValue(n)}function j(t){return function(){delete this[t]}}function R(t,n){return function(){this[t]=n}}function H(t,n){return function(){var e=n.apply(this,arguments);null==e?delete this[t]:this[t]=e}}function I(t){return t.trim().split(/^|\s+/)}function U(t){return t.classList||new X(t)}function X(t){this._node=t,this._names=I(t.getAttribute("class")||"")}function G(t,n){for(var e=U(t),r=-1,i=n.length;++r<i;)e.add(n[r])}function Y(t,n){for(var e=U(t),r=-1,i=n.length;++r<i;)e.remove(n[r])}function k(t){return function(){G(this,t)}}function z(t){return function(){Y(this,t)}}function F(t,n){return function(){(n.apply(this,arguments)?G:Y)(this,t)}}function J(){this.textContent=""}function K(t){return function(){this.textContent=t}}function Q(t){return function(){var n=t.apply(this,arguments);this.textContent=null==n?"":n}}function W(){this.innerHTML=""}function Z(t){return function(){this.innerHTML=t}}function $(t){return function(){var n=t.apply(this,arguments);this.innerHTML=null==n?"":n}}function tt(){this.nextSibling&&this.parentNode.appendChild(this)}function nt(){this.previousSibling&&this.parentNode.insertBefore(this,this.parentNode.firstChild)}function et(){return null}function rt(){var t=this.parentNode;t&&t.removeChild(this)}function it(){var t=this.cloneNode(!1),n=this.parentNode;return n?n.insertBefore(t,this.nextSibling):t}function ot(){var t=this.cloneNode(!0),n=this.parentNode;return n?n.insertBefore(t,this.nextSibling):t}function ut(t){return t.trim().split(/^|\s+/).map((function(t){var n="",e=t.indexOf(".");return e>=0&&(n=t.slice(e+1),t=t.slice(0,e)),{type:t,name:n}}))}function st(t){return function(){var n=this.__on;if(n){for(var e,r=0,i=-1,o=n.length;r<o;++r)e=n[r],t.type&&e.type!==t.type||e.name!==t.name?n[++i]=e:this.removeEventListener(e.type,e.listener,e.options);++i?n.length=i:delete this.__on}}}function ct(t,n,e){return function(){var r,i=this.__on,o=function(t){return function(n){t.call(this,n,this.__data__)}}(n);if(i)for(var u=0,s=i.length;u<s;++u)if((r=i[u]).type===t.type&&r.name===t.name)return this.removeEventListener(r.type,r.listener,r.options),this.addEventListener(r.type,r.listener=o,r.options=e),void(r.value=n);this.addEventListener(t.type,o,e),r={type:t.type,name:t.name,value:n,listener:o,options:e},i?i.push(r):this.__on=[r]}}function lt(t,n,e){var r=M(t),i=r.CustomEvent;"function"==typeof i?i=new i(n,e):(i=r.document.createEvent("Event"),e?(i.initEvent(n,e.bubbles,e.cancelable),i.detail=e.detail):i.initEvent(n,!1,!1)),t.dispatchEvent(i)}function at(t,n){return function(){return lt(this,t,n)}}function ft(t,n){return function(){return lt(this,t,n.apply(this,arguments))}}g.prototype={constructor:g,appendChild:function(t){return this._parent.insertBefore(t,this._next)},insertBefore:function(t,n){return this._parent.insertBefore(t,n)},querySelector:function(t){return this._parent.querySelector(t)},querySelectorAll:function(t){return this._parent.querySelectorAll(t)}},X.prototype={add:function(t){this._names.indexOf(t)<0&&(this._names.push(t),this._node.setAttribute("class",this._names.join(" ")))},remove:function(t){var n=this._names.indexOf(t);n>=0&&(this._names.splice(n,1),this._node.setAttribute("class",this._names.join(" ")))},contains:function(t){return this._names.indexOf(t)>=0}};var ht=[null];function pt(t,n){this._groups=t,this._parents=n}function _t(){return new pt([[document.documentElement]],ht)}function dt(t){return"string"==typeof t?new pt([[document.querySelector(t)]],[document.documentElement]):new pt([[t]],ht)}pt.prototype=_t.prototype={constructor:pt,select:function(t){"function"!=typeof t&&(t=c(t));for(var n=this._groups,e=n.length,r=new Array(e),i=0;i<e;++i)for(var o,u,s=n[i],l=s.length,a=r[i]=new Array(l),f=0;f<l;++f)(o=s[f])&&(u=t.call(o,o.__data__,f,s))&&("__data__"in o&&(u.__data__=o.__data__),a[f]=u);return new pt(r,this._parents)},selectAll:function(t){t="function"==typeof t?function(t){return function(){return l(t.apply(this,arguments))}}(t):f(t);for(var n=this._groups,e=n.length,r=[],i=[],o=0;o<e;++o)for(var u,s=n[o],c=s.length,a=0;a<c;++a)(u=s[a])&&(r.push(t.call(u,u.__data__,a,s)),i.push(u));return new pt(r,i)},selectChild:function(t){return this.select(null==t?d:function(t){return function(){return _.call(this.children,t)}}("function"==typeof t?t:p(t)))},selectChildren:function(t){return this.selectAll(null==t?m:function(t){return function(){return y.call(this.children,t)}}("function"==typeof t?t:p(t)))},filter:function(t){"function"!=typeof t&&(t=h(t));for(var n=this._groups,e=n.length,r=new Array(e),i=0;i<e;++i)for(var o,u=n[i],s=u.length,c=r[i]=[],l=0;l<s;++l)(o=u[l])&&t.call(o,o.__data__,l,u)&&c.push(o);return new pt(r,this._parents)},data:function(t,n){if(!arguments.length)return Array.from(this,b);var e=n?x:A,r=this._parents,i=this._groups;"function"!=typeof t&&(t=w(t));for(var o=i.length,u=new Array(o),s=new Array(o),c=new Array(o),l=0;l<o;++l){var a=r[l],f=i[l],h=f.length,p=S(t.call(a,a&&a.__data__,l,r)),_=p.length,d=s[l]=new Array(_),y=u[l]=new Array(_),m=c[l]=new Array(h);e(a,f,d,y,m,p,n);for(var v,g,E=0,N=0;E<_;++E)if(v=d[E]){for(E>=N&&(N=E+1);!(g=y[N])&&++N<_;);v._next=g||null}}return(u=new pt(u,r))._enter=s,u._exit=c,u},enter:function(){return new pt(this._enter||this._groups.map(v),this._parents)},exit:function(){return new pt(this._exit||this._groups.map(v),this._parents)},join:function(t,n,e){var r=this.enter(),i=this,o=this.exit();return"function"==typeof t?(r=t(r))&&(r=r.selection()):r=r.append(t+""),null!=n&&(i=n(i))&&(i=i.selection()),null==e?o.remove():e(o),r&&i?r.merge(i).order():i},merge:function(t){for(var n=t.selection?t.selection():t,e=this._groups,r=n._groups,i=e.length,o=r.length,u=Math.min(i,o),s=new Array(i),c=0;c<u;++c)for(var l,a=e[c],f=r[c],h=a.length,p=s[c]=new Array(h),_=0;_<h;++_)(l=a[_]||f[_])&&(p[_]=l);for(;c<i;++c)s[c]=e[c];return new pt(s,this._parents)},selection:function(){return this},order:function(){for(var t=this._groups,n=-1,e=t.length;++n<e;)for(var r,i=t[n],o=i.length-1,u=i[o];--o>=0;)(r=i[o])&&(u&&4^r.compareDocumentPosition(u)&&u.parentNode.insertBefore(r,u),u=r);return this},sort:function(t){function n(n,e){return n&&e?t(n.__data__,e.__data__):!n-!e}t||(t=E);for(var e=this._groups,r=e.length,i=new Array(r),o=0;o<r;++o){for(var u,s=e[o],c=s.length,l=i[o]=new Array(c),a=0;a<c;++a)(u=s[a])&&(l[a]=u);l.sort(n)}return new pt(i,this._parents).order()},call:function(){var t=arguments[0];return arguments[0]=this,t.apply(null,arguments),this},nodes:function(){return Array.from(this)},node:function(){for(var t=this._groups,n=0,e=t.length;n<e;++n)for(var r=t[n],i=0,o=r.length;i<o;++i){var u=r[i];if(u)return u}return null},size:function(){let t=0;for(const n of this)++t;return t},empty:function(){return!this.node()},each:function(t){for(var n=this._groups,e=0,r=n.length;e<r;++e)for(var i,o=n[e],u=0,s=o.length;u<s;++u)(i=o[u])&&t.call(i,i.__data__,u,o);return this},attr:function(t,n){var e=r(t);if(arguments.length<2){var i=this.node();return e.local?i.getAttributeNS(e.space,e.local):i.getAttribute(e)}return this.each((null==n?e.local?C:N:"function"==typeof n?e.local?B:T:e.local?P:L)(e,n))},style:function(t,n,e){return arguments.length>1?this.each((null==n?q:"function"==typeof n?O:D)(t,n,null==e?"":e)):V(this.node(),t)},property:function(t,n){return arguments.length>1?this.each((null==n?j:"function"==typeof n?H:R)(t,n)):this.node()[t]},classed:function(t,n){var e=I(t+"");if(arguments.length<2){for(var r=U(this.node()),i=-1,o=e.length;++i<o;)if(!r.contains(e[i]))return!1;return!0}return this.each(("function"==typeof n?F:n?k:z)(e,n))},text:function(t){return arguments.length?this.each(null==t?J:("function"==typeof t?Q:K)(t)):this.node().textContent},html:function(t){return arguments.length?this.each(null==t?W:("function"==typeof t?$:Z)(t)):this.node().innerHTML},raise:function(){return this.each(tt)},lower:function(){return this.each(nt)},append:function(t){var n="function"==typeof t?t:u(t);return this.select((function(){return this.appendChild(n.apply(this,arguments))}))},insert:function(t,n){var e="function"==typeof t?t:u(t),r=null==n?et:"function"==typeof n?n:c(n);return this.select((function(){return this.insertBefore(e.apply(this,arguments),r.apply(this,arguments)||null)}))},remove:function(){return this.each(rt)},clone:function(t){return this.select(t?ot:it)},datum:function(t){return arguments.length?this.property("__data__",t):this.node().__data__},on:function(t,n,e){var r,i,o=ut(t+""),u=o.length;if(!(arguments.length<2)){for(s=n?ct:st,r=0;r<u;++r)this.each(s(o[r],n,e));return this}var s=this.node().__on;if(s)for(var c,l=0,a=s.length;l<a;++l)for(r=0,c=s[l];r<u;++r)if((i=o[r]).type===c.type&&i.name===c.name)return c.value},dispatch:function(t,n){return this.each(("function"==typeof n?ft:at)(t,n))},[Symbol.iterator]:function*(){for(var t=this._groups,n=0,e=t.length;n<e;++n)for(var r,i=t[n],o=0,u=i.length;o<u;++o)(r=i[o])&&(yield r)}};var yt=0;function mt(){return new vt}function vt(){this._="@"+(++yt).toString(36)}function gt(t){let n;for(;n=t.sourceEvent;)t=n;return t}function wt(t,n){if(t=gt(t),void 0===n&&(n=t.currentTarget),n){var e=n.ownerSVGElement||n;if(e.createSVGPoint){var r=e.createSVGPoint();return r.x=t.clientX,r.y=t.clientY,[(r=r.matrixTransform(n.getScreenCTM().inverse())).x,r.y]}if(n.getBoundingClientRect){var i=n.getBoundingClientRect();return[t.clientX-i.left-n.clientLeft,t.clientY-i.top-n.clientTop]}}return[t.pageX,t.pageY]}vt.prototype=mt.prototype={constructor:vt,get:function(t){for(var n=this._;!(n in t);)if(!(t=t.parentNode))return;return t[n]},set:function(t,n){return t[this._]=n},remove:function(t){return this._ in t&&delete t[this._]},toString:function(){return this._}},t.create=function(t){return dt(u(t).call(document.documentElement))},t.creator=u,t.local=mt,t.matcher=h,t.namespace=r,t.namespaces=e,t.pointer=wt,t.pointers=function(t,n){return t.target&&(t=gt(t),void 0===n&&(n=t.currentTarget),t=t.touches||[t]),Array.from(t,(t=>wt(t,n)))},t.select=dt,t.selectAll=function(t){return"string"==typeof t?new pt([document.querySelectorAll(t)],[document.documentElement]):new pt([l(t)],ht)},t.selection=_t,t.selector=c,t.selectorAll=f,t.style=V,t.window=M,Object.defineProperty(t,"__esModule",{value:!0})}));
 (() => {
+  const flow = d3.select("#plan-flow");
+  const stages = flow.select(".stages");
+  const buttons = stages.selectAll("[role=group] button");
+  const play = stages.select(".play");
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  const captions = [
+    "A plan specifies the data sources and the analyses to run. Here both analyses use the same data. Each returns its own result.",
+    "Each analysis pairs an argument set (argset) with an action function. The function takes two inputs, the shared data and its own argset.",
+    "The table contains Monday’s and Tuesday’s visits for both groups. Each argset tells the function which age group to select.",
+    "The function selects the records for the age in each argset. The first call returns 20 visits for children. The second returns 33 for adults."
+  ];
+  const labels = flow.selectAll("[data-role]").each(function() {
+    this.dataset.value = this.textContent;
+  });
+  let step = 0;
+  let timer;
+  let playing = false;
+  let visible = false;
+
+  function show(next) {
+    step = next;
+    const simple = step === 0;
+    buttons.attr("aria-pressed", (_, i) => i === step);
+    flow.select("figcaption").text(captions[step]);
+    flow.select("#plan-desc").text(captions[step]);
+    flow.select(".data-label").attr("visibility", step < 2 ? null : "hidden");
+    flow.selectAll(".counts").attr("visibility", step < 2 ? "hidden" : null);
+    flow.selectAll(".inside").attr("visibility", simple ? "hidden" : null);
+    flow.selectAll(".analysis").attr("y", simple ? 231 : 189).attr("height", simple ? 108 : 192);
+    flow.selectAll(".lane > .term:first-of-type").attr("y", simple ? 291 : 213);
+    flow.selectAll(".shared").attr("d", simple ? "M101 159V229" : "M20 159V313");
+    flow.selectAll(".outgoing").attr("d", simple ? "M101 339V416" : "M101 371V416");
+    flow.selectAll(".answer").attr("visibility", step === 3 ? null : "hidden");
+    labels.text(function() {
+      const {role, task, value} = this.dataset;
+      return step < 2 ? role : step === 2 && task ? task : value;
+    });
+    flow.node().getAnimations({subtree: true}).forEach(a => a.cancel());
+    if (reduced.matches) return;
+    function reveal(selector, delay) {
+      flow.selectAll(selector).each(function() {
+        this.animate([{opacity: 0}, {opacity: 1}], {duration: 480, delay, fill: "backwards"});
+      });
+    }
+    function trace(selector, delay) {
+      flow.selectAll(selector).each(function() {
+        const length = this.getTotalLength();
+        this.animate([{strokeDasharray: length, strokeDashoffset: length},
+          {strokeDasharray: length, strokeDashoffset: 0}], {duration: 650, delay, fill: "backwards"});
+      });
+    }
+    if (step === 1) reveal(".inside", 0);
+    if (step === 2) reveal("[data-role], .counts", 0);
+    if (step === 3) {
+      trace(".shared, .argument", 0);
+      reveal("[data-task]", 650);
+      trace(".outgoing", 1100);
+      reveal(".answer", 1750);
+    }
+  }
+
+  function playback(on) {
+    clearInterval(timer);
+    playing = on;
+    play.text(on ? "Pause" : step === 3 ? "Replay" : "Play");
+    if (on && visible) {
+      timer = setInterval(() => {
+        show(step + 1);
+        if (step === 3) playback(false);
+      }, 6500);
+    }
+  }
+  buttons.each(function(_, i) {
+    d3.select(this).on("click", () => { show(i); playback(false); });
+  });
+  play.on("click", () => {
+    if (step === 3) show(0);
+    playback(!playing);
+  });
+  stages.property("hidden", false);
+  show(reduced.matches ? 3 : 0);
+  playback(!reduced.matches);
+  const observer = new IntersectionObserver(([entry]) => {
+    visible = entry.intersectionRatio >= 0.55;
+    playback(playing);
+  }, {threshold: 0.55});
+  observer.observe(flow.select("svg").node());
+
+  reduced.addEventListener("change", () => {
+    if (reduced.matches) { show(3); playback(false); }
+  });
+
   function report(id, groups, initial, editable, clinic) {
     const figure = d3.select(id);
     const table = figure.append("table").attr("aria-label", clinic ? "Visits by age" : "Visits by region");
@@ -360,43 +545,16 @@ THIS SOFTWARE.
       .property("value", editable.mon);
     const tue = rows.append("td").text(d => d.tue);
     const totals = rows.append("td").attr("class", "total");
-    const chart = figure.append("svg").attr("viewBox", "0 0 320 128").attr("aria-hidden", "true");
-    const status = figure.append("div").attr("role", "status").attr("class", "visually-hidden");
+    const status = figure.append("div").attr("role", "status");
     const count = d => d.mon + (both ? d.tue : 0);
-    const result = chart.append("text").attr("x", 160).attr("y", 118)
-      .attr("text-anchor", "middle").attr("font-weight", 600);
-    const path = "M120,4 C120,40 160,32 160,65";
-    chart.append("path").attr("d", path).attr("stroke", "#8a1c1c").attr("fill", "none");
-    const branch = chart.append("path").attr("d", path).attr("stroke", "#376865")
-      .attr("transform", "translate(320 0) scale(-1 1)").attr("fill", "none");
     function draw() {
       rows.classed("selected", d => d === current);
       names.attr("aria-pressed", d => d === current);
       days.select("button").attr("aria-pressed", day => (day === "Tuesday") === both);
       tue.classed("excluded", !both);
       totals.text(count);
-      branch.attr("visibility", both ? "visible" : "hidden");
-      const n = count(current);
-      const columns = Math.min(n, 24);
-      const rowCount = Math.ceil(n / 24);
-      const start = 76 - (rowCount - 1) * 5;
-      const dots = chart.selectAll("circle").data(Array.from({length: n}, (_, i) => i))
-        .join("circle").attr("r", 4).attr("class", i => i < current.mon ? "dot" : "dot tuesday")
-        .attr("cx", i => 160 + (i % 24 - (columns - 1) / 2) * 11)
-        .attr("cy", i => start + Math.floor(i / 24) * 10);
-      if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        dots.each(function(i) {
-          const dx = (i < current.mon ? 120 : 200) - Number(this.getAttribute("cx"));
-          const dy = 5 - Number(this.getAttribute("cy"));
-          this.getAnimations().forEach(a => a.cancel());
-          this.animate([{transform: "translate(" + dx + "px," + dy + "px)"}, {transform: "none"}],
-            {duration: 480, delay: i * 4, easing: "ease-out", fill: "backwards"});
-        });
-      }
-      result.text(current.name + (clinic ? " years" : "") + " · " + (both ?
-        current.mon + " + " + current.tue + " = " : "Monday only · ") + n + " visits");
-      status.text("Argset: " + (clinic ? "age " : "region ") + current.name + ". " +
-        groups.map(d => d.name + ": " + count(d)).join(", ") + " visits.");
+      status.text(current.name + (clinic ? " years" : "") + " · " + (both ?
+        current.mon + " + " + current.tue + " = " : "Monday only · ") + count(current) + " visits");
     }
     input.on("input", function() {
       if (!this.validity.valid) {
@@ -416,7 +574,7 @@ THIS SOFTWARE.
   report("#clinic-plan", ages, ages[0], ages[0], true);
   d3.select("#clinic-source").property("hidden", true);
 })();
-</script><p>The correction brings the total for children to 21 visits. Both
+</script><p>Changing 8 to 9 brings the total for children to 21 visits. Both
 analyses use the same table, but the adult total stays at 33 because the
 function selects only adult records.</p>
 <p><a href="tutorials.html">Build this clinic plan in R</a>.</p>

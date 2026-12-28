@@ -140,10 +140,12 @@ Counting visits for adults is another. Each analysis pairs a calculation
 (the <strong>action function</strong>) with a set of arguments (the
 <strong>argset</strong>). Both analyses use the same table and function.
 Only the age group differs.</p>
-<p>The plan <code>p</code> stores the table and the instructions for
-both analyses. First check the function directly, then run it through
-the plan. The video uses an earlier version of the exercise. The script
-below corrects the clinic record by day and age group.</p>
+<p>In R, <code>sum</code> on the whole column would give 53. The report
+needs two subtotals. Write the selection and sum once, then give the
+plan a list of groups. You can check the selection on one group before
+using it for both.</p>
+<p>The video uses an earlier version of the exercise. The script below
+corrects the clinic record by day and age group.</p>
 <p><a href="https://raw.githubusercontent.com/raubreywhite/plnr/main/vignettes/articles/tutorial-01-first-plan.R" class="external-link">Download
 the R script</a> or <a href="https://github.com/raubreywhite/plnr/blob/main/vignettes/articles/tutorial-01-first-plan.R" class="external-link">view
 it on GitHub</a>.</p>
@@ -152,10 +154,11 @@ it on GitHub</a>.</p>
 <div class="section level3">
 <h3 id="set-up-the-plan">Set up the plan<a class="anchor" aria-label="anchor" href="#set-up-the-plan"></a>
 </h3>
-<p>Install plnr if needed. Run the script up to <strong>Correct Monday’s
-count for children</strong>. The table uses <code>0-17</code> for
-children and <code>18+</code> for adults. Each argset supplies one of
-those labels.</p>
+<p>Install plnr if needed. The examples below follow the downloaded
+script. Run them in order in a fresh session.</p>
+<p>Each record gives the count for one age group on one day. Monday
+appears twice. Filtering on Monday alone would combine children and
+adults.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># ---- question | Your first plan in R</span></span>
 <span></span>
@@ -173,17 +176,49 @@ those labels.</p>
 <span><span class="co">## 2  Monday  18+       15</span></span>
 <span><span class="co">## 3 Tuesday 0-17       12</span></span>
 <span><span class="co">## 4 Tuesday  18+       18</span></span></code></pre>
+<p>Create a plan called <code>p</code>. The table already exists, so
+pass it directly. The name <code>"visits"</code> is the name the action
+function will use to find the table inside <code>data</code>.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># ---- plan | Give the data a name</span></span>
 <span><span class="va">p</span> <span class="op">&lt;-</span> <span class="va"><a href="../reference/Plan.html">Plan</a></span><span class="op">$</span><span class="fu">new</span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="va">p</span><span class="op">$</span><span class="fu">add_data</span><span class="op">(</span><span class="st">"visits"</span>, direct <span class="op">=</span> <span class="va">visits</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># ---- children | Define the first group</span></span>
+<span><span class="va">p</span><span class="op">$</span><span class="fu">add_data</span><span class="op">(</span><span class="st">"visits"</span>, direct <span class="op">=</span> <span class="va">visits</span><span class="op">)</span></span></code></pre></div>
+<p>The plan needs a name for each analysis and an argument that selects
+the records. These serve different purposes.</p>
+<table class="table">
+<colgroup>
+<col width="33%">
+<col width="33%">
+<col width="33%">
+</colgroup>
+<thead><tr class="header">
+<th>Name in the plan</th>
+<th>Value in the age column</th>
+<th>What the function should select</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td><code>children</code></td>
+<td><code>0-17</code></td>
+<td>Monday’s 8 and Tuesday’s 12</td>
+</tr>
+<tr class="even">
+<td><code>adults</code></td>
+<td><code>18+</code></td>
+<td>Monday’s 15 and Tuesday’s 18</td>
+</tr>
+</tbody>
+</table>
+<p>You can name the first analysis <code>children</code> even though the
+word never appears in the data. Using <code>children</code> as the age
+value would select nothing.</p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># ---- children | Define the first group</span></span>
 <span><span class="va">p</span><span class="op">$</span><span class="fu">add_argset</span><span class="op">(</span><span class="st">"children"</span>, age <span class="op">=</span> <span class="st">"0-17"</span><span class="op">)</span></span>
 <span><span class="va">p</span><span class="op">$</span><span class="fu">get_argset</span><span class="op">(</span><span class="st">"children"</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## $age</span></span>
 <span><span class="co">## [1] "0-17"</span></span></code></pre>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># ---- adults | Check both groups</span></span>
 <span><span class="va">p</span><span class="op">$</span><span class="fu">add_argset</span><span class="op">(</span><span class="st">"adults"</span>, age <span class="op">=</span> <span class="st">"18+"</span><span class="op">)</span></span>
 <span><span class="va">p</span><span class="op">$</span><span class="fu">get_argsets_as_dt</span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
@@ -195,10 +230,15 @@ those labels.</p>
 <div class="section level3">
 <h3 id="check-the-calculation">Check the calculation<a class="anchor" aria-label="anchor" href="#check-the-calculation"></a>
 </h3>
-<p>The plan holds the visits table and two argsets. It still needs a
-function to select the records for each age group and sum the
-counts.</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<p>The printed age column shows which label each analysis will use. A
+spelling error here will affect every record the function compares with
+that label.</p>
+<p>The function will receive the table inside <code>data</code> and the
+age label inside <code>argset</code>. For children, the comparison
+should give <code>TRUE, FALSE, TRUE, FALSE</code> in the original order.
+The expression using <code>keep</code> selects those two counts. Summing
+<code>keep</code> itself would count the matching days.</p>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># ---- action | Write the calculation once</span></span>
 <span><span class="va">count_visits</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">data</span>, <span class="va">argset</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">d</span> <span class="op">&lt;-</span> <span class="va">data</span><span class="op">$</span><span class="va">visits</span></span>
@@ -210,15 +250,19 @@ counts.</p>
 <code>data</code>. The argset named <code>children</code> supplies the
 age label <code>0-17</code>. The first and third records match, so the
 function should return 20.</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># ---- inspect | Check the 20 visits by children</span></span>
 <span><span class="va">data</span> <span class="op">&lt;-</span> <span class="va">p</span><span class="op">$</span><span class="fu">get_data</span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="va">argset</span> <span class="op">&lt;-</span> <span class="va">p</span><span class="op">$</span><span class="fu">get_argset</span><span class="op">(</span><span class="st">"children"</span><span class="op">)</span></span>
 <span><span class="fu">count_visits</span><span class="op">(</span><span class="va">data</span>, <span class="va">argset</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## [1] 20</span></span></code></pre>
-<p>Assign the function to both groups. Check that the plan also returns
-20 visits for children.</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<p>A direct call checks the arithmetic. It cannot tell you whether the
+plan has the correct function. Assign <code>count_visits</code> to both
+groups and run the analysis named <code>children</code> through the
+plan. The answer should still be 20.</p>
+<p>Pass the name <code>count_visits</code> without parentheses. The plan
+needs the function so it can call it later with each group’s inputs.</p>
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># ---- assign | Connect the function</span></span>
 <span><span class="va">p</span><span class="op">$</span><span class="fu">apply_action_fn_to_all_argsets</span><span class="op">(</span></span>
 <span>  fn <span class="op">=</span> <span class="va">count_visits</span></span>
@@ -227,7 +271,16 @@ function should return 20.</p>
 <span><span class="co"># ---- one | Run one analysis</span></span>
 <span><span class="va">p</span><span class="op">$</span><span class="fu">run_one</span><span class="op">(</span><span class="st">"children"</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## [1] 20</span></span></code></pre>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+</div>
+<div class="section level3">
+<h3 id="match-each-result-to-a-group">Match each result to a group<a class="anchor" aria-label="anchor" href="#match-each-result-to-a-group"></a>
+</h3>
+<p><code>run_all()</code> returns a list in plan order. Each calculation
+here returns one number, so <code><a href="https://rdrr.io/r/base/unlist.html" class="external-link">unlist()</a></code> gives one value per
+analysis. Attach those values to the argsets before sorting the report.
+Sorting just the group names would give the children’s total to
+adults.</p>
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># ---- all | Run the whole plan</span></span>
 <span><span class="va">results</span> <span class="op">&lt;-</span> <span class="va">p</span><span class="op">$</span><span class="fu">run_all</span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="va">results</span></span></code></pre></div>
@@ -236,7 +289,7 @@ function should return 20.</p>
 <span><span class="co">## </span></span>
 <span><span class="co">## [[2]]</span></span>
 <span><span class="co">## [1] 33</span></span></code></pre>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># ---- table | Put names beside results</span></span>
 <span><span class="va">totals</span> <span class="op">&lt;-</span> <span class="va">p</span><span class="op">$</span><span class="fu">get_argsets_as_dt</span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="va">totals</span><span class="op">$</span><span class="va">visits_n</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/unlist.html" class="external-link">unlist</a></span><span class="op">(</span><span class="va">results</span><span class="op">)</span></span>
@@ -245,8 +298,15 @@ function should return 20.</p>
 <span><span class="co">##           &lt;char&gt;          &lt;int&gt; &lt;list&gt;    &lt;num&gt;</span></span>
 <span><span class="co">## 1:      children              1   0-17       20</span></span>
 <span><span class="co">## 2:        adults              2    18+       33</span></span></code></pre>
-<p><code>run_all()</code> returns results in the order of the argument
-sets. Use that order to match each total to its age group.</p>
+<p>Check both the individual results and the sum. The two groups cover
+all records without overlap. Their total must equal the sum of the
+original counts.</p>
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">by_group</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/setNames.html" class="external-link">setNames</a></span><span class="op">(</span><span class="va">totals</span><span class="op">$</span><span class="va">visits_n</span>, <span class="va">totals</span><span class="op">$</span><span class="va">name_analysis</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="va">by_group</span><span class="op">[[</span><span class="st">"children"</span><span class="op">]</span><span class="op">]</span> <span class="op">==</span> <span class="fl">20</span>, <span class="va">by_group</span><span class="op">[[</span><span class="st">"adults"</span><span class="op">]</span><span class="op">]</span> <span class="op">==</span> <span class="fl">33</span>,</span>
+<span>          <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">by_group</span><span class="op">)</span> <span class="op">==</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">visits</span><span class="op">$</span><span class="va">visits_n</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<p>Swapping the labels would pass the last check. The first two checks
+catch that mistake.</p>
 </div>
 <div class="section level3">
 <h3 id="your-turn">Correct Monday’s count for children<a class="anchor" aria-label="anchor" href="#your-turn"></a>
@@ -259,7 +319,7 @@ Show the correction and the results
 </summary><p>The age label alone selects both days. The day alone selects both age
 groups. Together they identify the record, even if the order
 changes.</p>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># ---- exercise | Correct Monday's count for children</span></span>
 <span><span class="va">monday</span> <span class="op">&lt;-</span> <span class="va">visits</span><span class="op">$</span><span class="va">day</span> <span class="op">==</span> <span class="st">"Monday"</span></span>
 <span><span class="va">children</span> <span class="op">&lt;-</span> <span class="va">visits</span><span class="op">$</span><span class="va">age</span> <span class="op">==</span> <span class="st">"0-17"</span></span>
@@ -270,7 +330,7 @@ changes.</p>
 <span><span class="co">## 2  Monday  18+       15</span></span>
 <span><span class="co">## 3 Tuesday 0-17       12</span></span>
 <span><span class="co">## 4 Tuesday  18+       18</span></span></code></pre>
-<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># ---- rebuild | Run the plan with the corrected table</span></span>
 <span><span class="va">revised</span> <span class="op">&lt;-</span> <span class="va"><a href="../reference/Plan.html">Plan</a></span><span class="op">$</span><span class="fu">new</span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="va">revised</span><span class="op">$</span><span class="fu">add_data</span><span class="op">(</span><span class="st">"visits"</span>, direct <span class="op">=</span> <span class="va">visits</span><span class="op">)</span></span>
@@ -288,7 +348,7 @@ changes.</p>
 from 20 to 21. The adult total stays at 33. The original plan
 <code>p</code> still holds the table it received before the
 correction.</p>
-<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unlist.html" class="external-link">unlist</a></span><span class="op">(</span><span class="va">p</span><span class="op">$</span><span class="fu">run_all</span><span class="op">(</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">20</span>, <span class="fl">33</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>          <span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="va">totals</span><span class="op">$</span><span class="va">visits_n</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">21</span>, <span class="fl">33</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 </details>
@@ -302,25 +362,25 @@ original plan <code>p</code> gives 20 visits for children. The following
 call uses the same data and returns zero.</p>
 <p>Run the <a href="#set-up-the-plan">clinic setup and calculation</a>
 first. Then try the label <code>Under 18</code>.</p>
-<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">wrong</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>age <span class="op">=</span> <span class="st">"Under 18"</span><span class="op">)</span></span>
 <span><span class="fu">count_visits</span><span class="op">(</span><span class="va">p</span><span class="op">$</span><span class="fu">get_data</span><span class="op">(</span><span class="op">)</span>, <span class="va">wrong</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## [1] 0</span></span></code></pre>
 <p>R returns zero for the sum of an empty numeric vector. Compare
 <code>Under 18</code> with the stored argset and the labels in the
 data.</p>
-<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">p</span><span class="op">$</span><span class="fu">get_argset</span><span class="op">(</span><span class="st">"children"</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## $age</span></span>
 <span><span class="co">## [1] "0-17"</span></span></code></pre>
-<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">p</span><span class="op">$</span><span class="fu">get_analysis</span><span class="op">(</span><span class="st">"children"</span><span class="op">)</span><span class="op">$</span><span class="va">argset</span></span></code></pre></div>
 <pre><code><span><span class="co">## $age</span></span>
 <span><span class="co">## [1] "0-17"</span></span>
 <span><span class="co">## </span></span>
 <span><span class="co">## $index_analysis</span></span>
 <span><span class="co">## [1] "children"</span></span></code></pre>
-<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">p</span><span class="op">$</span><span class="fu">get_data</span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="va">visits</span></span></code></pre></div>
 <pre><code><span><span class="co">##       day  age visits_n</span></span>
 <span><span class="co">## 1  Monday 0-17        8</span></span>
@@ -330,7 +390,7 @@ data.</p>
 <p>The stored argset uses <code>0-17</code>, which matches the table. To
 inspect the selection line by line, put the console setup inside
 <code>count_visits()</code>.</p>
-<div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb31"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">count_visits</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">data</span>, <span class="va">argset</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="kw">if</span> <span class="op">(</span><span class="fu">plnr</span><span class="fu">::</span><span class="fu"><a href="../reference/is_run_directly.html">is_run_directly</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
 <span>    <span class="va">data</span> <span class="op">&lt;-</span> <span class="va">p</span><span class="op">$</span><span class="fu">get_data</span><span class="op">(</span><span class="op">)</span></span>
@@ -345,22 +405,59 @@ inspect the selection line by line, put the console setup inside
 <code><a href="../reference/is_run_directly.html">is_run_directly()</a></code> returns true and the block loads the
 inputs for children. Leave <code><a href="https://rdrr.io/r/base/function.html" class="external-link">return()</a></code> inside the
 function.</p>
-<div class="sourceCode" id="cb30"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb32"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">d</span><span class="op">$</span><span class="va">visits_n</span><span class="op">[</span><span class="va">keep</span><span class="op">]</span></span></code></pre></div>
-<p>The selected counts are 8 and 12. Inside a function or a knitr chunk,
+<p>The selected counts are 8 and 12. The comparison with
+<code>Under 18</code> selected no records. The stored argset selected
+both days. Inside a function or a knitr chunk,
 <code><a href="../reference/is_run_directly.html">is_run_directly()</a></code> returns false. Call the function with
 both inputs there.</p>
 <p>The plan still holds the original function. Register the new
 definition and check both groups. If the console setup ran inside the
 function, both groups would get the children’s total.</p>
-<div class="sourceCode" id="cb31"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb33"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">p</span><span class="op">$</span><span class="fu">apply_action_fn_to_all_argsets</span><span class="op">(</span>fn <span class="op">=</span> <span class="va">count_visits</span><span class="op">)</span></span>
 <span><span class="va">checked</span> <span class="op">&lt;-</span> <span class="va">p</span><span class="op">$</span><span class="fu">run_all</span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu">count_visits</span><span class="op">(</span><span class="va">p</span><span class="op">$</span><span class="fu">get_data</span><span class="op">(</span><span class="op">)</span>, <span class="va">wrong</span><span class="op">)</span> <span class="op">==</span> <span class="fl">0</span>,</span>
 <span>          <span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unlist.html" class="external-link">unlist</a></span><span class="op">(</span><span class="va">checked</span><span class="op">)</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">20</span>, <span class="fl">33</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/unlist.html" class="external-link">unlist</a></span><span class="op">(</span><span class="va">checked</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## [1] 20 33</span></span></code></pre>
+<div class="section level3">
+<h3 id="a-missing-day-can-look-like-a-real-total">A missing day can look like a real total<a class="anchor" aria-label="anchor" href="#a-missing-day-can-look-like-a-real-total"></a>
+</h3>
+<p>A file that lacks Tuesday’s count for children will still give a
+number. Compare that with a file where the clinic explicitly reported
+zero visits on Tuesday. Use the original plan’s table for both
+comparisons.</p>
+<div class="sourceCode" id="cb35"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">original</span> <span class="op">&lt;-</span> <span class="va">p</span><span class="op">$</span><span class="fu">get_data</span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="va">visits</span></span>
+<span><span class="va">target</span> <span class="op">&lt;-</span> <span class="va">original</span><span class="op">$</span><span class="va">day</span> <span class="op">==</span> <span class="st">"Tuesday"</span> <span class="op">&amp;</span> <span class="va">original</span><span class="op">$</span><span class="va">age</span> <span class="op">==</span> <span class="st">"0-17"</span></span>
+<span><span class="va">incomplete</span> <span class="op">&lt;-</span> <span class="va">original</span><span class="op">[</span><span class="op">!</span><span class="va">target</span>, <span class="op">]</span></span>
+<span><span class="va">zero</span> <span class="op">&lt;-</span> <span class="va">original</span></span>
+<span><span class="va">zero</span><span class="op">$</span><span class="va">visits_n</span><span class="op">[</span><span class="va">target</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fl">0</span></span>
+<span><span class="va">observed_totals</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>incomplete <span class="op">=</span> <span class="va">incomplete</span>, zero <span class="op">=</span> <span class="va">zero</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">records</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="fu">count_visits</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>visits <span class="op">=</span> <span class="va">records</span><span class="op">)</span>, <span class="va">p</span><span class="op">$</span><span class="fu">get_argset</span><span class="op">(</span><span class="st">"children"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">}</span>, <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">observed_totals</span> <span class="op">==</span> <span class="fl">8</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">observed_totals</span></span></code></pre></div>
+<pre><code><span><span class="co">## incomplete       zero </span></span>
+<span><span class="co">##          8          8</span></span></code></pre>
+<p>Both totals are 8. Only the second file accounts for both days. The
+clinic expects one observation for every combination of day and age.
+Check that agreement before you interpret the sum.</p>
+<div class="sourceCode" id="cb37"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">complete</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">records</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">observed</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">records</span><span class="op">$</span><span class="va">day</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Monday"</span>, <span class="st">"Tuesday"</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>                    <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">records</span><span class="op">$</span><span class="va">age</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"0-17"</span>, <span class="st">"18+"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="kw"><a href="https://rdrr.io/r/base/function.html" class="external-link">return</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">observed</span> <span class="op">==</span> <span class="fl">1L</span><span class="op">)</span> <span class="op">&amp;&amp;</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">observed</span><span class="op">)</span> <span class="op">==</span> <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">records</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="op">!</span><span class="fu">complete</span><span class="op">(</span><span class="va">incomplete</span><span class="op">)</span>, <span class="fu">complete</span><span class="op">(</span><span class="va">zero</span><span class="op">)</span>, <span class="fu">complete</span><span class="op">(</span><span class="va">original</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<p>This check concerns the presence of the records. It cannot establish
+whether the clinic entered the correct counts. If the file is
+incomplete, ask for the missing observation before reporting a two-day
+total.</p>
 <p><a href="adding_analyses.html">Add an overall total</a> or <a href="../reference/Plan.html">look up a Plan method</a>.</p>
+</div>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

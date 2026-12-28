@@ -14,8 +14,10 @@ specify which places and periods to include in a second report.
 ## A different calculation for the same table
 
 The [clinic report](https://www.rwhite.no/plnr/articles/tutorials.md)
-gives 20 visits by children and 33 by adults. An age filter of
-`everyone` would return zero because the table contains only `0-17` and
+gives 20 visits by children and 33 by adults. The report also needs an
+overall total. Adding a third argset with age `everyone` looks
+reasonable until you consider what the function does. It compares the
+age label with each record. The only labels in the table are `0-17` and
 `18+`.
 
 For the overall total of 53, sum the counts without an age filter. The
@@ -119,8 +121,29 @@ totals
     ## 1:      children              1   0-17       20
     ## 2:        adults              2    18+       33
 
-Use `add_analysis()` when a report needs different calculations. Give
+Test the proposed label on the original table. Compare the result with
+the sum of the two groups.
+
+``` r
+clinic_data <- p$get_data()
+filtered <- count_visits(clinic_data, list(age = "everyone"))
+overall <- sum(clinic_data$visits$visits_n)
+stopifnot(filtered == 0, overall == 20 + 33)
+c(filtered = filtered, overall = overall)
+```
+
+    ## filtered  overall 
+    ##        0       53
+
+Zero is the sum of the empty selection. For the overall total the rule
+changes from “add the matching counts” to “add every count”. Give that
+rule its own action function. It still accepts both inputs, although it
+has no need for an age argument.
+
+`add_analysis()` pairs a function and its arguments in one call. Give
 each analysis a distinct name. Reusing a name replaces that analysis.
+The plan below first registers the children’s total and the overall
+total.
 
 ``` r
 report <- Plan$new()
@@ -165,7 +188,31 @@ action function must accept `data` and `argset`.
 | Everyone | 20 + 33     |     53 |
 | Adults   | 15 + 18     |     33 |
 
-Adding all three results would count each visit twice.
+The three outputs are useful together, but summing them would give 106.
+The overall result already includes every visit in the other two
+results. If a report displays the overall total first, order the results
+by name after the run.
+
+``` r
+display <- unlist(totals[c("all_visits", "child_visits", "adult_visits")])
+stopifnot(sum(display) == 106, display[[1]] == sum(display[-1]))
+display
+```
+
+    ##   all_visits child_visits adult_visits 
+    ##           53           20           33
+
+### Choose how to specify the work
+
+| Situation | What to give the plan |
+|----|----|
+| Different rules for different outputs | A function and arguments for each analysis |
+| One rule for every combination of inputs | Expand the choices and assign one function to the resulting argsets |
+| One rule for a short list of requests | Supply the requested combinations explicitly |
+
+The clinic needed different rules. The next example uses one rule and
+varies two arguments. The main risk shifts from applying the wrong
+calculation to omitting a requested combination.
 
 ## Every combination
 
@@ -254,6 +301,42 @@ stopifnot(nrow(peaks) == 4L, setequal(peaks$name_analysis, expected),
           all(as.character(peaks$date[unlist(peaks$period) == "isoweek"]) == "2021-12-12"))
 ```
 
+### Check a weekly result against the daily data
+
+Norway’s highest day fell on Monday 13 December. The largest weekly
+total belongs to the week that ended the day before. Compare the two
+complete weeks using the daily records alone.
+
+``` r
+national <- cases()[location_code == "nation_nor" & granularity_time == "day"]
+fortnight <- national[date >= as.Date("2021-12-06") & date <= as.Date("2021-12-19")]
+comparison <- fortnight[, .(
+  days = uniqueN(date),
+  largest_day = max(covid19_cases_testdate_n),
+  week_total = sum(covid19_cases_testdate_n)
+), keyby = .(week_ending = as.Date("2021-12-12") +
+    7L * as.integer(date >= as.Date("2021-12-13")))]
+comparison
+```
+
+    ## Key: <week_ending>
+    ##    week_ending  days largest_day week_total
+    ##         <Date> <int>       <int>      <int>
+    ## 1:  2021-12-12     7        6473      34160
+    ## 2:  2021-12-19     7        6646      31125
+
+``` r
+stopifnot(all(comparison$days == 7),
+          all(comparison$week_total == c(34160, 31125)),
+          comparison[which.max(week_total), week_ending] ==
+            peaks[name_analysis == "Norway/isoweek", date])
+```
+
+The second week had the larger daily maximum but 3,035 fewer cases
+overall. Taking the week containing the largest day would answer a
+different question. The same distinction matters when a report combines
+daily and weekly figures.
+
 Use `x_length()` to check the number of analyses and `x_seq_along()` to
 inspect their names in plan order.
 
@@ -294,6 +377,36 @@ cbind(spec, rbindlist(selected$run_all()))
     ##            name  place  period       date cases_n
     ## 1 national_peak Norway isoweek 2021-12-12   34160
     ## 2     oslo_peak   Oslo     day 2021-12-06    1265
+
+Counting requests alone cannot detect a substitution. Compare the names
+and the values with the corresponding results from the full plan. Match
+by place and period because the shorter report uses different names.
+
+``` r
+requested <- paste(spec$place, spec$period, sep = "/")
+index <- match(requested, peaks$name_analysis)
+expected_peaks <- peaks[index, .(date, cases_n)]
+stopifnot(!anyNA(index), identical(rbindlist(selected$run_all()), expected_peaks))
+```
+
+A request for both Oslo peaks and only the national weekly peak needs
+three entries. Expanding the two locations and two periods would also
+request the national daily peak. Keep `spec` for the next example and
+extend a copy.
+
+``` r
+extended <- rbind(spec, data.frame(name = "oslo_week", place = "Oslo", period = "isoweek"))
+extra <- Plan$new()
+extra$add_data("cases", fn = cases)
+extra$add_analysis_from_df(fn = peak, df = extended)
+oslo <- extra$run_one("oslo_week")
+stopifnot(extra$x_length() == 3L, as.character(oslo$date) == "2021-12-12")
+oslo
+```
+
+    ##          date cases_n
+    ##        <Date>   <int>
+    ## 1: 2021-12-12    7662
 
 ## When you already know the function
 
@@ -356,7 +469,13 @@ report$oslo_curve
 ```
 
 ![Oslo weekly confirmed cases peak in the week ending 12 December
-2021.](adding_analyses_files/figure-html/unnamed-chunk-12-1.png)
+2021.](adding_analyses_files/figure-html/unnamed-chunk-17-1.png)
+
+The list now contains two tables and a plot. Combining the whole list as
+if every entry were a table would fail. The names in `spec` select just
+the two tabular results. The separate name `oslo_curve` retrieves the
+figure. This is why the plan preserves a list even when a simpler report
+returns only numbers.
 
 [Which analyses can share
 data?](https://www.rwhite.no/plnr/articles/inputs.md)

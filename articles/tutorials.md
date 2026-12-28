@@ -28,10 +28,13 @@ adults is another. Each analysis pairs a calculation (the **action
 function**) with a set of arguments (the **argset**). Both analyses use
 the same table and function. Only the age group differs.
 
-The plan `p` stores the table and the instructions for both analyses.
-First check the function directly, then run it through the plan. The
-video uses an earlier version of the exercise. The script below corrects
-the clinic record by day and age group.
+In R, `sum` on the whole column would give 53. The report needs two
+subtotals. Write the selection and sum once, then give the plan a list
+of groups. You can check the selection on one group before using it for
+both.
+
+The video uses an earlier version of the exercise. The script below
+corrects the clinic record by day and age group.
 
 [Download the R
 script](https://raw.githubusercontent.com/raubreywhite/plnr/main/vignettes/articles/tutorial-01-first-plan.R)
@@ -40,9 +43,11 @@ GitHub](https://github.com/raubreywhite/plnr/blob/main/vignettes/articles/tutori
 
 ### Set up the plan
 
-Install plnr if needed. Run the script up to **Correct Monday’s count
-for children**. The table uses `0-17` for children and `18+` for adults.
-Each argset supplies one of those labels.
+Install plnr if needed. The examples below follow the downloaded script.
+Run them in order in a fresh session.
+
+Each record gives the count for one age group on one day. Monday appears
+twice. Filtering on Monday alone would combine children and adults.
 
 ``` r
 # ---- question | Your first plan in R
@@ -64,11 +69,29 @@ visits
     ## 3 Tuesday 0-17       12
     ## 4 Tuesday  18+       18
 
+Create a plan called `p`. The table already exists, so pass it directly.
+The name `"visits"` is the name the action function will use to find the
+table inside `data`.
+
 ``` r
 # ---- plan | Give the data a name
 p <- Plan$new()
 p$add_data("visits", direct = visits)
+```
 
+The plan needs a name for each analysis and an argument that selects the
+records. These serve different purposes.
+
+| Name in the plan | Value in the age column | What the function should select |
+|------------------|-------------------------|---------------------------------|
+| `children`       | `0-17`                  | Monday’s 8 and Tuesday’s 12     |
+| `adults`         | `18+`                   | Monday’s 15 and Tuesday’s 18    |
+
+You can name the first analysis `children` even though the word never
+appears in the data. Using `children` as the age value would select
+nothing.
+
+``` r
 # ---- children | Define the first group
 p$add_argset("children", age = "0-17")
 p$get_argset("children")
@@ -90,8 +113,15 @@ p$get_argsets_as_dt()
 
 ### Check the calculation
 
-The plan holds the visits table and two argsets. It still needs a
-function to select the records for each age group and sum the counts.
+The printed age column shows which label each analysis will use. A
+spelling error here will affect every record the function compares with
+that label.
+
+The function will receive the table inside `data` and the age label
+inside `argset`. For children, the comparison should give
+`TRUE, FALSE, TRUE, FALSE` in the original order. The expression using
+`keep` selects those two counts. Summing `keep` itself would count the
+matching days.
 
 ``` r
 # ---- action | Write the calculation once
@@ -116,8 +146,13 @@ count_visits(data, argset)
 
     ## [1] 20
 
-Assign the function to both groups. Check that the plan also returns 20
-visits for children.
+A direct call checks the arithmetic. It cannot tell you whether the plan
+has the correct function. Assign `count_visits` to both groups and run
+the analysis named `children` through the plan. The answer should still
+be 20.
+
+Pass the name `count_visits` without parentheses. The plan needs the
+function so it can call it later with each group’s inputs.
 
 ``` r
 # ---- assign | Connect the function
@@ -130,6 +165,14 @@ p$run_one("children")
 ```
 
     ## [1] 20
+
+### Match each result to a group
+
+`run_all()` returns a list in plan order. Each calculation here returns
+one number, so [`unlist()`](https://rdrr.io/r/base/unlist.html) gives
+one value per analysis. Attach those values to the argsets before
+sorting the report. Sorting just the group names would give the
+children’s total to adults.
 
 ``` r
 # ---- all | Run the whole plan
@@ -155,8 +198,18 @@ totals
     ## 1:      children              1   0-17       20
     ## 2:        adults              2    18+       33
 
-`run_all()` returns results in the order of the argument sets. Use that
-order to match each total to its age group.
+Check both the individual results and the sum. The two groups cover all
+records without overlap. Their total must equal the sum of the original
+counts.
+
+``` r
+by_group <- setNames(totals$visits_n, totals$name_analysis)
+stopifnot(by_group[["children"]] == 20, by_group[["adults"]] == 33,
+          sum(by_group) == sum(visits$visits_n))
+```
+
+Swapping the labels would pass the last check. The first two checks
+catch that mistake.
 
 ### Correct Monday’s count for children
 
@@ -279,7 +332,9 @@ returns true and the block loads the inputs for children. Leave
 d$visits_n[keep]
 ```
 
-The selected counts are 8 and 12. Inside a function or a knitr chunk,
+The selected counts are 8 and 12. The comparison with `Under 18`
+selected no records. The stored argset selected both days. Inside a
+function or a knitr chunk,
 [`is_run_directly()`](https://www.rwhite.no/plnr/reference/is_run_directly.md)
 returns false. Call the function with both inputs there.
 
@@ -296,6 +351,46 @@ unlist(checked)
 ```
 
     ## [1] 20 33
+
+### A missing day can look like a real total
+
+A file that lacks Tuesday’s count for children will still give a number.
+Compare that with a file where the clinic explicitly reported zero
+visits on Tuesday. Use the original plan’s table for both comparisons.
+
+``` r
+original <- p$get_data()$visits
+target <- original$day == "Tuesday" & original$age == "0-17"
+incomplete <- original[!target, ]
+zero <- original
+zero$visits_n[target] <- 0
+observed_totals <- vapply(list(incomplete = incomplete, zero = zero), function(records) {
+  count_visits(list(visits = records), p$get_argset("children"))
+}, numeric(1))
+stopifnot(all(observed_totals == 8))
+observed_totals
+```
+
+    ## incomplete       zero 
+    ##          8          8
+
+Both totals are 8. Only the second file accounts for both days. The
+clinic expects one observation for every combination of day and age.
+Check that agreement before you interpret the sum.
+
+``` r
+complete <- function(records) {
+  observed <- table(factor(records$day, c("Monday", "Tuesday")),
+                    factor(records$age, c("0-17", "18+")))
+  return(all(observed == 1L) && sum(observed) == nrow(records))
+}
+stopifnot(!complete(incomplete), complete(zero), complete(original))
+```
+
+This check concerns the presence of the records. It cannot establish
+whether the clinic entered the correct counts. If the file is
+incomplete, ask for the missing observation before reporting a two-day
+total.
 
 [Add an overall
 total](https://www.rwhite.no/plnr/articles/adding_analyses.md) or [look

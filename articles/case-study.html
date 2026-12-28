@@ -100,16 +100,110 @@
     
 <p><strong>What you’ll learn</strong> Separate changes to registry files
 from changes to the methods used in a weekly surveillance report.</p>
-<p>A hospital changes the name of its admissions column. The weekly
-report still needs the same admission counts, but the function that
-reads the hospital file can no longer find them.</p>
+<p>The report published on 7 January counted 24 hospital admissions in
+the first week of the year. On 21 January the count for that same week
+was 45. Both reports used the same definition of an admission.</p>
+<p>These figures come from the synthetic hospital registry used
+throughout this case study. The hospital records two dates. One tells us
+when the patient arrived. The other tells us when the registry learned
+about the admission.</p>
+<table class="table">
+<thead><tr class="header">
+<th>Report date</th>
+<th align="right">New reports for week 1</th>
+<th align="right">Week 1 total known by then</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>7 January</td>
+<td align="right">24</td>
+<td align="right">24</td>
+</tr>
+<tr class="even">
+<td>14 January</td>
+<td align="right">18</td>
+<td align="right">42</td>
+</tr>
+<tr class="odd">
+<td>21 January</td>
+<td align="right">3</td>
+<td align="right">45</td>
+</tr>
+</tbody>
+</table>
+<p>The extra 21 admissions belong to the first week. Assigning them to
+the week when the report arrived would move admissions into later weeks
+and distort the trend. Overwriting 24 with 45 would lose the information
+needed to reproduce the first report.</p>
+<div class="section level2">
+<h2 id="what-each-registry-can-tell-us">What each registry can tell us<a class="anchor" aria-label="anchor" href="#what-each-registry-can-tell-us"></a>
+</h2>
+<p>The weekly report also covers consultations and laboratory tests. A
+laboratory can report more positive tests simply because it performed
+more tests. The hospital file contains admissions alone. A common
+reporting system has to preserve that difference.</p>
 <p>The Norwegian Institute of Public Health (NIPH/FHI) combines several
 registries in its <a href="https://www.fhi.no/publ/statusrapporter/luftveisinfeksjoner/" class="external-link">weekly
 respiratory surveillance reports</a>. Each registry has its own reader.
 In this example, the registry team maintains that reader in an R
 package.</p>
-<p>The readers return tables with the same columns. This lets the
-surveillance team use one plnr plan across registries.</p>
+<p>A <strong>reader</strong> converts a registry’s own records to an
+agreed table. This agreement is the <strong>data contract</strong>. It
+specifies what one record means, which columns identify it and how to
+combine counts. The plan can then use the same action function for every
+series.</p>
+<table class="table">
+<colgroup>
+<col width="33%">
+<col width="33%">
+<col width="33%">
+</colgroup>
+<thead><tr class="header">
+<th>Registry</th>
+<th>What arrives</th>
+<th>What the report follows</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>General practice</td>
+<td>Weekly counts by district</td>
+<td>Consultations for influenza-like illness as a share of all
+consultations</td>
+</tr>
+<tr class="even">
+<td>Hospital</td>
+<td>Individual admissions with registration dates</td>
+<td>Number of severe respiratory admissions</td>
+</tr>
+<tr class="odd">
+<td>Laboratory</td>
+<td>Individual test results with reporting dates</td>
+<td>Positive results as a share of tests for each virus</td>
+</tr>
+</tbody>
+</table>
+<p>For example, 10 positives among 100 tests and 20 among 200 both give
+10% positivity. A report of positive counts alone would suggest that the
+measured quantity doubled. The denominator decides which interpretation
+the data support.</p>
+</div>
+<div class="section level2">
+<h2 id="from-one-clinic-to-many-series">From one clinic to many series<a class="anchor" aria-label="anchor" href="#from-one-clinic-to-many-series"></a>
+</h2>
+<p>In the <a href="plnr.html#what-a-plan-does">clinic plan</a>, an
+argset selected an age group. Here an argset selects a
+<strong>series</strong>, such as national hospital admissions. It
+identifies the registry, indicator, location, age group and sex.</p>
+<p>The <strong>data</strong> contain the registry tables. The
+<strong>action function</strong> selects the records for one series and
+estimates its trend. Each analysis returns an estimate for one series. A
+new reporting date updates the observations in a series. It does not
+create another analysis.</p>
+<p>Suppose a hospital starts sending district results alongside a
+national total. Each district now needs an analysis of its own. Adding
+those district counts to the national count would include the same
+admissions twice. The series overlap even though their names differ.</p>
+</div>
 <div class="section level2">
 <h2 id="who-maintains-each-layer">Responsibility for changes<a class="anchor" aria-label="anchor" href="#who-maintains-each-layer"></a>
 </h2>
@@ -146,9 +240,15 @@ the figures and the weekly report.
 </title>
 <defs><marker id="fa" viewbox="0 0 10 10" refx="9" refy="5" markerwidth="6" markerheight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"></path></marker></defs><g stroke="currentColor" stroke-width="1"><g fill="#999999" fill-opacity="0.12"><rect x="10" y="20" width="125" height="44" rx="5"></rect><rect x="10" y="76" width="125" height="44" rx="5"></rect><rect x="10" y="132" width="125" height="44" rx="5"></rect><rect x="10" y="188" width="125" height="44" rx="5"></rect><rect x="575" y="125" width="95" height="107" rx="5"></rect></g><g fill="#2166ac" fill-opacity="0.2"><rect x="160" y="20" width="110" height="44" rx="5"></rect><rect x="160" y="76" width="110" height="44" rx="5"></rect><rect x="160" y="132" width="110" height="44" rx="5"></rect><rect x="160" y="188" width="110" height="44" rx="5"></rect></g><rect x="295" y="20" width="100" height="212" rx="5" fill="#2166ac" fill-opacity="0.08" stroke-dasharray="5 3"></rect><rect x="420" y="20" width="130" height="70" rx="5" fill="#e08214" fill-opacity="0.2"></rect><rect x="420" y="125" width="130" height="107" rx="5" fill="#4d9221" fill-opacity="0.2"></rect></g><g stroke="currentColor" stroke-width="1.4" fill="none" marker-end="url(#fa)"><line x1="135" y1="42" x2="158" y2="42"></line><line x1="135" y1="98" x2="158" y2="98"></line><line x1="135" y1="154" x2="158" y2="154"></line><line x1="135" y1="210" x2="158" y2="210"></line><line x1="270" y1="42" x2="293" y2="42"></line><line x1="270" y1="98" x2="293" y2="98"></line><line x1="270" y1="154" x2="293" y2="154"></line><line x1="270" y1="210" x2="293" y2="210"></line><line x1="395" y1="178" x2="418" y2="178"></line><line x1="485" y1="90" x2="485" y2="123"></line><line x1="550" y1="178" x2="573" y2="178"></line></g><g fill="currentColor" text-anchor="middle" font-size="12"><text x="72" y="46">GP consultations</text><text x="72" y="102">Hospital admissions</text><text x="72" y="158">Laboratory tests</text><text x="72" y="214">Deaths</text><text x="72" y="256" font-size="14">…</text><text x="215" y="46">registry package</text><text x="215" y="102">registry package</text><text x="215" y="158">registry package</text><text x="215" y="214">registry package</text><text x="345" y="112" font-weight="bold" font-size="13">One data</text><text x="345" y="128" font-weight="bold" font-size="13">contract</text><text x="345" y="150" font-size="11">checked on</text><text x="345" y="164" font-size="11">every load</text><text x="485" y="45" font-weight="bold" font-size="13">Methods packages</text><text x="485" y="63" font-size="11">nowcasting, trends,</text><text x="485" y="77" font-size="11">intensity levels</text><text x="485" y="165" font-weight="bold" font-size="13">The pipeline</text><text x="485" y="183" font-size="11">every indicator,</text><text x="485" y="197" font-size="11">every location</text><text x="622" y="165">Tables,</text><text x="622" y="181">figures,</text><text x="622" y="197">weekly report</text></g><g font-size="12" fill="currentColor"><rect x="10" y="272" width="12" height="12" fill="#2166ac" fill-opacity="0.35" stroke="currentColor" stroke-width="0.5"></rect><text x="28" y="282">Layer 1: registry packages, owned by each registry team</text><rect x="10" y="294" width="12" height="12" fill="#e08214" fill-opacity="0.35" stroke="currentColor" stroke-width="0.5"></rect><text x="28" y="304">Layer 2: methods packages, owned by the methods team</text><rect x="380" y="272" width="12" height="12" fill="#4d9221" fill-opacity="0.35" stroke="currentColor" stroke-width="0.5"></rect><text x="398" y="282">Layer 3: the pipeline, owned by</text><text x="398" y="298">the surveillance team</text></g></svg><figcaption>
 Each registry team supplies a table that follows the same data contract.
-</figcaption></figure><p>The hospital team updates its reader to recognise the new name. As
-long as the reader returns the agreed columns, the surveillance
-calculations still work.</p>
+</figcaption></figure><p>A hospital renames its admission date column. The hospital team
+changes the reader and runs it on the same records under both column
+names. The two converted tables should agree. Replacing the missing
+admission date with the registration date would produce a valid date but
+assign some admissions to the wrong week.</p>
+<p>A useful test is an admission on Sunday 7 January that the registry
+received on Monday 8 January. The reader should put it in week 1. A
+report cut off on 7 January should exclude it. A later report should add
+it to week 1.</p>
 <p>The same division of work applies to other changes.</p>
 <ul>
 <li>The registry team adds a new source field to its reader and checks
@@ -158,6 +258,47 @@ to the series that use it.</li>
 <li>The surveillance team specifies which series to include in the plan
 and how to present the results.</li>
 </ul>
+<div class="section level3">
+<h3 id="investigate-a-revised-result">Investigate a revised result<a class="anchor" aria-label="anchor" href="#investigate-a-revised-result"></a>
+</h3>
+<p>A changed estimate can come from new records, a change to the method
+or a change to the list of analyses. Keep the original extract, the
+requests and the version of the calculation. Otherwise, rerunning
+everything against the latest registry cannot distinguish these
+causes.</p>
+<table class="table">
+<colgroup>
+<col width="33%">
+<col width="33%">
+<col width="33%">
+</colgroup>
+<thead><tr class="header">
+<th>Comparison</th>
+<th>Hold fixed</th>
+<th>What a difference tells you</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>Old and new extracts</td>
+<td>Requests, method and random seed</td>
+<td>A change in the records affects this estimate</td>
+</tr>
+<tr class="even">
+<td>Old and new methods</td>
+<td>Extract, requests and random seed</td>
+<td>The calculation changed the estimate on the same records</td>
+</tr>
+<tr class="odd">
+<td>Old and new requests</td>
+<td>Extract and method</td>
+<td>The report includes a different set of series</td>
+</tr>
+</tbody>
+</table>
+<p>For the week 1 revision, compare the admission dates and registration
+dates before changing the trend model. The 18 late reports in the second
+batch and the three in the third account for the entire difference.</p>
+</div>
 </div>
 <div class="section level2">
 <h2 id="in-production-at-niphfhi">In production at NIPH/FHI<a class="anchor" aria-label="anchor" href="#in-production-at-niphfhi"></a>

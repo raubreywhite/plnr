@@ -107,6 +107,44 @@ variants</strong> <code>Plan$run_one_with_data()</code></p>
 children. After a correction to Monday’s count, the same calculation
 gives 21. Reproducing the published figure requires the original
 data.</p>
+<p>The question is which records each calculation should see. For the
+published clinic report, all calculations should use the same extract.
+For a simulation, some calculations need the same participants and
+others need a fresh sample.</p>
+<table class="table">
+<colgroup>
+<col width="33%">
+<col width="33%">
+<col width="33%">
+</colgroup>
+<thead><tr class="header">
+<th>What determines the records?</th>
+<th>How to supply them</th>
+<th>When the records change</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>A table you already hold</td>
+<td>Register the table directly</td>
+<td>When you supply a replacement</td>
+</tr>
+<tr class="even">
+<td>The contents of a file at the start of a run</td>
+<td>Register a function that reads it</td>
+<td>The next run reads the file again</td>
+</tr>
+<tr class="odd">
+<td>The version you checked</td>
+<td>Save the loaded data and pass them to the run</td>
+<td>When you choose a different extract</td>
+</tr>
+<tr class="even">
+<td>A choice such as a simulation replicate</td>
+<td>Give the data function a required argument</td>
+<td>When that argument changes within a run</td>
+</tr>
+</tbody>
+</table>
 <div class="section level2">
 <h2 id="keep-the-data-you-checked">Keep the data you checked<a class="anchor" aria-label="anchor" href="#keep-the-data-you-checked"></a>
 </h2>
@@ -195,6 +233,9 @@ already in memory. For a file or database, supply a reader with
 arguments runs once per call to <code>run_all()</code>. Separate calls
 to <code>get_data()</code> and <code>run_one()</code> each run the
 reader again.</p>
+<p>Suppose the clinic sends a correction between checking the age labels
+and running the report. A second read could include the correction. You
+would then have checked one version and reported another.</p>
 <p>Pass the list from <code>get_data()</code> to
 <code>run_all_with_data()</code> to use the exact records you
 inspected.</p>
@@ -226,6 +267,35 @@ total for children, pass the saved extract to
 <span>          <span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unlist.html" class="external-link">unlist</a></span><span class="op">(</span><span class="va">revised</span><span class="op">)</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">21</span>, <span class="fl">33</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">checked</span></span></code></pre></div>
 <pre><code><span><span class="co">## [1] 20</span></span></code></pre>
+<div class="section level3">
+<h3 id="a-reader-can-return-a-different-file-on-the-next-call">A reader can return a different file on the next call<a class="anchor" aria-label="anchor" href="#a-reader-can-return-a-different-file-on-the-next-call"></a>
+</h3>
+<p>Use a temporary file to reproduce that sequence. First write the
+original table, register a reader and inspect the data. Then overwrite
+the temporary file with the corrected extract. Both runs below use the
+same plan and the same action function.</p>
+<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">path</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span>fileext <span class="op">=</span> <span class="st">".rds"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">saveRDS</a></span><span class="op">(</span><span class="va">snapshot</span><span class="op">$</span><span class="va">visits</span>, <span class="va">path</span><span class="op">)</span></span>
+<span><span class="va">live</span> <span class="op">&lt;-</span> <span class="va"><a href="../reference/Plan.html">Plan</a></span><span class="op">$</span><span class="fu">new</span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="va">live</span><span class="op">$</span><span class="fu">add_data</span><span class="op">(</span><span class="st">"visits"</span>, fn <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">readRDS</a></span><span class="op">(</span><span class="va">path</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">live</span><span class="op">$</span><span class="fu">add_analysis</span><span class="op">(</span><span class="st">"children"</span>, fn <span class="op">=</span> <span class="va">count_visits</span>, age <span class="op">=</span> <span class="st">"0-17"</span><span class="op">)</span></span>
+<span><span class="va">inspected</span> <span class="op">&lt;-</span> <span class="va">live</span><span class="op">$</span><span class="fu">get_data</span><span class="op">(</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">saveRDS</a></span><span class="op">(</span><span class="va">visits</span>, <span class="va">path</span><span class="op">)</span></span>
+<span><span class="va">on_disk</span> <span class="op">&lt;-</span> <span class="va">live</span><span class="op">$</span><span class="fu">run_one</span><span class="op">(</span><span class="st">"children"</span><span class="op">)</span></span>
+<span><span class="va">as_checked</span> <span class="op">&lt;-</span> <span class="va">live</span><span class="op">$</span><span class="fu">run_one_with_data</span><span class="op">(</span><span class="st">"children"</span>, <span class="va">inspected</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/unlink.html" class="external-link">unlink</a></span><span class="op">(</span><span class="va">path</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="va">on_disk</span> <span class="op">==</span> <span class="fl">21</span>, <span class="va">as_checked</span> <span class="op">==</span> <span class="fl">20</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>latest <span class="op">=</span> <span class="va">on_disk</span>, inspected <span class="op">=</span> <span class="va">as_checked</span><span class="op">)</span></span></code></pre></div>
+<pre><code><span><span class="co">##    latest inspected </span></span>
+<span><span class="co">##        21        20</span></span></code></pre>
+<p>Use the current file to publish a correction. Use the saved extract
+to investigate how the original report arrived at 20. An object in an R
+session disappears when the session ends. To reproduce the original
+report later, retain the extract and the version of the calculation
+alongside it.</p>
+</div>
 </div>
 <div class="section level2">
 <h2 id="when-the-sample-must-change">When the sample must change<a class="anchor" aria-label="anchor" href="#when-the-sample-must-change"></a>
@@ -273,11 +343,15 @@ Both outcomes use the observations from sample N1.
 </figcaption></figure><p>The scenario and replicate together identify a dataset. This pair is
 the data <strong>key</strong>. Changing the outcome changes the
 calculation on that dataset.</p>
+<p>Consider the two decisions separately. Changing the replicate changes
+the participants. Changing the outcome selects another measurement on
+those participants. If the data function also required the outcome, the
+plan would load a separate dataset for each measurement.</p>
 <p>The required arguments of the data function, except <code>...</code>,
 are its key fields. Each argset MUST supply them. The plan compares
 their types and values exactly, so <code>1</code> and <code>1L</code>
 give different keys.</p>
-<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">n_calls</span> <span class="op">&lt;-</span> <span class="fl">0L</span></span>
 <span><span class="va">simulate_data</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">scenario</span>, <span class="va">sim</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">n_calls</span> <span class="op">&lt;&lt;-</span> <span class="va">n_calls</span> <span class="op">+</span> <span class="fl">1L</span></span>
@@ -307,12 +381,53 @@ give different keys.</p>
 use the same random draws for a given replicate, but the effect differs.
 The plan drops each dataset after its last use. The next run starts with
 an empty cache.</p>
+<div class="section level3">
+<h3 id="check-the-difference-between-scenarios">Check the difference between scenarios<a class="anchor" aria-label="anchor" href="#check-the-difference-between-scenarios"></a>
+</h3>
+<p>The call count tells us how many datasets the plan loaded. To check
+how the scenario affects each outcome, compare slopes within each
+replicate.</p>
+<p>For a given replicate, both scenarios start the random number
+generator at the same seed. They use the same values of <code>x</code>
+and the same random errors. Outcome <code>b</code> must give the same
+slope in both scenarios. For outcome <code>a</code>, the real scenario
+adds exactly half of <code>x</code> to each response. Its fitted slope
+must therefore increase by 0.5.</p>
+<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">design</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">sim_plan</span><span class="op">$</span><span class="fu">get_argsets_as_dt</span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">slopes</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>  sim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/unlist.html" class="external-link">unlist</a></span><span class="op">(</span><span class="va">design</span><span class="op">$</span><span class="va">sim</span><span class="op">)</span>, outcome <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/unlist.html" class="external-link">unlist</a></span><span class="op">(</span><span class="va">design</span><span class="op">$</span><span class="va">outcome</span><span class="op">)</span>,</span>
+<span>  scenario <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/unlist.html" class="external-link">unlist</a></span><span class="op">(</span><span class="va">design</span><span class="op">$</span><span class="va">scenario</span><span class="op">)</span>, slope <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/unlist.html" class="external-link">unlist</a></span><span class="op">(</span><span class="va">estimates</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">paired</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/reshape.html" class="external-link">reshape</a></span><span class="op">(</span><span class="va">slopes</span>, idvar <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"sim"</span>, <span class="st">"outcome"</span><span class="op">)</span>,</span>
+<span>                  timevar <span class="op">=</span> <span class="st">"scenario"</span>, direction <span class="op">=</span> <span class="st">"wide"</span><span class="op">)</span></span>
+<span><span class="va">paired</span><span class="op">$</span><span class="va">change</span> <span class="op">&lt;-</span> <span class="va">paired</span><span class="op">$</span><span class="va">slope.real</span> <span class="op">-</span> <span class="va">paired</span><span class="op">$</span><span class="va">slope.null</span></span>
+<span><span class="va">paired</span></span></code></pre></div>
+<pre><code><span><span class="co">##   sim outcome   slope.null  slope.real change</span></span>
+<span><span class="co">## 1   1       a -0.001060386  0.49893961    0.5</span></span>
+<span><span class="co">## 2   1       b  0.021166862  0.02116686    0.0</span></span>
+<span><span class="co">## 3   2       a -0.047103159  0.45289684    0.5</span></span>
+<span><span class="co">## 4   2       b -0.030228222 -0.03022822    0.0</span></span>
+<span><span class="co">## 5   3       a -0.090165430  0.40983457    0.5</span></span>
+<span><span class="co">## 6   3       b -0.033623370 -0.03362337    0.0</span></span></code></pre>
+<div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">paired</span><span class="op">)</span> <span class="op">==</span> <span class="fl">6</span>,</span>
+<span>          <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">paired</span><span class="op">$</span><span class="va">change</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">paired</span><span class="op">$</span><span class="va">outcome</span> <span class="op">==</span> <span class="st">"a"</span>, <span class="fl">0.5</span>, <span class="fl">0</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-10</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<p>Individual slopes can vary from replicate to replicate. The fixed
+difference comes from pairing the random draws in this particular
+simulation. With independent draws in each scenario you would not expect
+exactly 0.5 in each pair.</p>
+</div>
+<div class="section level3">
+<h3 id="the-cost-of-reusing-one-sample">The cost of reusing one sample<a class="anchor" aria-label="anchor" href="#the-cost-of-reusing-one-sample"></a>
+</h3>
 <p>For keyed data, give <code>get_data()</code> an analysis name or
 position. Use <code>run_all()</code> to load the appropriate dataset for
 each key. <code>run_all_with_data()</code> passes the same list to every
 analysis.</p>
-<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">sim_plan</span><span class="op">$</span><span class="fu">get_data</span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">$</span><span class="va">participants</span><span class="op">)</span></span></code></pre></div>
+<div class="sourceCode" id="cb30"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">one_sample</span> <span class="op">&lt;-</span> <span class="va">sim_plan</span><span class="op">$</span><span class="fu">get_data</span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">one_sample</span><span class="op">$</span><span class="va">participants</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">##            x           a          b</span></span>
 <span><span class="co">## 1 -0.6264538 -0.62036668  0.4094018</span></span>
 <span><span class="co">## 2  0.1836433  0.04211587  1.6888733</span></span>
@@ -322,10 +437,52 @@ analysis.</p>
 <span><span class="co">## 6 -0.8204684  1.76728727  2.4976616</span></span></code></pre>
 <p>The inspection calls the data function again, bringing the count to
 seven.</p>
-<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="va">n_calls</span> <span class="op">==</span> <span class="fl">7L</span><span class="op">)</span></span></code></pre></div>
+<div class="sourceCode" id="cb32"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">repeated</span> <span class="op">&lt;-</span> <span class="va">sim_plan</span><span class="op">$</span><span class="fu">run_all_with_data</span><span class="op">(</span><span class="va">one_sample</span><span class="op">)</span></span>
+<span><span class="va">slopes</span><span class="op">$</span><span class="va">repeated</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/unlist.html" class="external-link">unlist</a></span><span class="op">(</span><span class="va">repeated</span><span class="op">)</span></span>
+<span><span class="va">unique_counts</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">distinct</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/aggregate.html" class="external-link">aggregate</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span><span class="va">slope</span>, <span class="va">repeated</span><span class="op">)</span> <span class="op">~</span> <span class="va">outcome</span>, <span class="va">slopes</span>, <span class="va">unique_counts</span><span class="op">)</span></span>
+<span><span class="va">distinct</span></span></code></pre></div>
+<pre><code><span><span class="co">##   outcome slope repeated</span></span>
+<span><span class="co">## 1       a     6        1</span></span>
+<span><span class="co">## 2       b     3        1</span></span></code></pre>
+<div class="sourceCode" id="cb34"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="va">n_calls</span> <span class="op">==</span> <span class="fl">7L</span>, <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">distinct</span><span class="op">$</span><span class="va">repeated</span> <span class="op">==</span> <span class="fl">1L</span><span class="op">)</span>,</span>
+<span>          <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">distinct</span><span class="op">$</span><span class="va">slope</span> <span class="op">&gt;</span> <span class="fl">1L</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<p>The run with one sample still returns twelve numbers. Within each
+outcome every value is now identical. The function received the same
+sample for every replicate and scenario. A check on the length of the
+results would miss this error.</p>
+</div>
+<div class="section level3">
+<h3 id="check-the-participants-within-a-replicate">Check the participants within a replicate<a class="anchor" aria-label="anchor" href="#check-the-participants-within-a-replicate"></a>
+</h3>
+<p>The slope comparison uses one outcome at a time. It cannot tell us
+whether the two outcomes used the same participants. To inspect the
+inputs, copy the plan and replace the calculation with a function that
+returns the predictor values in their original order.</p>
+<div class="sourceCode" id="cb35"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">audit</span> <span class="op">&lt;-</span> <span class="va">sim_plan</span><span class="op">$</span><span class="fu">clone</span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="va">audit</span><span class="op">$</span><span class="fu">apply_action_fn_to_all_argsets</span><span class="op">(</span>fn <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="va">data</span>, <span class="va">argset</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="kw"><a href="https://rdrr.io/r/base/function.html" class="external-link">return</a></span><span class="op">(</span><span class="va">data</span><span class="op">$</span><span class="va">participants</span><span class="op">$</span><span class="va">x</span><span class="op">)</span></span>
+<span><span class="op">}</span><span class="op">)</span></span>
+<span><span class="va">predictors</span> <span class="op">&lt;-</span> <span class="va">audit</span><span class="op">$</span><span class="fu">run_all</span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="va">by_sample</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/split.html" class="external-link">split</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_along</a></span><span class="op">(</span><span class="va">predictors</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">slopes</span><span class="op">$</span><span class="va">scenario</span>, <span class="va">slopes</span><span class="op">$</span><span class="va">sim</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">shared</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="va">by_sample</span>, <span class="kw">function</span><span class="op">(</span><span class="va">i</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">i</span><span class="op">)</span> <span class="op">==</span> <span class="fl">2L</span> <span class="op">&amp;&amp;</span> <span class="fu"><a href="https://rdrr.io/r/base/sets.html" class="external-link">setequal</a></span><span class="op">(</span><span class="va">slopes</span><span class="op">$</span><span class="va">outcome</span><span class="op">[</span><span class="va">i</span><span class="op">]</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"a"</span>, <span class="st">"b"</span><span class="op">)</span><span class="op">)</span> <span class="op">&amp;&amp;</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="va">predictors</span><span class="op">[[</span><span class="va">i</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span><span class="op">]</span>, <span class="va">predictors</span><span class="op">[[</span><span class="va">i</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="op">}</span>, <span class="fu"><a href="https://rdrr.io/r/base/logical.html" class="external-link">logical</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">shared</span><span class="op">)</span> <span class="op">==</span> <span class="fl">6L</span>, <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">shared</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">shared</span></span></code></pre></div>
+<pre><code><span><span class="co">## null.1 real.1 null.2 real.2 null.3 real.3 </span></span>
+<span><span class="co">##   TRUE   TRUE   TRUE   TRUE   TRUE   TRUE</span></span></code></pre>
+<p>This diagnostic reruns the simulation. The seed for each replicate
+lets us reproduce its observations. For a study with participant
+identifiers, compare those identifiers too. Matching a measured
+characteristic alone would not identify a person.</p>
 <p>Continue to the <a href="case-study.html">weekly surveillance case
 study</a>. To see how shared inputs affect workers, try the optional <a href="parallel.html">parallel guide</a>.</p>
+</div>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

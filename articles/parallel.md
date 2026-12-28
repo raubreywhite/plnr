@@ -10,8 +10,11 @@ the estimates with a sequential run.
 
 **Related variants** `Plan$set_progressor()`
 
-This simulation draws four samples and calculates a mean and a median
-for each. The two estimates for a sample use the same observations.
+A simulation needs eight estimates. Giving R eight workers sounds
+reasonable until you look at which estimates need the same sample.
+
+The simulation draws four samples and calculates a mean and a median for
+each. The two estimates for a sample use the same observations.
 Different samples can run in separate R processes.
 
 Each R process that takes on work is a **worker**. The unit of work is a
@@ -57,6 +60,34 @@ unlist(reference)
     ## [1]  0.10888737  0.11390916 -0.03069816 -0.14022391  0.01103557  0.03418798
     ## [7]  0.09652497 -0.01424227
 
+### Check a result before distributing the work
+
+Matching the sequential run only tells you whether the two runs agree.
+They can agree on the wrong answer. Reproduce the first sample outside
+the plan and calculate its median from the two middle observations. With
+100 observations these are positions 50 and 51 in sorted order.
+
+``` r
+set.seed(1)
+first <- sort(rnorm(100))
+expected <- c(mean = sum(first) / 100,
+              median = (first[50] + first[51]) / 2)
+design <- p$get_argsets_as_dt()
+first_index <- which(unlist(design$sim) == 1)
+actual <- setNames(unlist(reference[first_index]),
+                   unlist(design$measure)[first_index])
+stopifnot(isTRUE(all.equal(actual[names(expected)], expected)))
+rbind(expected, actual = actual[names(expected)])
+```
+
+    ##               mean    median
+    ## expected 0.1088874 0.1139092
+    ## actual   0.1088874 0.1139092
+
+With a seed per worker, the sample would depend on which worker ran the
+replicate. Moving a replicate to a different worker could then change
+its estimate. Here the same replicate always starts from the same seed.
+
 ## How keys limit parallelism
 
 The data function `draw()` takes the replicate number, `sim`, as its
@@ -93,7 +124,57 @@ linked$add_data("label", fn = function(measure) toupper(measure))
 stopifnot(identical(linked$run_all(), reference))
 ```
 
-Use the original four-task plan `p` for the parallel runs.
+### Recover independent tasks
+
+The label source takes `measure` as a required argument. Follow the path
+from the mean for sample 1 to the median for sample 2.
+
+| From              | Shared input    | To                  |
+|-------------------|-----------------|---------------------|
+| Mean for sample 1 | Label for means | Mean for sample 2   |
+| Mean for sample 2 | Sample 2        | Median for sample 2 |
+
+The first and last calculations share no key directly. The middle
+calculation connects them. Adding workers cannot break that connection.
+
+Both labels fit in a small lookup table. Load that table directly and
+select the label inside the action function. The only remaining data
+function with a required argument is `draw()`. Each sample can now run
+independently again.
+
+``` r
+labelled <- p$clone()
+labelled$add_data("labels", direct = c(mean = "Mean", median = "Median"))
+labelled$apply_action_fn_to_all_argsets(fn = function(data, argset) {
+  x <- data$sample
+  value <- switch(argset$measure, mean = mean(x), median = stats::median(x))
+  return(data.frame(sample = argset$sim, label = data$labels[[argset$measure]],
+                    value = value))
+})
+labelled_results <- do.call(rbind, labelled$run_all())
+stopifnot(identical(labelled_results$value, unname(unlist(reference))),
+          all(table(labelled_results$sample, labelled_results$label) == 1L))
+labelled_results
+```
+
+    ##   sample  label       value
+    ## 1      1   Mean  0.10888737
+    ## 2      1 Median  0.11390916
+    ## 3      2   Mean -0.03069816
+    ## 4      2 Median -0.14022391
+    ## 5      3   Mean  0.01103557
+    ## 6      3 Median  0.03418798
+    ## 7      4   Mean  0.09652497
+    ## 8      4 Median -0.01424227
+
+This change makes sense for a small table that every worker can hold. If
+a source contains a large extract for each measure, loading every
+extract on every worker could cost more than sharing the work.
+
+Use the original four-task plan `p` for the parallel runs. These small
+samples make the estimates easy to verify. Starting workers and moving
+data can take longer than computing the estimates. Measure the complete
+run on a representative workload before choosing a worker count.
 
 ## Forked processes
 
@@ -114,10 +195,11 @@ affect other analyses in the same process.
 
 ## Socket workers with foreach
 
-Start a fresh session with doParallel installed. Run the simulation
-setup before this example. Socket workers start separate R sessions. Use
-package-qualified calls and pass inputs through the plan. Workers cannot
-assume access to your global workspace.
+Start a fresh session with doParallel installed. Run both code blocks
+under [Reproduce a simulation](#reproduce-a-simulation) to create the
+reference results and their design. Socket workers start separate R
+sessions. Use package-qualified calls and pass inputs through the plan.
+Workers cannot assume access to your global workspace.
 
 ``` r
 run_on_sockets <- function(p) {
@@ -146,6 +228,37 @@ an earlier backend.
 Registering workers leaves a default plan sequential. With
 `use_foreach = NULL`, plnr selects foreach when progressr is installed
 and the backend has multiple workers.
+
+### Find the first disagreement
+
+If a comparison fails, use the saved design to identify the analysis.
+Sorting the numbers before comparing them would lose that information.
+To test the check, reverse the first pair of results in a copy.
+
+``` r
+mismatches <- function(candidate) {
+  stopifnot(length(candidate) == length(reference))
+  match_result <- mapply(identical, reference, candidate)
+  return(design[which(!match_result)])
+}
+swapped <- reference
+swapped[first_index] <- rev(reference[first_index])
+mismatches(swapped)
+```
+
+    ##                           name_analysis index_analysis    sim measure
+    ##                                  <char>          <int> <list>  <list>
+    ## 1: 27f7eab3-63b7-4d5d-9e81-0955388e525f              1      1    mean
+    ## 2: 24ebacea-3825-4225-866b-eaa58797cdf0              2      1  median
+
+``` r
+stopifnot(nrow(mismatches(swapped)) == 2L,
+          nrow(mismatches(sockets)) == 0L)
+```
+
+Both rows refer to sample 1. Check the measure labels and the order of
+the results before changing the seed. If the labels match, compare the
+observations for that replicate on each system.
 
 ## Progress
 

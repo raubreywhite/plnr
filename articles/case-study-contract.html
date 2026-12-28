@@ -101,9 +101,14 @@
 <p><strong>What you’ll learn</strong> Check registry extracts for
 duplicate counts and reporting dates that precede the week of
 admission.</p>
-<p>Hospitals sometimes report admissions weeks after patients arrive.
-The admission week determines where to count each admission. The
-reporting date tells us when the registry received it.</p>
+<p>The <a href="case-study.html">first report</a> included 24 admissions
+in week 1. The later extract contained 45 for that week. To reconstruct
+either report, keep the week of admission and the date the register
+received each batch.</p>
+<p>A contract specifies what one record means after conversion. Here the
+numerator is the number of newly reported events in the batch. The
+registry can send another batch for the same week. A running total in
+that column would lead the analysis to add some events twice.</p>
 <p>These batches cover the same indicator, location, age group and
 sex.</p>
 <table class="table">
@@ -114,18 +119,18 @@ sex.</p>
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td>2024-03</td>
-<td>15 January</td>
-<td>Count the first batch.</td>
+<td>2024-01</td>
+<td>7 January</td>
+<td>Include in the 7 January report.</td>
 </tr>
 <tr class="even">
-<td>2024-03</td>
-<td>22 January</td>
+<td>2024-01</td>
+<td>8 January</td>
 <td>Add admissions reported late.</td>
 </tr>
 <tr class="odd">
-<td>2024-03</td>
-<td>22 January again</td>
+<td>2024-01</td>
+<td>8 January again</td>
 <td>Check for a duplicate.</td>
 </tr>
 </tbody>
@@ -278,13 +283,13 @@ it.</td>
 <tr class="odd">
 <td><code>denominator</code></td>
 <td>The total, such as all tests for a count of positive tests. Use
-<code>NA</code> if there is no denominator.</td>
+<code>NA_integer_</code> for counts without a denominator.</td>
 </tr>
 </tbody>
 </table>
 <ol style="list-style-type: decimal">
-<li>The table MUST have the 8 columns above. It MAY have more, and the
-methods ignore them.</li>
+<li>The reader MUST return a <code>data.table</code> with the 8 columns
+above. It MAY have more, and the methods ignore them.</li>
 <li>The key columns <code>indicator_tag</code>,
 <code>location_code</code>, <code>age</code>, <code>sex</code> and
 <code>isoyearweek_reference</code> MUST be character.
@@ -307,6 +312,11 @@ throughout or all <code>NA</code>.</li>
 <li>A numerator MUST NOT exceed its denominator where one exists.</li>
 <li>Each registry MUST include national data.</li>
 </ol>
+<p>A column filled with plain <code>NA</code> has logical type in R. The
+validator requires a numeric column even when every count lacks a
+denominator. Use <code>NA_integer_</code> for admissions. A laboratory
+that performs no tests has a denominator of zero. The proportion
+positive is undefined for that week.</p>
 </div>
 <div class="section level2">
 <h2 id="convert-weekly-consultations">Convert weekly consultations<a class="anchor" aria-label="anchor" href="#convert-weekly-consultations"></a>
@@ -347,17 +357,54 @@ It sums the district counts to obtain the national series.</p>
 <span>  <span class="fu">add_national</span><span class="op">(</span><span class="va">d</span><span class="op">)</span></span>
 <span><span class="op">}</span></span></code></pre></div>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu">get_data_gp</span><span class="op">(</span><span class="op">)</span>, <span class="fl">3</span><span class="op">)</span></span>
-<span><span class="co">#&gt;    indicator_tag location_code    age    sex isoyearweek_reference</span></span>
-<span><span class="co">#&gt;           &lt;char&gt;        &lt;char&gt; &lt;char&gt; &lt;char&gt;                &lt;char&gt;</span></span>
-<span><span class="co">#&gt; 1:        gp_ili    district_a  total  total               2018-35</span></span>
-<span><span class="co">#&gt; 2:        gp_ili    district_a  total  total               2018-36</span></span>
-<span><span class="co">#&gt; 3:        gp_ili    district_a  total  total               2018-37</span></span>
-<span><span class="co">#&gt;    reporting_date numerator denominator</span></span>
-<span><span class="co">#&gt;            &lt;Date&gt;     &lt;int&gt;       &lt;int&gt;</span></span>
-<span><span class="co">#&gt; 1:     2018-08-27        15        2009</span></span>
-<span><span class="co">#&gt; 2:     2018-09-03        14        1975</span></span>
-<span><span class="co">#&gt; 3:     2018-09-10         7        1971</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="va">gp_week</span> <span class="op">&lt;-</span> <span class="fu">get_data_gp</span><span class="op">(</span><span class="op">)</span><span class="op">[</span><span class="va">isoyearweek_reference</span> <span class="op">==</span> <span class="st">"2024-01"</span><span class="op">]</span></span>
+<span><span class="va">gp_week</span><span class="op">[</span>, <span class="fu">.</span><span class="op">(</span><span class="va">location_code</span>, <span class="va">numerator</span>, <span class="va">denominator</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="co">#&gt;    location_code numerator denominator</span></span>
+<span><span class="co">#&gt;           &lt;char&gt;     &lt;int&gt;       &lt;int&gt;</span></span>
+<span><span class="co">#&gt; 1:    district_a       105        1955</span></span>
+<span><span class="co">#&gt; 2:    district_b        92        2025</span></span>
+<span><span class="co">#&gt; 3:    district_c        98        2069</span></span>
+<span><span class="co">#&gt; 4:      national       295        6049</span></span></code></pre></div>
+<p>District A recorded 105 consultations for influenza-like illness
+among 1,955 consultations. The national numerator is 105 + 92 + 98. The
+denominator is 1,955 + 2,025 + 2,069. Dividing these totals gives each
+consultation the same weight. An average of district percentages would
+give each district the same weight regardless of size.</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">parts</span> <span class="op">&lt;-</span> <span class="va">gp_week</span><span class="op">[</span><span class="va">location_code</span> <span class="op">!=</span> <span class="st">"national"</span><span class="op">]</span></span>
+<span><span class="va">national</span> <span class="op">&lt;-</span> <span class="va">gp_week</span><span class="op">[</span><span class="va">location_code</span> <span class="op">==</span> <span class="st">"national"</span><span class="op">]</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">national</span><span class="op">)</span> <span class="op">==</span> <span class="fl">1L</span>,</span>
+<span>          <span class="va">national</span><span class="op">$</span><span class="va">numerator</span> <span class="op">==</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">parts</span><span class="op">$</span><span class="va">numerator</span><span class="op">)</span>,</span>
+<span>          <span class="va">national</span><span class="op">$</span><span class="va">denominator</span> <span class="op">==</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">parts</span><span class="op">$</span><span class="va">denominator</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fl">100</span> <span class="op">*</span> <span class="va">national</span><span class="op">$</span><span class="va">numerator</span> <span class="op">/</span> <span class="va">national</span><span class="op">$</span><span class="va">denominator</span></span>
+<span><span class="co">#&gt; [1] 4.876839</span></span></code></pre></div>
+</div>
+<div class="section level2">
+<h2 id="an-admission-across-a-week-boundary">An admission across a week boundary<a class="anchor" aria-label="anchor" href="#an-admission-across-a-week-boundary"></a>
+</h2>
+<p>The general practice table has a record for each district and week.
+The hospital file starts with one record per admission. Look at what
+happens when a patient arrives on a Sunday and the registry receives the
+record on Monday.</p>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">sunday</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/data.table/man/data.table.html" class="external-link">data.table</a></span><span class="op">(</span></span>
+<span>  admission_date <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/as.Date.html" class="external-link">as.Date</a></span><span class="op">(</span><span class="st">"2024-01-07"</span><span class="op">)</span>,</span>
+<span>  registered_date <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/as.Date.html" class="external-link">as.Date</a></span><span class="op">(</span><span class="st">"2024-01-08"</span><span class="op">)</span>,</span>
+<span>  district <span class="op">=</span> <span class="st">"district_a"</span>, diagnosis <span class="op">=</span> <span class="st">"SARI"</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">converted</span> <span class="op">&lt;-</span> <span class="fu">get_data_hosp</span><span class="op">(</span><span class="va">sunday</span><span class="op">)</span></span>
+<span><span class="va">converted</span><span class="op">[</span>, <span class="fu">.</span><span class="op">(</span><span class="va">location_code</span>, <span class="va">isoyearweek_reference</span>, <span class="va">reporting_date</span>, <span class="va">numerator</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="co">#&gt;    location_code isoyearweek_reference reporting_date numerator</span></span>
+<span><span class="co">#&gt;           &lt;char&gt;                &lt;char&gt;         &lt;Date&gt;     &lt;int&gt;</span></span>
+<span><span class="co">#&gt; 1:    district_a               2024-01     2024-01-08         1</span></span>
+<span><span class="co">#&gt; 2:      national               2024-01     2024-01-08         1</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">converted</span><span class="op">$</span><span class="va">isoyearweek_reference</span> <span class="op">==</span> <span class="st">"2024-01"</span><span class="op">)</span>,</span>
+<span>          <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">converted</span><span class="op">$</span><span class="va">reporting_date</span> <span class="op">==</span> <span class="fu"><a href="https://rdrr.io/r/base/as.Date.html" class="external-link">as.Date</a></span><span class="op">(</span><span class="st">"2024-01-08"</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>          <span class="va">converted</span><span class="op">[</span><span class="va">location_code</span> <span class="op">==</span> <span class="st">"national"</span>, <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">numerator</span><span class="op">)</span><span class="op">]</span> <span class="op">==</span> <span class="fl">1L</span><span class="op">)</span></span></code></pre></div>
+<p>The reader returns two records for one admission. One contributes to
+the district series and one to the national series. Both belong to week
+1. The reporting date prevents either from appearing in the 7 January
+extract.</p>
 </div>
 <div class="section level2">
 <h2 id="check-the-registry-before-analysis">Check the registry before analysis<a class="anchor" aria-label="anchor" href="#check-the-registry-before-analysis"></a>
@@ -367,7 +414,7 @@ missing columns or incompatible date and count types. It reports the
 remaining violations together.</p>
 <details><summary>
 Show the validator
-</summary><div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+</summary><div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">contract_cols</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>  <span class="st">"indicator_tag"</span>,</span>
 <span>  <span class="st">"location_code"</span>,</span>
@@ -444,7 +491,7 @@ Show the validator
 <span><span class="op">}</span></span></code></pre></div>
 </details><p>If a table meets the contract, <code>check_contract()</code> returns
 it unchanged.</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">d_gp</span> <span class="op">&lt;-</span> <span class="fu">check_contract</span><span class="op">(</span><span class="fu">get_data_gp</span><span class="op">(</span><span class="op">)</span>, <span class="st">"gp"</span><span class="op">)</span></span>
 <span><span class="va">d_hosp</span> <span class="op">&lt;-</span> <span class="fu">check_contract</span><span class="op">(</span><span class="fu">get_data_hosp</span><span class="op">(</span><span class="op">)</span>, <span class="st">"hosp"</span><span class="op">)</span></span>
 <span><span class="va">d_lab</span> <span class="op">&lt;-</span> <span class="fu">check_contract</span><span class="op">(</span><span class="fu">get_data_lab</span><span class="op">(</span><span class="op">)</span>, <span class="st">"lab"</span><span class="op">)</span></span>
@@ -456,6 +503,26 @@ it unchanged.</p>
 <span><span class="co">#&gt; 1:       gp  1128          1         4</span></span>
 <span><span class="co">#&gt; 2:     hosp  6780          1         4</span></span>
 <span><span class="co">#&gt; 3:      lab 13140          2         1</span></span></code></pre></div>
+<div class="section level3">
+<h3 id="a-valid-table-can-still-describe-the-wrong-week">A valid table can still describe the wrong week<a class="anchor" aria-label="anchor" href="#a-valid-table-can-still-describe-the-wrong-week"></a>
+</h3>
+<p>A reader can accidentally use the registration date for both dates.
+Test that mistake with the Sunday record.</p>
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">misdated</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/data.table/man/copy.html" class="external-link">copy</a></span><span class="op">(</span><span class="va">sunday</span><span class="op">)</span></span>
+<span><span class="va">misdated</span><span class="op">[</span>, <span class="va">admission_date</span> <span class="op">:=</span> <span class="va">registered_date</span><span class="op">]</span></span>
+<span><span class="va">wrong_week</span> <span class="op">&lt;-</span> <span class="fu">check_contract</span><span class="op">(</span><span class="fu">get_data_hosp</span><span class="op">(</span><span class="va">misdated</span><span class="op">)</span>, <span class="st">"hosp"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">wrong_week</span><span class="op">$</span><span class="va">isoyearweek_reference</span> <span class="op">==</span> <span class="st">"2024-02"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">wrong_week</span><span class="op">[</span><span class="va">location_code</span> <span class="op">==</span> <span class="st">"national"</span>,</span>
+<span>           <span class="fu">.</span><span class="op">(</span><span class="va">isoyearweek_reference</span>, <span class="va">reporting_date</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="co">#&gt;    isoyearweek_reference reporting_date</span></span>
+<span><span class="co">#&gt;                   &lt;char&gt;         &lt;Date&gt;</span></span>
+<span><span class="co">#&gt; 1:               2024-02     2024-01-08</span></span></code></pre></div>
+<p>The validator accepts week 2 because a report on 8 January is
+possible in week 2. Only the source record tells us the patient arrived
+in week 1. Keep the Sunday example as a test of the reader alongside the
+checks on the output table.</p>
+</div>
 </div>
 <div class="section level2">
 <h2 id="late-reports">Late reports<a class="anchor" aria-label="anchor" href="#late-reports"></a>
@@ -537,9 +604,24 @@ week had yet to start.</p>
 .plnr-figure.report td.total { font-weight: 600 }
 .plnr-figure.report .excluded { text-decoration: line-through; color: #705e51 }
 .plnr-figure.report [role=status] { text-align: center }
-.plnr-figure.report svg { font-size: 14px }
-.plnr-figure.report .dot { fill: var(--accent) }
-.plnr-figure.report .dot.tuesday { fill: #376865 }
+#plan-flow { max-width: 34rem; margin-inline: auto; container-type: inline-size }
+#plan-flow .stages:not([hidden]) { display: grid; grid-template-columns: 4fr 1fr; margin-bottom: 1rem }
+#plan-flow .stages [role=group] { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)) }
+#plan-flow button { min-width: 0; font-size: clamp(.85rem, 4cqi, 1rem); padding: 0; border: 0; border-bottom: 2px solid var(--rule) }
+#plan-flow button[aria-pressed=true] { border-color: var(--accent) }
+#plan-flow .play { font-weight: 600 }
+@container (max-width: 25rem) { #plan-flow button span { display: none } }
+#plan-flow svg { font: 17px var(--bs-body-font-family); text-anchor: middle; overflow: hidden }
+#plan-flow .term, #plan-flow .answer { font-size: 18px; font-weight: 650 }
+#plan-flow .note { font-size: 15px; fill: var(--accent) }
+#plan-flow .answer { fill: var(--accent); font-size: 20px }
+#plan-flow .source rect { fill: #fffaf3; stroke: #afa28e }
+#plan-flow .boundary { fill: #e9e3da; stroke: #a19685 }
+#plan-flow .analysis { fill: #fff5da; stroke: #c4aa78 }
+#plan-flow .data, #plan-flow .action { fill: #d2e5e5; stroke: #709492 }
+#plan-flow .argset { fill: #dbe9cc; stroke: #82a071 }
+#plan-flow .link { fill: none; stroke: var(--accent); stroke-width: 2; marker-end: url(#plan-arrow) }
+#plan-flow figcaption { min-height: 5.6em; text-align: left; hyphens: none; text-wrap: pretty; font: inherit; color: inherit; margin: .65rem 0 0 }
 </style>
 <script>
 /*
@@ -599,12 +681,43 @@ the first week of 2024. Another 18 arrived the following week and three
 more the week after that. All 45 admissions belong to the first week.
 Adding the cumulative totals would count early reports more than
 once.</p>
+<div class="section level3">
+<h3 id="reconstruct-the-two-reports">Reconstruct the two reports<a class="anchor" aria-label="anchor" href="#reconstruct-the-two-reports"></a>
+</h3>
+<p>Fix the admission week and change only the reporting cutoff. Include
+the national series alone. Compare the result with a count of individual
+admissions in the raw file.</p>
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">week_one</span> <span class="op">&lt;-</span> <span class="va">d_hosp</span><span class="op">[</span><span class="va">location_code</span> <span class="op">==</span> <span class="st">"national"</span> <span class="op">&amp;</span></span>
+<span>                     <span class="va">isoyearweek_reference</span> <span class="op">==</span> <span class="st">"2024-01"</span><span class="op">]</span></span>
+<span><span class="va">by_cutoff</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">day</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">total</span> <span class="op">&lt;-</span> <span class="va">week_one</span><span class="op">[</span><span class="va">reporting_date</span> <span class="op">&lt;=</span> <span class="va">day</span>, <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">numerator</span><span class="op">)</span><span class="op">]</span></span>
+<span>  <span class="va">raw_total</span> <span class="op">&lt;-</span> <span class="va">raw_hosp</span><span class="op">[</span><span class="va">diagnosis</span> <span class="op">==</span> <span class="st">"SARI"</span> <span class="op">&amp;</span></span>
+<span>                          <span class="va">admission_date</span> <span class="op">&gt;=</span> <span class="fu"><a href="https://rdrr.io/r/base/as.Date.html" class="external-link">as.Date</a></span><span class="op">(</span><span class="st">"2024-01-01"</span><span class="op">)</span> <span class="op">&amp;</span></span>
+<span>                          <span class="va">admission_date</span> <span class="op">&lt;=</span> <span class="fu"><a href="https://rdrr.io/r/base/as.Date.html" class="external-link">as.Date</a></span><span class="op">(</span><span class="st">"2024-01-07"</span><span class="op">)</span> <span class="op">&amp;</span></span>
+<span>                          <span class="va">registered_date</span> <span class="op">&lt;=</span> <span class="va">day</span>, <span class="va">.N</span><span class="op">]</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="va">total</span> <span class="op">==</span> <span class="va">raw_total</span><span class="op">)</span></span>
+<span>  <span class="kw"><a href="https://rdrr.io/r/base/function.html" class="external-link">return</a></span><span class="op">(</span><span class="va">total</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span><span class="va">reported</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/as.Date.html" class="external-link">as.Date</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"2024-01-07"</span>, <span class="st">"2024-01-14"</span>, <span class="st">"2024-01-21"</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>                   <span class="va">by_cutoff</span>, <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">reported</span> <span class="op">==</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">24</span>, <span class="fl">42</span>, <span class="fl">45</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>cumulative <span class="op">=</span> <span class="va">reported</span>, new <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/diff.html" class="external-link">diff</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="va">reported</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt;   cumulative new</span></span>
+<span><span class="co">#&gt; 1         24  24</span></span>
+<span><span class="co">#&gt; 2         42  18</span></span>
+<span><span class="co">#&gt; 3         45   3</span></span></code></pre></div>
+<p>Adding the published totals would give 111. The first 24 would enter
+that sum three times. Adding just the new reports gives 45. If another
+registry sends cumulative counts, the reader must establish how to
+interpret corrections before converting them into batches.</p>
+</div>
 </div>
 <div class="section level2">
 <h2 id="what-fails-the-checks">Duplicate counts and invalid dates<a class="anchor" aria-label="anchor" href="#what-fails-the-checks"></a>
 </h2>
 <p>Copy the first hospital record, including its reporting date.</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">duplicate</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="va">d_hosp</span>, <span class="va">d_hosp</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="va">problem</span> <span class="op">&lt;-</span> <span class="kw"><a href="https://rdrr.io/r/base/conditions.html" class="external-link">tryCatch</a></span><span class="op">(</span><span class="fu">check_contract</span><span class="op">(</span><span class="va">duplicate</span>, <span class="st">"hosp"</span><span class="op">)</span>, error <span class="op">=</span> <span class="va">identity</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/class.html" class="external-link">inherits</a></span><span class="op">(</span><span class="va">problem</span>, <span class="st">"error"</span><span class="op">)</span><span class="op">)</span></span>
@@ -615,7 +728,7 @@ once.</p>
 either record.</p>
 <p>A single file can contain several errors. Here the location is a
 factor and the reporting date falls before the week of admission.</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">broken</span> <span class="op">&lt;-</span> <span class="fu">get_data_hosp</span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="va">broken</span><span class="op">[</span>, <span class="va">location_code</span> <span class="op">:=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">location_code</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="va">broken</span><span class="op">[</span><span class="fl">1</span>, <span class="va">reporting_date</span> <span class="op">:=</span> <span class="va">reporting_date</span> <span class="op">-</span> <span class="fl">30L</span><span class="op">]</span></span>

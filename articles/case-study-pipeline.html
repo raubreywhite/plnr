@@ -117,8 +117,56 @@ in your working directory. Run the script to create the synthetic data,
 readers and validator.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/source.html" class="external-link">source</a></span><span class="op">(</span><span class="st">"case-study-registries.R"</span><span class="op">)</span></span></code></pre></div>
-<p>The example contains four consultation series, four admission series
-and two national laboratory series.</p>
+<div class="section level2">
+<h2 id="work-out-the-expected-analyses-first">Work out the expected analyses first<a class="anchor" aria-label="anchor" href="#work-out-the-expected-analyses-first"></a>
+</h2>
+<p>The hospital and general practice extracts each cover three districts
+and the whole country. The laboratory measures two viruses nationally.
+All three sources combine age groups and sexes in this example.</p>
+<table class="table">
+<thead><tr class="header">
+<th>Indicator</th>
+<th>District A</th>
+<th>District B</th>
+<th>District C</th>
+<th>National</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>Consultation share</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Yes</td>
+</tr>
+<tr class="even">
+<td>Admissions</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Yes</td>
+</tr>
+<tr class="odd">
+<td>Influenza positivity</td>
+<td>No</td>
+<td>No</td>
+<td>No</td>
+<td>Yes</td>
+</tr>
+<tr class="even">
+<td>RSV positivity</td>
+<td>No</td>
+<td>No</td>
+<td>No</td>
+<td>Yes</td>
+</tr>
+</tbody>
+</table>
+<p>The plan should contain ten analyses. Crossing all four indicators
+with all four locations would give sixteen. The six extra requests would
+ask for district laboratory results. Reporting a zero for each missing
+series would suggest that the laboratory had tested people in those
+districts and found no positives.</p>
 <figure style="margin: 1.5em 0;"><style>
 .registry-steps { display:none }
 @media (max-width: 767px) {
@@ -153,7 +201,9 @@ and one figure.
 <defs><marker id="pa" viewbox="0 0 10 10" refx="9" refy="5" markerwidth="6" markerheight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"></path></marker></defs><g stroke="currentColor" stroke-width="1"><g fill="#2166ac" fill-opacity="0.2"><rect x="10" y="30" width="110" height="44" rx="5"></rect><rect x="10" y="100" width="110" height="44" rx="5"></rect><rect x="10" y="170" width="110" height="44" rx="5"></rect></g><g fill="#4d9221" fill-opacity="0.2"><rect x="165" y="20" width="160" height="72" rx="5"></rect><rect x="165" y="130" width="160" height="94" rx="5"></rect></g><g fill="#e08214" fill-opacity="0.2"><rect x="375" y="20" width="135" height="40" rx="5"></rect><rect x="375" y="72" width="135" height="40" rx="5"></rect><rect x="375" y="124" width="135" height="40" rx="5"></rect><rect x="375" y="176" width="135" height="40" rx="5"></rect></g><g fill="#999999" fill-opacity="0.12"><rect x="560" y="60" width="110" height="56" rx="5"></rect><rect x="560" y="140" width="110" height="56" rx="5"></rect></g></g><g stroke="currentColor" stroke-width="1.4" fill="none" marker-end="url(#pa)"><line x1="120" y1="52" x2="163" y2="52"></line><line x1="120" y1="122" x2="163" y2="62"></line><line x1="120" y1="192" x2="163" y2="72"></line><line x1="245" y1="92" x2="245" y2="128"></line><line x1="325" y1="160" x2="373" y2="40"></line><line x1="325" y1="170" x2="373" y2="92"></line><line x1="325" y1="180" x2="373" y2="144"></line><line x1="325" y1="190" x2="373" y2="196"></line><line x1="510" y1="40" x2="558" y2="80"></line><line x1="510" y1="92" x2="558" y2="88"></line><line x1="510" y1="144" x2="558" y2="96"></line><line x1="510" y1="196" x2="558" y2="104"></line><line x1="615" y1="116" x2="615" y2="138"></line></g><g fill="currentColor" text-anchor="middle" font-size="12"><text x="65" y="56">gp</text><text x="65" y="126">hosp</text><text x="65" y="196">lab</text><text x="245" y="44" font-weight="bold">add_data()</text><text x="245" y="62">one data source</text><text x="245" y="78">for each registry</text><text x="245" y="156" font-weight="bold">argsets</text><text x="245" y="174">read from the data:</text><text x="245" y="190">10 pairs of an</text><text x="245" y="206">indicator and a location</text><text x="442" y="44">gp_ili, 4 locations</text><text x="442" y="96">hosp_sari, 4 locations</text><text x="442" y="148">lab_influenza</text><text x="442" y="200">lab_rsv</text><text x="615" y="84">one results</text><text x="615" y="100">table</text><text x="615" y="164">one figure</text><text x="615" y="180">for all analyses</text><text x="442" y="240" font-size="11">the same action function in each analysis</text></g></svg><figcaption>
 The plan creates analyses for the indicators and locations it finds in
 the data.
-</figcaption></figure><div class="section level2">
+</figcaption></figure>
+</div>
+<div class="section level2">
 <h2 id="load-each-registry-once">Load each registry once<a class="anchor" aria-label="anchor" href="#load-each-registry-once"></a>
 </h2>
 <p>Each reader checks its table before the plan constructs any argsets.
@@ -202,6 +252,112 @@ needs no change to the code.</p>
 <p>A new hospital district would bring the total to eleven analyses.
 Keep the extract that defined the list. A second read could include
 records that arrived after the plan was built.</p>
+<div class="section level3">
+<h3 id="check-the-requests-against-the-reporting-schedule">Check the requests against the reporting schedule<a class="anchor" aria-label="anchor" href="#check-the-requests-against-the-reporting-schedule"></a>
+</h3>
+<p>A registry can stop sending a series while its historical records
+remain in the extract. The contract checks the records present in each
+extract. A separate check against the reporting schedule detects missing
+series.</p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">places</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"district_a"</span>, <span class="st">"district_b"</span>, <span class="st">"district_c"</span>, <span class="st">"national"</span><span class="op">)</span></span>
+<span><span class="va">expected</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="st">"gp_ili"</span>, <span class="va">places</span>, sep <span class="op">=</span> <span class="st">"/"</span><span class="op">)</span>,</span>
+<span>              <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="st">"hosp_sari"</span>, <span class="va">places</span>, sep <span class="op">=</span> <span class="st">"/"</span><span class="op">)</span>,</span>
+<span>              <span class="st">"lab_influenza/national"</span>, <span class="st">"lab_rsv/national"</span><span class="op">)</span></span>
+<span><span class="va">scheduled</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">requests</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="va">requests</span><span class="op">$</span><span class="va">indicator_tag</span>, <span class="va">requests</span><span class="op">$</span><span class="va">location_code</span>, sep <span class="op">=</span> <span class="st">"/"</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span><span class="va">latest</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/data.table/man/rbindlist.html" class="external-link">rbindlist</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"gp"</span>, <span class="st">"hosp"</span>, <span class="st">"lab"</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">src</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">d</span><span class="op">[[</span><span class="va">src</span><span class="op">]</span><span class="op">]</span><span class="op">[</span><span class="va">isoyearweek_reference</span> <span class="op">==</span> <span class="st">"2024-03"</span>,</span>
+<span>           <span class="fu">.</span><span class="op">(</span>total <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">denominator</span><span class="op">)</span><span class="op">)</span>, by <span class="op">=</span> <span class="fu">.</span><span class="op">(</span><span class="va">indicator_tag</span>, <span class="va">location_code</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">received</span> <span class="op">&lt;-</span> <span class="fu">scheduled</span><span class="op">(</span><span class="va">latest</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/duplicated.html" class="external-link">anyDuplicated</a></span><span class="op">(</span><span class="va">received</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/sets.html" class="external-link">setequal</a></span><span class="op">(</span><span class="va">expected</span>, <span class="va">received</span><span class="op">)</span>,</span>
+<span>          <span class="fu"><a href="https://rdrr.io/r/base/sets.html" class="external-link">setequal</a></span><span class="op">(</span><span class="va">expected</span>, <span class="fu">scheduled</span><span class="op">(</span><span class="va">argsets</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<p>This report expects all ten series in week 3. Remove RSV from that
+week alone. The historical list of argsets still contains RSV. The check
+on the current extract identifies the omission.</p>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">partial</span> <span class="op">&lt;-</span> <span class="va">latest</span><span class="op">[</span><span class="va">indicator_tag</span> <span class="op">!=</span> <span class="st">"lab_rsv"</span><span class="op">]</span></span>
+<span><span class="va">missing</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sets.html" class="external-link">setdiff</a></span><span class="op">(</span><span class="va">expected</span>, <span class="fu">scheduled</span><span class="op">(</span><span class="va">partial</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="va">missing</span>, <span class="st">"lab_rsv/national"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">missing</span></span>
+<span><span class="co">#&gt; [1] "lab_rsv/national"</span></span></code></pre></div>
+<p>For a new district, confirm that the reporting schedule has changed
+before updating <code>expected</code>. If the registries start splitting
+results by age or sex, include both fields in the comparison.</p>
+<p>A missing series needs investigation. A week with zero tests has a
+record but no measurable positivity. Check the weekly denominator after
+adding the batches. One empty batch alone does not imply that nobody was
+tested that week.</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">undefined</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">weeks</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">weeks</span><span class="op">[</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">total</span><span class="op">)</span> <span class="op">&amp;</span> <span class="va">total</span> <span class="op">==</span> <span class="fl">0</span>, <span class="fu">.</span><span class="op">(</span><span class="va">indicator_tag</span>, <span class="va">location_code</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="op">}</span></span>
+<span><span class="va">no_tests</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/data.table/man/copy.html" class="external-link">copy</a></span><span class="op">(</span><span class="va">latest</span><span class="op">)</span></span>
+<span><span class="va">no_tests</span><span class="op">[</span><span class="va">indicator_tag</span> <span class="op">==</span> <span class="st">"lab_rsv"</span>, <span class="va">total</span> <span class="op">:=</span> <span class="fl">0</span><span class="op">]</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="fu">undefined</span><span class="op">(</span><span class="va">latest</span><span class="op">)</span><span class="op">)</span> <span class="op">==</span> <span class="fl">0L</span>,</span>
+<span>          <span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="fu">undefined</span><span class="op">(</span><span class="va">no_tests</span><span class="op">)</span><span class="op">$</span><span class="va">indicator_tag</span>, <span class="st">"lab_rsv"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<p>For this report, stop and investigate a zero weekly denominator
+before estimating a trend. Apply the same check to the rest of the
+history used by the model. A missing denominator throughout a series, as
+for admissions, calls for a count.</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="kw">for</span> <span class="op">(</span><span class="va">src</span> <span class="kw">in</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"gp"</span>, <span class="st">"hosp"</span>, <span class="st">"lab"</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">weeks</span> <span class="op">&lt;-</span> <span class="va">d</span><span class="op">[[</span><span class="va">src</span><span class="op">]</span><span class="op">]</span><span class="op">[</span>, <span class="fu">.</span><span class="op">(</span>total <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">denominator</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>                    by <span class="op">=</span> <span class="fu">.</span><span class="op">(</span><span class="va">indicator_tag</span>, <span class="va">location_code</span>, <span class="va">age</span>, <span class="va">sex</span>, <span class="va">isoyearweek_reference</span><span class="op">)</span><span class="op">]</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="fu">undefined</span><span class="op">(</span><span class="va">weeks</span><span class="op">)</span><span class="op">)</span> <span class="op">==</span> <span class="fl">0L</span><span class="op">)</span></span>
+<span><span class="op">}</span></span></code></pre></div>
+</div>
+<div class="section level3">
+<h3 id="follow-the-hospital-argset">Follow the hospital argset<a class="anchor" aria-label="anchor" href="#follow-the-hospital-argset"></a>
+</h3>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">hospital</span> <span class="op">&lt;-</span> <span class="va">argsets</span><span class="op">[</span><span class="va">indicator_tag</span> <span class="op">==</span> <span class="st">"hosp_sari"</span> <span class="op">&amp;</span> <span class="va">location_code</span> <span class="op">==</span> <span class="st">"national"</span><span class="op">]</span></span>
+<span><span class="va">hospital</span><span class="op">[</span>, <span class="fu">.</span><span class="op">(</span><span class="va">source</span>, <span class="va">indicator_tag</span>, <span class="va">location_code</span>, <span class="va">has_denominator</span>, <span class="va">arrives_late</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="co">#&gt;    source indicator_tag location_code has_denominator arrives_late</span></span>
+<span><span class="co">#&gt;    &lt;char&gt;        &lt;char&gt;        &lt;char&gt;          &lt;lgcl&gt;       &lt;lgcl&gt;</span></span>
+<span><span class="co">#&gt; 1:   hosp     hosp_sari      national           FALSE         TRUE</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">hospital</span><span class="op">)</span> <span class="op">==</span> <span class="fl">1L</span>, <span class="op">!</span><span class="va">hospital</span><span class="op">$</span><span class="va">has_denominator</span>, <span class="va">hospital</span><span class="op">$</span><span class="va">arrives_late</span><span class="op">)</span></span></code></pre></div>
+<p>The source selects the hospital table. The remaining labels select
+one series within it. Every reporting date for that series belongs to
+the same analysis. That is why the 24, 42 and 45 admissions reported for
+week 1 do not generate three requests.</p>
+</div>
+<div class="section level3">
+<h3 id="a-change-of-direction-after-late-reports">A change of direction after late reports<a class="anchor" aria-label="anchor" href="#a-change-of-direction-after-late-reports"></a>
+</h3>
+<p>Compare the last week of 2023 with the first week of 2024. Keep those
+two weeks fixed. Calculate the percentage change using only reports
+received by 7 January, then repeat with reports received by 21
+January.</p>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">change_at</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">cutoff</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">x</span> <span class="op">&lt;-</span> <span class="va">d</span><span class="op">$</span><span class="va">hosp</span><span class="op">[</span><span class="va">location_code</span> <span class="op">==</span> <span class="st">"national"</span> <span class="op">&amp;</span> <span class="va">reporting_date</span> <span class="op">&lt;=</span> <span class="va">cutoff</span><span class="op">]</span></span>
+<span>  <span class="va">previous</span> <span class="op">&lt;-</span> <span class="va">x</span><span class="op">[</span><span class="va">isoyearweek_reference</span> <span class="op">==</span> <span class="st">"2023-52"</span>, <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">numerator</span><span class="op">)</span><span class="op">]</span></span>
+<span>  <span class="va">current</span> <span class="op">&lt;-</span> <span class="va">x</span><span class="op">[</span><span class="va">isoyearweek_reference</span> <span class="op">==</span> <span class="st">"2024-01"</span>, <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">numerator</span><span class="op">)</span><span class="op">]</span></span>
+<span>  <span class="kw"><a href="https://rdrr.io/r/base/function.html" class="external-link">return</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/data.table/man/data.table.html" class="external-link">data.table</a></span><span class="op">(</span><span class="va">cutoff</span>, <span class="va">previous</span>, <span class="va">current</span>,</span>
+<span>                    change_pct <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="va">current</span> <span class="op">/</span> <span class="va">previous</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span><span class="va">comparison</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="fu">change_at</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/as.Date.html" class="external-link">as.Date</a></span><span class="op">(</span><span class="st">"2024-01-07"</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>                    <span class="fu">change_at</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/as.Date.html" class="external-link">as.Date</a></span><span class="op">(</span><span class="st">"2024-01-21"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">comparison</span><span class="op">$</span><span class="va">previous</span> <span class="op">==</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">34</span>, <span class="fl">37</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>          <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">comparison</span><span class="op">$</span><span class="va">current</span> <span class="op">==</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">24</span>, <span class="fl">45</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>          <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">comparison</span><span class="op">$</span><span class="va">change_pct</span> <span class="op">==</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">29.4</span>, <span class="fl">21.6</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">comparison</span></span>
+<span><span class="co">#&gt;        cutoff previous current change_pct</span></span>
+<span><span class="co">#&gt;        &lt;Date&gt;    &lt;int&gt;   &lt;int&gt;      &lt;num&gt;</span></span>
+<span><span class="co">#&gt; 1: 2024-01-07       34      24      -29.4</span></span>
+<span><span class="co">#&gt; 2: 2024-01-21       37      45       21.6</span></span></code></pre></div>
+<p>The first release suggests a fall of 29.4%. Two weeks later the same
+comparison suggests a rise of 21.6%. The registry added 21 admissions to
+the recent week and only three to the previous week. The recent week had
+less time to accumulate reports.</p>
+<p>This calculation uses two observed totals. It explains why the
+analysis below estimates the counts still to arrive before fitting a
+trend over six weeks. Neither comparison tells us that all admissions
+have arrived by 21 January.</p>
+</div>
 </div>
 <div class="section level2">
 <h2 id="one-action-function">One action function<a class="anchor" aria-label="anchor" href="#one-action-function"></a>
@@ -210,10 +366,50 @@ records that arrived after the plan was built.</p>
 estimates final counts from reporting delays. Complete series pass
 directly to the trend model. For each simulated draw, the model fits a
 trend over the last six weeks.</p>
+<p>Two decisions determine what enters the trend model. A reporting
+delay affects the estimate of how many events occurred. A denominator
+determines whether to calculate a share.</p>
+<table class="table">
+<colgroup>
+<col width="33%">
+<col width="33%">
+<col width="33%">
+</colgroup>
+<thead><tr class="header">
+<th>Series</th>
+<th>Treatment of reports</th>
+<th>Quantity for the trend</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>Consultations</td>
+<td>Use the complete weekly totals</td>
+<td>Influenza-like illness consultations per 100 consultations</td>
+</tr>
+<tr class="even">
+<td>Admissions</td>
+<td>Estimate the events still to arrive</td>
+<td>Number of admissions</td>
+</tr>
+<tr class="odd">
+<td>Laboratory tests</td>
+<td>Estimate positive and total tests</td>
+<td>Positive results per 100 tests</td>
+</tr>
+</tbody>
+</table>
+<p>In this example the readers assign complete weekly totals to Monday.
+This makes the date comparison a useful rule for these particular
+extracts. A registry that sends complete totals on Friday would also
+trigger the rule. Check the reporting convention before applying it
+elsewhere.</p>
+<p>For week 1, moving from 24 to 45 is a revision to one observation.
+Weekly growth compares different reference weeks. Fitting a trend to the
+successive releases of week 1 would measure the arrival of reports.</p>
 <p>The function returns the median weekly growth and the 5th and 95th
 percentiles. The share of draws with a positive slope gives
 <code>p_increasing</code>.</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">trend_fn</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">data</span>, <span class="va">argset</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">x</span> <span class="op">&lt;-</span> <span class="va">data</span><span class="op">[[</span><span class="va">argset</span><span class="op">$</span><span class="va">source</span><span class="op">]</span><span class="op">]</span><span class="op">[</span><span class="va">indicator_tag</span> <span class="op">==</span> <span class="va">argset</span><span class="op">$</span><span class="va">indicator_tag</span> <span class="op">&amp;</span> <span class="va">location_code</span> <span class="op">==</span> <span class="va">argset</span><span class="op">$</span><span class="va">location_code</span> <span class="op">&amp;</span></span>
 <span>    <span class="va">age</span> <span class="op">==</span> <span class="va">argset</span><span class="op">$</span><span class="va">age</span> <span class="op">&amp;</span> <span class="va">sex</span> <span class="op">==</span> <span class="va">argset</span><span class="op">$</span><span class="va">sex</span><span class="op">]</span></span>
@@ -272,6 +468,24 @@ percentiles. The share of draws with a positive slope gives
 <p><code>run_all_with_data(d)</code> runs the 10 analyses on the same
 extract that supplied the argsets. A call to <code>run_all()</code> here
 would read the registries again.</p>
+<div class="section level3">
+<h3 id="match-each-estimate-to-the-request-that-produced-it">Match each estimate to the request that produced it<a class="anchor" aria-label="anchor" href="#match-each-estimate-to-the-request-that-produced-it"></a>
+</h3>
+<p>A table with ten estimates could still contain two entries for one
+series and none for another. Compare the full identifiers. The source
+and the strata matter even when the example uses just one age group.</p>
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">returned</span> <span class="op">&lt;-</span> <span class="va">res</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="va">source</span>, <span class="va">indicator_tag</span>, <span class="va">location_code</span>, <span class="va">age</span>, <span class="va">sex</span>, sep <span class="op">=</span> <span class="st">"/"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="va">returned</span>, <span class="va">argsets</span><span class="op">$</span><span class="va">name</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">res</span><span class="op">[</span><span class="va">returned</span> <span class="op">==</span> <span class="va">hospital</span><span class="op">$</span><span class="va">name</span>, <span class="fu">.</span><span class="op">(</span><span class="va">isoyearweek</span>, <span class="va">growth_pct</span>, <span class="va">growth_pct_p05</span>, <span class="va">growth_pct_p95</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="co">#&gt;    isoyearweek growth_pct growth_pct_p05 growth_pct_p95</span></span>
+<span><span class="co">#&gt;         &lt;char&gt;      &lt;num&gt;          &lt;num&gt;          &lt;num&gt;</span></span>
+<span><span class="co">#&gt; 1:     2024-03   9.394064       -1.31426       16.32688</span></span></code></pre></div>
+<p>The match lets you trace a surprising estimate back to its series in
+<code>d</code>. Check the selected weeks and reporting dates in that
+extract before querying the current registry. A later extract may
+contain additional reports.</p>
+</div>
 </div>
 <div class="section level2">
 <h2 id="one-table-and-one-figure-for-every-registry">One table and one figure for every registry<a class="anchor" aria-label="anchor" href="#one-table-and-one-figure-for-every-registry"></a>
@@ -328,7 +542,7 @@ zero, so the direction is uncertain.</p>
 <p>Doubling both positive tests and total tests would leave positivity
 unchanged. For admissions the report uses counts. Late reports can
 change the most recent estimates.</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ggplot2.tidyverse.org" class="external-link">ggplot2</a></span><span class="op">)</span></span>
 <span><span class="va">pd</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/data.table/man/copy.html" class="external-link">copy</a></span><span class="op">(</span><span class="va">res</span><span class="op">)</span></span>
 <span><span class="va">pd</span><span class="op">[</span>, <span class="va">label</span> <span class="op">:=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="va">indicator_tag</span>, <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">source</span> <span class="op">==</span> <span class="st">"hosp"</span>, <span class="st">"count"</span>, <span class="st">"share"</span><span class="op">)</span>, <span class="va">location_code</span>, sep <span class="op">=</span> <span class="st">" / "</span><span class="op">)</span><span class="op">]</span></span>
@@ -342,7 +556,20 @@ change the most recent estimates.</p>
 <span><span class="va">q</span> <span class="op">&lt;-</span> <span class="va">q</span> <span class="op">+</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_minimal</a></span><span class="op">(</span>base_size <span class="op">=</span> <span class="fl">11</span><span class="op">)</span></span>
 <span><span class="va">q</span> <span class="op">&lt;-</span> <span class="va">q</span> <span class="op">+</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span>axis.line <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_line</a></span><span class="op">(</span>colour <span class="op">=</span> <span class="st">"black"</span>, linewidth <span class="op">=</span> <span class="fl">0.6</span><span class="op">)</span>, axis.ticks <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_line</a></span><span class="op">(</span>colour <span class="op">=</span> <span class="st">"black"</span>, linewidth <span class="op">=</span> <span class="fl">0.6</span><span class="op">)</span>, axis.text <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_text</a></span><span class="op">(</span>colour <span class="op">=</span> <span class="st">"black"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">q</span></span></code></pre></div>
-<p><img src="case-study-pipeline_files/figure-html/unnamed-chunk-9-1.png" class="r-plt" alt="Weekly growth with 90% intervals for ten synthetic series. National consultation share and influenza positivity have intervals above zero. National admissions and RSV intervals cross zero." width="672"></p>
+<p><img src="case-study-pipeline_files/figure-html/unnamed-chunk-16-1.png" class="r-plt" alt="Weekly growth with 90% intervals for ten synthetic series. National consultation share and influenza positivity have intervals above zero. National admissions and RSV intervals cross zero." width="672"></p>
+<div class="section level3">
+<h3 id="read-the-estimate-in-the-units-of-the-series">Read the estimate in the units of the series<a class="anchor" aria-label="anchor" href="#read-the-estimate-in-the-units-of-the-series"></a>
+</h3>
+<p>A weekly increase of 10% in positivity would take a starting value of
+20% to 22% in one week. That is a rise of two percentage points. For a
+count starting at 20 admissions the same relative increase gives 22
+admissions.</p>
+<p>The hospital estimate uses the latest available release for each
+reference week. To explain the result to someone who saw the earlier
+report, show the revisions to week 1 separately from the estimated
+trend. The <a href="case-study-contract.html#late-reports">reporting
+triangle</a> gives the evidence for those revisions.</p>
+</div>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>
