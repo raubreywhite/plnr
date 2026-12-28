@@ -23,6 +23,7 @@ articles:
   navbar: ~
   contents:
   - plnr
+  - articles/tutorials
   - articles/adding_analyses
   - articles/parallel
 - title: "Case study: many registries"
