@@ -1,0 +1,25 @@
+.plnr-figure {
+  --accent: #8a1c1c;
+  --rule: #cfc4b5;
+  font: 1rem/1.4 var(--bs-body-font-family);
+  font-variant-numeric: tabular-nums;
+  margin: 1.4rem 0;
+}
+.plnr-figure .controls { display: flex; flex-wrap: wrap; gap: .6rem 1rem; align-items: center; margin: .75rem 0 }
+.plnr-figure :is(button,select) {
+  color: var(--accent);
+  background: transparent;
+  border: 1px solid var(--rule);
+  padding: .45rem .7rem;
+  min-height: 44px;
+  font: inherit;
+}
+.plnr-figure button[aria-pressed=true] { color: #fff; background: var(--accent); border-color: var(--accent) }
+.plnr-figure label { display: inline-flex; gap: .5rem; align-items: center; min-height: 44px }
+.plnr-figure > label { display: flex }
+.plnr-figure input { accent-color: var(--accent); width: 1.15rem; height: 1.15rem }
+.plnr-figure [role=status] { display: block; margin: .75rem 0; color: var(--accent); text-align: left }
+.plnr-figure svg { display: block; width: 100%; overflow: visible; fill: currentColor }
+@media (prefers-reduced-motion: no-preference) {
+  .plnr-figure .moving { transition: transform .45s, width .45s, x .45s }
+}

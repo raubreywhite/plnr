@@ -2,7 +2,7 @@
 title: "Case study, part 2: one pipeline over every registry"
 author: "[Richard Aubrey White](https://www.rwhite.no)"
 description: "Lesson 11. Estimate and interpret trends across the available series."
-learn: "Build one analysis per available series and estimate growth using the same extract that defined the series."
+learn: "Estimate weekly growth for the combinations of indicator and location present in the registry extracts."
 teaches: [Plan$add_data, Plan$get_data, Plan$add_argset_from_df, Plan$run_all_with_data]
 sections:
   load-each-registry-once: [Plan$add_data]
@@ -27,15 +27,17 @@ read_code(registries)
 ```{r, ref.label = c("raw", "get_data", "gp", "other_registries", "check_contract"), include = FALSE}
 ```
 
-Which indicators are increasing in the synthetic report? One plan estimates growth in consultations, admissions and positive tests. The plan uses the latest available week for each series.
+The hospital reports admissions by district and nationally. The laboratory reports only national results. A plan that paired every indicator with every district would include analyses with no laboratory data.
 
-The analysis uses plnr, csalert and ggplot2. Review the [contract checks](case-study-contract.html) before fitting the trends.\n\nSave [case-study-registries.R](https://raw.githubusercontent.com/raubreywhite/plnr/main/vignettes/articles/case-study-registries.R) in your working directory. The script uses data.table and cstime. Run this command first to create the example tables, readers and validator.
+Instead, build the list of analyses from the [validated extracts](case-study-contract.html). Use those same records to estimate growth in consultations, admissions and positive tests.
+
+The example uses plnr, csalert, ggplot2, data.table and cstime. Save [case-study-registries.R](https://raw.githubusercontent.com/raubreywhite/plnr/main/vignettes/articles/case-study-registries.R) in your working directory. Run the script to create the synthetic data, readers and validator.
 
 ```{r, eval=FALSE}
 source("case-study-registries.R")
 ```
 
-The laboratory reports national totals only. Asking for every indicator in every district would create empty groups. Count the series in the extract instead. How many analyses should the plan run?
+The example contains four consultation series, four admission series and two national laboratory series.
 
 <figure style="margin: 1.5em 0;">
 <style>
@@ -118,7 +120,7 @@ argsets[, .N, keyby = .(source, has_denominator, arrives_late)]
 
 `p$get_data()` also returns an element `hash`, which the code above skips. A new indicator or location in a registry needs no change to the code.
 
-Four consultation series, four admission series and two national laboratory series give ten analyses. If the hospital adds a location, the next extract will give eleven. Keep the extract that defined the list. Reading the files again might give different data.
+A new hospital district would bring the total to eleven analyses. Keep the extract that defined the list. A second read could include records that arrived after the plan was built.
 
 ```{r, include=FALSE}
 stopifnot(nrow(argsets) == 10L)
@@ -170,7 +172,7 @@ res
 
 Check the week for each estimate before comparing trends. Registries may report different weeks.
 
-The table shows the national estimates for the synthetic report, with age and sex both set to total. The model estimates relative weekly growth over six weeks. The interval runs from the 5th to the 95th percentile.
+These national estimates combine all ages and both sexes. Growth is the relative change per week over the last six weeks. The interval runs from the 5th to the 95th percentile.
 
 ```{r, echo=FALSE, results='asis'}
 national <- res[location_code == "national" & age == "total" & sex == "total"]
@@ -190,7 +192,7 @@ knitr::kable(national[, .(
 )], format = "pipe")
 ```
 
-In ISO week 2024-03, the consultation share and influenza positivity both have intervals above zero. The admissions estimate is positive and the RSV estimate is negative. Both intervals include zero, so either series could have moved in the other direction.
+In ISO week 2024-03, the intervals for consultation share and influenza positivity lie above zero. The median suggests an increase in admissions and a decrease in RSV positivity. Both intervals include zero, so the direction is uncertain.
 
 Doubling both positive tests and total tests would leave positivity unchanged. For admissions the report uses counts. Late reports can change the most recent estimates.
 

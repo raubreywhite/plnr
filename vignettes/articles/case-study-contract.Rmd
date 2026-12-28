@@ -2,7 +2,7 @@
 title: "Case study, part 1: a contract for each registry"
 author: "[Richard Aubrey White](https://www.rwhite.no)"
 description: "Lesson 10. Check the reporting dates and catch duplicate records."
-learn: "Convert registry data to a common format and detect invalid reporting dates and duplicate counts."
+learn: "Check registry extracts for duplicate counts and reporting dates that precede the week of admission."
 teaches: []
 ---
 
@@ -18,23 +18,25 @@ read_code <- knitr::read_chunk
 read_code(registries)
 ```
 
-A hospital reports admissions for the same week in two batches. Would you count both? Check when each batch arrived.
+Hospitals sometimes report admissions weeks after patients arrive. The admission week determines where to count each admission. The reporting date tells us when the registry received it.
 
-| Week of admission | Reported | Decision for the same series |
+These batches cover the same indicator, location, age group and sex.
+
+| Admission week | Reported in 2024 | Action |
 |---|---|---|
-| 2024-03 | 15 January | Keep the first batch. |
-| 2024-03 | 22 January | Add the later arrivals. |
-| 2024-03 | 22 January again | Check for a duplicate before adding anything. |
+| 2024-03 | 15 January | Count the first batch. |
+| 2024-03 | 22 January | Add admissions reported late. |
+| 2024-03 | 22 January again | Check for a duplicate. |
 
-The reader combines each day’s arrivals into one count for the series and week. Two records with the same reporting date would violate that rule.
+The reader aggregates admissions by indicator, location, age and sex. This combination defines a series. For a given series and admission week, the reader returns one count per reporting date.
 
-The [pipeline](case-study-pipeline.html) reads consultations, admissions and tests in one format. A series is one combination of indicator, location, age and sex.
+The [surveillance plan](case-study-pipeline.html) expects the same format for consultations and tests.
 
 ## Synthetic inputs
 
 General practice supplies weekly totals by district. Hospitals report individual admissions. The laboratory reports influenza and RSV results for individual tests at national level. Admissions and tests can reach the registry late.
 
-Save [case-study-registries.R](https://raw.githubusercontent.com/raubreywhite/plnr/main/vignettes/articles/case-study-registries.R) in your working directory. The script uses data.table and cstime. Run this command first to create the example tables, readers and validator.
+Save [case-study-registries.R](https://raw.githubusercontent.com/raubreywhite/plnr/main/vignettes/articles/case-study-registries.R) in your working directory. The script uses data.table and cstime. Run it to create the example tables, readers and validator.
 
 ```{r, eval=FALSE}
 source("case-study-registries.R")
@@ -64,9 +66,9 @@ Each row records what the registry reported on one date for one series and refer
 | `location_code` | The location, for example `national` or `district_a`. |
 | `age`, `sex` | The stratum. `total` where the registry does not split by it. |
 | `isoyearweek_reference` | The ISO week the count belongs to, for example `2024-03`. |
-| `reporting_date` | The reporting date: the date the count reached the registry. |
+| `reporting_date` | The date the count reached the registry. |
 | `numerator` | The count. |
-| `denominator` | The count that the numerator is a share of, for example all tests. `NA` where none exists. |
+| `denominator` | The total, such as all tests for a count of positive tests. Use `NA` if there is no denominator. |
 
 1. The table MUST have the 8 columns above. It MAY have more, and the methods ignore them.
 2. The key columns `indicator_tag`, `location_code`, `age`, `sex` and `isoyearweek_reference` MUST be character. `reporting_date` MUST be a `Date`.
@@ -107,7 +109,7 @@ The pipeline checks each table on load. The validator stops early for missing co
 
 </details>
 
-`check_contract()` returns the data unchanged when the data meets the contract.
+If a table meets the contract, `check_contract()` returns it unchanged.
 
 ```{r}
 d_gp <- check_contract(get_data_gp(), "gp")
@@ -118,9 +120,39 @@ rbindlist(lapply(list(gp = d_gp, hosp = d_hosp, lab = d_lab), function(d) {
 }), idcol = "registry")
 ```
 
-## What fails the checks?
+## Late reports
 
-Repeat one hospital record with the same reporting date. Which rule catches it?
+The hospital extract contains national counts of admissions for severe acute respiratory infection. Each column below includes reports received by the end of that Sunday. A blank means that the admission week had yet to start.
+
+```{r, echo=FALSE, results='asis'}
+weeks <- sprintf("2024-%02d", 1:3)
+cutoffs <- monday_of(weeks) + 6L
+counts <- vapply(cutoffs, function(day) {
+  vapply(weeks, function(week) {
+    if (monday_of(week) > day) return(NA_real_)
+    return(d_hosp[location_code == "national" & isoyearweek_reference == week &
+                    reporting_date <= day, sum(numerator)])
+  }, numeric(1))
+}, numeric(3))
+stopifnot(identical(as.numeric(counts[1, ]), c(24, 42, 45)))
+colnames(counts) <- format(cutoffs, "%d Jan")
+knitr::kable(data.frame(Week = weeks, ifelse(is.na(counts), "", counts), check.names = FALSE),
+             format = "pipe", align = "lrrr")
+```
+
+<figure class="plnr-figure" id="admissions" hidden>
+<div class="controls" role="group" aria-label="Reports received by the end of Sunday"></div>
+<svg aria-hidden="true" data-counts="`r paste(ifelse(is.na(counts), "", counts), collapse = ",")`"></svg>
+<div role="status"></div>
+</figure>
+
+`r local({ source("figures/draw.R", local = TRUE); draw_figure("figures/admissions.js") })`
+
+By 7 January the registry had received 24 reports of admissions in the first week of 2024. Another 18 arrived the following week and three more the week after that. All 45 admissions belong to the first week. Adding the cumulative totals would count early reports more than once.
+
+## Duplicate counts and invalid dates {#what-fails-the-checks}
+
+Copy the first hospital record, including its reporting date.
 
 ```{r}
 duplicate <- rbind(d_hosp, d_hosp[1])
@@ -132,7 +164,7 @@ conditionMessage(problem)
 
 Rule 5 detects the repeated key. Check the source before discarding either record.
 
-Now the hospital sends a factor for location and reports an admission before its reference week.
+A single file can contain several errors. Here the location is a factor and the reporting date falls before the week of admission.
 
 ```{r}
 broken <- get_data_hosp()
@@ -146,4 +178,6 @@ stopifnot(grepl("rule 2:", problem_text, fixed = TRUE),
 problem_text
 ```
 
-Rule 2 catches the column type. Rule 6 catches the early date. Fix both in the reader.\n\nUse the same validator in the registry package tests. The [pipeline](case-study-pipeline.html) uses the checked tables to choose between counts and rates.
+Rule 2 requires a character column for location. Rule 6 rules out the early date. Check the date against the source before correcting the reader.
+
+Use the same validator in the registry package tests. The [pipeline](case-study-pipeline.html) uses the checked tables to choose between counts and rates.
